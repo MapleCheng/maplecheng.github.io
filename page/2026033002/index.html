@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="在 ERP 系統裡，物料移轉、工時分攤都涉及除法運算。除不盡的餘數要怎麼處理？四捨五入？最後一筆補差？本文分享一個真實案例：同一套系統裡，不同模組用了不同的策略，而我們直到客戶提問才發現。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="ERP 系統的除法餘數怎麼處理？一個被忽略的精度陷阱">
+<meta property="og:url" content="https://maplecheng.com/page/2026033002/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="在 ERP 系統裡，物料移轉、工時分攤都涉及除法運算。除不盡的餘數要怎麼處理？四捨五入？最後一筆補差？本文分享一個真實案例：同一套系統裡，不同模組用了不同的策略，而我們直到客戶提問才發現。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-03-29T21:01:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.964Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content=".NET">
+<meta property="article:tag" content="ERP">
+<meta property="article:tag" content="SQL">
+<meta property="article:tag" content="數值精度">
+<meta property="article:tag" content="製造業系統">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026033002/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>ERP 系統的除法餘數怎麼處理？一個被忽略的精度陷阱 | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026033002/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          ERP 系統的除法餘數怎麼處理？一個被忽略的精度陷阱
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-03-30 05:01:00" itemprop="dateCreated datePublished" datetime="2026-03-30T05:01:00+08:00">2026-03-30</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/develop/" itemprop="url" rel="index"><span itemprop="name">
+                      程式開發
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">在 ERP 系統裡，物料移轉、工時分攤都涉及除法運算。除不盡的餘數要怎麼處理？四捨五入？最後一筆補差？本文分享一個真實案例：同一套系統裡，不同模組用了不同的策略，而我們直到客戶提問才發現。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>今天收到一封客戶來信，問了一個看似簡單的問題：</p>
+<blockquote>
+<p>「配料移轉的時候，如果除不盡，你們是怎麼處理的？會把餘數補在最後一筆嗎？」</p>
+</blockquote>
+<p>我愣了一下。老實說，這問題我還真沒想過。直覺回答：「應該是四捨五入吧？」然後去查了程式碼⋯⋯</p>
+<p>結果發現事情沒那麼簡單。</p>
+<span id="more"></span>
+
+<h3 id="多分還是少分？看你開幾張工單"><a href="#多分還是少分？看你開幾張工單" class="headerlink" title="多分還是少分？看你開幾張工單"></a>多分還是少分？看你開幾張工單</h3><p>我拿 100 公斤當例子，假設每張工單平分，入帳時才取到小數點後四位。比例先別存成百分比，免得還沒開始分，光是把三個百分比湊到 100% 就已經偷偷補過一次差了。</p>
+<ul>
+<li>三張工單：每張 33.3333 公斤，合計 99.9999，少了 0.1 克。</li>
+<li>六張工單：每張 16.6667 公斤，合計 100.0002，反而多了 0.2 克。</li>
+</ul>
+<p>我原本直覺會把這件事講成「差個 0.1 克而已」。結果連總重量都不用換，多開幾張工單就打臉了。0.1 克是這個例子裡一格有多大，整批差幾格是另一回事。</p>
+<h3 id="差點就回錯的那封信"><a href="#差點就回錯的那封信" class="headerlink" title="差點就回錯的那封信"></a>差點就回錯的那封信</h3><p>我先查配料移轉，看到的是 <code>ROUND(..., 4)</code>，沒看到補差。接著去翻 MES 的物料需求，也有 <code>ROUND</code>，只是保留幾位要看單位設定。查到這裡，我差點就回信說我們都是逐筆取位。</p>
+<p>等等，工時好像也有分攤？</p>
+<p>結果一翻，工時那段真的有把原始總量減掉明細合計，再把差額加到最後一筆。還好信沒先寄出去。我能確認的是這三段程式的差別。至於是不是當年為了月底結算才特別處理工時，我跟團隊討論過，但那是推測，不能拿來當原始規格。</p>
+<h3 id="最後一筆有辦法吃下來嗎？"><a href="#最後一筆有辦法吃下來嗎？" class="headerlink" title="最後一筆有辦法吃下來嗎？"></a>最後一筆有辦法吃下來嗎？</h3><p>把上面的例子縮小一點，改成 0.0003 公斤分給五張工單。這是刻意挑的邊界測試，不是客戶的實際用量。下面用 C# 的 <code>decimal</code>，明定中點遠離零，只試非負總量、總量可用四位小數表示、份數為正的等分情形。</p>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">foreach</span> (<span class="keyword">var</span> (total, n) <span class="keyword">in</span> <span class="keyword">new</span>[] &#123; (<span class="number">100</span>m, <span class="number">3</span>), (<span class="number">100</span>m, <span class="number">6</span>), (<span class="number">0.0003</span>m, <span class="number">5</span>) &#125;)</span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">var</span> each = Math.Round(total / n, <span class="number">4</span>, MidpointRounding.AwayFromZero);</span><br><span class="line">    <span class="keyword">var</span> last = total - each * (n - <span class="number">1</span>);</span><br><span class="line">    Console.WriteLine(<span class="string">$&quot;<span class="subst">&#123;each * n:F4&#125;</span> / <span class="subst">&#123;last:F4&#125;</span>&quot;</span>);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>斜線左邊是逐筆取位的合計，右邊是如果前面都不動，最後一張得分多少。三等分的末筆是 33.3334，六等分是 16.6665。第三組呢？前四張各拿 0.0001，已經超過原料總量，最後一張得領負的 0.0001 公斤。帳倒是平了，倉庫要怎麼發？</p>
+<p>這段只算候選值，不直接過帳。若工單允許零用量，一種選擇是把三個最小單位依約定順序各給一張，另外兩張拿零。若每張都得有料，這個精度下根本無解，得退回確認。就算只補一筆，也要先約定穩定的排序和同順位怎麼決定，不能看資料庫這次剛好先吐哪一列。</p>
+<h3 id="後來我們沒改"><a href="#後來我們沒改" class="headerlink" title="後來我們沒改"></a>後來我們沒改</h3><p>還有個容易混在一起的問題。依 <a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/dotnet/api/system.math.round">Math.Round 文件</a>，<code>Math.Round(1.23445m, 4)</code> 預設取偶，得到 1.2344，明訂 <code>AwayFromZero</code> 才是 1.2345。光看 SQL 裡也寫了 <code>ROUND</code>，我不會推定兩邊一樣，得拿實際資料庫和欄位型別測中點。</p>
+<p>我們最後決定暫不主動改動，先記錄在案。原本逐筆取位的舊單，換個算法重算，某張工單的領料數就可能變了。下次如果客戶要求整批一定要對平，我會帶著那張「負的領料單」一起談。先談妥哪些單可以拿零、差額給誰、從哪批新單生效，再來改那幾行程式。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/ERP/" rel="tag"># ERP</a>
+              <a href="/tags/%E6%95%B8%E5%80%BC%E7%B2%BE%E5%BA%A6/" rel="tag"># 數值精度</a>
+              <a href="/tags/SQL/" rel="tag"># SQL</a>
+              <a href="/tags/NET/" rel="tag"># .NET</a>
+              <a href="/tags/%E8%A3%BD%E9%80%A0%E6%A5%AD%E7%B3%BB%E7%B5%B1/" rel="tag"># 製造業系統</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026033001/" rel="prev" title="macOS 上 OneDrive 讀取失敗後，怎麼讓 Bash 和 Python 安全收尾？">
+      <i class="fa fa-chevron-left"></i> macOS 上 OneDrive 讀取失敗後，怎麼讓 Bash 和 Python 安全收尾？
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026033101/" rel="next" title="小團隊該從 Gitea 搬到 GitLab EE 嗎？我會拿一次延期來試">
+      小團隊該從 Gitea 搬到 GitLab EE 嗎？我會拿一次延期來試 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%A4%9A%E5%88%86%E9%82%84%E6%98%AF%E5%B0%91%E5%88%86%EF%BC%9F%E7%9C%8B%E4%BD%A0%E9%96%8B%E5%B9%BE%E5%BC%B5%E5%B7%A5%E5%96%AE"><span class="nav-number">1.</span> <span class="nav-text">多分還是少分？看你開幾張工單</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B7%AE%E9%BB%9E%E5%B0%B1%E5%9B%9E%E9%8C%AF%E7%9A%84%E9%82%A3%E5%B0%81%E4%BF%A1"><span class="nav-number">2.</span> <span class="nav-text">差點就回錯的那封信</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9C%80%E5%BE%8C%E4%B8%80%E7%AD%86%E6%9C%89%E8%BE%A6%E6%B3%95%E5%90%83%E4%B8%8B%E4%BE%86%E5%97%8E%EF%BC%9F"><span class="nav-number">3.</span> <span class="nav-text">最後一筆有辦法吃下來嗎？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%BE%8C%E4%BE%86%E6%88%91%E5%80%91%E6%B2%92%E6%94%B9"><span class="nav-number">4.</span> <span class="nav-text">後來我們沒改</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

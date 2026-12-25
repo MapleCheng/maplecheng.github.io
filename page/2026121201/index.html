@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="設備沒發生異常，跟警示燈沒辦法提醒人，是兩件事。我用一個缺料燈的交班例子，談怎麼分開記錄設備狀態與警示裝置故障，以及驗收時值得多測的那一幕。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="紅燈沒亮，交班簿上該寫什麼？">
+<meta property="og:url" content="https://maplecheng.com/page/2026121201/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="設備沒發生異常，跟警示燈沒辦法提醒人，是兩件事。我用一個缺料燈的交班例子，談怎麼分開記錄設備狀態與警示裝置故障，以及驗收時值得多測的那一幕。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-12-11T21:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.972Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="系統驗收">
+<meta property="article:tag" content="製造業">
+<meta property="article:tag" content="設備監控">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026121201/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>紅燈沒亮，交班簿上該寫什麼？ | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026121201/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          紅燈沒亮，交班簿上該寫什麼？
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-12-12 05:00:00" itemprop="dateCreated datePublished" datetime="2026-12-12T05:00:00+08:00">2026-12-12</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/develop/" itemprop="url" rel="index"><span itemprop="name">
+                      程式開發
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">設備沒發生異常，跟警示燈沒辦法提醒人，是兩件事。我用一個缺料燈的交班例子，談怎麼分開記錄設備狀態與警示裝置故障，以及驗收時值得多測的那一幕。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>假設交班時，有人指著料架說：「今天都沒亮紅燈。」如果我是接班的人，我會有點高興，今天補料補得真順。如果我是負責做看板的人，我會先忍住，不把這句話翻成「本班無缺料」。站在走道上看，料很夠跟燈壞了，長得一模一樣。</p>
+<p>假設這盞補料燈能分別回報各燈段的故障，我想先翻翻交班簿：要是燈真的壞了，那一欄到底該寫什麼，下一班才不會會錯意？</p>
+<span id="more"></span>
+
+<h3 id="缺料通知該交給誰"><a href="#缺料通知該交給誰" class="headerlink" title="缺料通知該交給誰"></a>缺料通知該交給誰</h3><p>拿一座有缺料感測器的料架當例子。盒子見底，控制器收到訊號，叫走道旁的紅燈亮起來。補料的人繞過轉角，看到燈就推車過去。這個安排很省事，不必人人盯螢幕，也不必為了幾盒零件讓整個班組的手機一起響。</p>
+<p>現在假設控制器照常收到料位，燈具的診斷卻回報紅色燈段故障。這時候我希望交班簿上有兩行字：「料架缺料，待補」跟「缺料燈故障，走道上看不到提醒」。第一行是寫給手上有推車的人；第二行得有人安排檢修，並約好修好以前去哪裡看缺料清單。只寫「料架異常」，兩邊都可能以為是在叫對方。</p>
+<p>這也解釋了為什麼我不喜歡用一個顏色包辦整座料架。即使允許維修中的黃燈蓋過缺料的紅燈，零件也不會因此多出來。值班的人仍然需要在同一個畫面看見那個待補的料號。</p>
+<h3 id="不要叫壞掉的燈提醒大家燈壞了"><a href="#不要叫壞掉的燈提醒大家燈壞了" class="headerlink" title="不要叫壞掉的燈提醒大家燈壞了"></a>不要叫壞掉的燈提醒大家燈壞了</h3><p>做系統的人很容易順手把「警示裝置故障」也送進原來的告警流程。紀錄有了，發送也成功了，偏偏流程的最後一步還是點亮同一盞燈。這種設計如果只驗資料庫，很漂亮。</p>
+<p>我的做法會從人在哪裡開始。假設值班桌原本就有一份補料清單，燈故障時，可以在那裡列出受影響的料架，由當班的人確認改看清單。若那張桌子在夜班根本沒人坐，白班驗收再順也沒用；不如改成交班時指定誰巡哪一排，等燈修好再撤掉。這未必需要添購另一套通知服務。</p>
+<p>還有一種情況比較討厭：連診斷訊息都收不到。如果燈具和感測器共用的通訊中斷，畫面最後收到的是「料足」，我希望它老實標成「最後一次回報：料足」，旁邊放時間。燈具失聯不等於燈段損壞，昨天的料位也不適合拿來回答今天要不要補。哪些資訊還能相信，取決於哪一段還通著。</p>
+<h3 id="驗收時，我想多看一次補完料的畫面"><a href="#驗收時，我想多看一次補完料的畫面" class="headerlink" title="驗收時，我想多看一次補完料的畫面"></a>驗收時，我想多看一次補完料的畫面</h3><p>我會請團隊在測試環境排一小段戲。在模擬料架缺料時，讓測試端同時送出燈段故障訊號，找一個沒參與開發的人扮演接班者。先別教他顏色代表什麼，只請他指出哪一架要補、今晚靠什麼知道還有哪一架要補。答案若藏在工程師才看得懂的事件代碼裡，我會先改畫面，不急著補操作手冊。</p>
+<p>接著模擬補料完成。這一幕比看紅燈亮起來更值得等：待補清單應該少一筆，故障燈具還得留在交班簿。如果兩筆一起消失，多半是系統把「這次沒有缺料」當成「走道上的提醒已經恢復」。這時交班，人自然會收起備用清單，直到下一盒零件用完才知道不對。</p>
+<p>反過來也要試。先讓燈具恢復，料盒仍然是空的。維修單可以準備結束，但要先確認眼前這筆缺料會重新觸發現場提醒。有些設計只在料位從高變低的那一刻送命令；燈修好了，料位卻沒再變過。若驗收的人這時順手把料盒拿起來再放一次，就可能替系統做了一個現場不會有人做的動作。</p>
+<h3 id="那段看不見的時間，月底怎麼算"><a href="#那段看不見的時間，月底怎麼算" class="headerlink" title="那段看不見的時間，月底怎麼算"></a>那段看不見的時間，月底怎麼算</h3><p>做月報時，我會保留故障開始、被發現、恢復確認的時間，能確定哪個就記哪個。如果只知道早班巡查時發現燈壞了，就不要把巡查時間抄成故障開始時間。假設八點試燈正常，十二點發現故障，這四小時是要回頭查的範圍，不能直接報成「故障四小時」。把空格填滿，報表好看了，決策反而更難做。</p>
+<p>至於能不能算「這段時間沒有缺料」，我會回去看感測器的紀錄。只有燈段壞掉，料位資料仍然完整，就照算；連料位都遺失，那段時間要另外列出來。把整段一律剔除，會平白丟掉好資料，把空白一律算成零，又可能讓通訊最差的料架拿到最漂亮的成績。</p>
+<p>拿補完料的那一幕來寫，我會這樣交班：</p>
+<blockquote>
+<p>A03 料架 16:20 已補料，料位回報正常。紅燈仍故障，維修單 M-27 未結。晚班補料員改看值班桌清單，等維修人員和補料員一起確認缺料時走道看得到紅燈，再撤掉這項交代。</p>
+</blockquote>
+<p>這段話有個前提：晚班有人看得到清單，清單上的料位也還在更新。若連料位都斷了，就得把「改看清單」換成誰去現場看、下一趟何時去。</p>
+<p>如果這只是茶水間的咖啡豆快用完了，我大概會選擇路過時瞄一眼，不會為它蓋一套維修系統。值得花這個力氣的地方，是大家已經習慣相信那盞燈，甚至因為有了它，就不再走過去看。下次審這種設計，我想把交班簿一起拿上桌：料已經補了，燈還沒修，請寫一句話給接晚班的人。那句話寫得清楚，畫面跟驗收條件通常也就有著落了。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/%E8%A3%BD%E9%80%A0%E6%A5%AD/" rel="tag"># 製造業</a>
+              <a href="/tags/%E7%B3%BB%E7%B5%B1%E9%A9%97%E6%94%B6/" rel="tag"># 系統驗收</a>
+              <a href="/tags/%E8%A8%AD%E5%82%99%E7%9B%A3%E6%8E%A7/" rel="tag"># 設備監控</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026121101/" rel="prev" title="設定明明是關的，通知裡的標頭是哪來的？">
+      <i class="fa fa-chevron-left"></i> 設定明明是關的，通知裡的標頭是哪來的？
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026121301/" rel="next" title="AI 漏掉哪一支程式？拿結案的 ERP 變更單考它">
+      AI 漏掉哪一支程式？拿結案的 ERP 變更單考它 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%BC%BA%E6%96%99%E9%80%9A%E7%9F%A5%E8%A9%B2%E4%BA%A4%E7%B5%A6%E8%AA%B0"><span class="nav-number">1.</span> <span class="nav-text">缺料通知該交給誰</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%8D%E8%A6%81%E5%8F%AB%E5%A3%9E%E6%8E%89%E7%9A%84%E7%87%88%E6%8F%90%E9%86%92%E5%A4%A7%E5%AE%B6%E7%87%88%E5%A3%9E%E4%BA%86"><span class="nav-number">2.</span> <span class="nav-text">不要叫壞掉的燈提醒大家燈壞了</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%A9%97%E6%94%B6%E6%99%82%EF%BC%8C%E6%88%91%E6%83%B3%E5%A4%9A%E7%9C%8B%E4%B8%80%E6%AC%A1%E8%A3%9C%E5%AE%8C%E6%96%99%E7%9A%84%E7%95%AB%E9%9D%A2"><span class="nav-number">3.</span> <span class="nav-text">驗收時，我想多看一次補完料的畫面</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%82%A3%E6%AE%B5%E7%9C%8B%E4%B8%8D%E8%A6%8B%E7%9A%84%E6%99%82%E9%96%93%EF%BC%8C%E6%9C%88%E5%BA%95%E6%80%8E%E9%BA%BC%E7%AE%97"><span class="nav-number">4.</span> <span class="nav-text">那段看不見的時間，月底怎麼算</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="用兩封同串來信和一次重複通知，分清 Microsoft Graph 的郵件 ID、對話 ID 與回覆端點，核對收件人、權限和寄送狀態。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Microsoft Graph 回信：同一串來了兩封信，reply 要填哪個 ID？">
+<meta property="og:url" content="https://maplecheng.com/page/2026020601/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="用兩封同串來信和一次重複通知，分清 Microsoft Graph 的郵件 ID、對話 ID 與回覆端點，核對收件人、權限和寄送狀態。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-02-05T21:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.962Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="API">
+<meta property="article:tag" content="Email">
+<meta property="article:tag" content="Microsoft Graph">
+<meta property="article:tag" content="Office 365">
+<meta property="article:tag" content="踩坑紀錄">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026020601/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>Microsoft Graph 回信：同一串來了兩封信，reply 要填哪個 ID？ | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026020601/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Microsoft Graph 回信：同一串來了兩封信，reply 要填哪個 ID？
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-02-06 05:00:00" itemprop="dateCreated datePublished" datetime="2026-02-06T05:00:00+08:00">2026-02-06</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/develop/" itemprop="url" rel="index"><span itemprop="name">
+                      程式開發
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">用兩封同串來信和一次重複通知，分清 Microsoft Graph 的郵件 ID、對話 ID 與回覆端點，核對收件人、權限和寄送狀態。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>我用 Microsoft Graph 回信時，曾經很認真地幫主旨補上 <code>RE:</code>。收件人對了，主旨對了，對方打開信箱，還是看到一封獨立的新信。</p>
+<p>回頭看那段 <code>sendMail</code> 的 JSON，有個問題還真答不出來：假設對方連寄兩封「專案進度確認」，我到底在回哪一封？</p>
+<span id="more"></span>
+
+<h3 id="收件人看得懂，API-卻沒拿到原信"><a href="#收件人看得懂，API-卻沒拿到原信" class="headerlink" title="收件人看得懂，API 卻沒拿到原信"></a>收件人看得懂，API 卻沒拿到原信</h3><p>我當時只填了主旨、內文和收件人。把兩封同名的來信對調，送出去的請求一個字都不用改。這就是我漏掉的資訊。至於對方的軟體最後把信排成幾串，光看我的畫面也驗不出來。</p>
+<p>舉個例子，第一封 A 問「星期五能交嗎？」第二封 B 補一句「剛才日期寫錯，是星期四」。兩封在我這個信箱裡的 <code>conversationId</code> 都是 T。我要回答星期四能不能交，下面這個路徑的 <code>{id}</code> 就換成 B 的 Graph <code>id</code>，不是 T，也不是郵件標頭的 Message-ID（Graph 裡的 <code>internetMessageId</code>）。</p>
+<figure class="highlight http"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">POST</span> <span class="string">/v1.0/me/messages/&#123;id&#125;/reply</span> <span class="meta">HTTP/1.1</span></span><br><span class="line"><span class="attribute">Host</span><span class="punctuation">: </span>graph.microsoft.com</span><br><span class="line"><span class="attribute">Content-Type</span><span class="punctuation">: </span>application/json</span><br><span class="line"></span><br><span class="line"><span class="language-json"><span class="punctuation">&#123;</span><span class="attr">&quot;comment&quot;</span><span class="punctuation">:</span><span class="string">&quot;收到更正，我再確認星期四的交期。&quot;</span><span class="punctuation">&#125;</span></span></span><br></pre></td></tr></table></figure>
+
+<p>這是省略授權標頭的委派呼叫示意，真的送出會寄信。背景程式用應用程式身分時，改走 <code>/users/{userId}/messages/{id}/reply</code>。兩種身分呼叫 <code>reply</code> 的最低權限都是 <code>Mail.Send</code>；讀原信、改已讀要另外看各自的權限。</p>
+<h3 id="原來我還多做了一件事"><a href="#原來我還多做了一件事" class="headerlink" title="原來我還多做了一件事"></a>原來我還多做了一件事</h3><p>舊程式讀出 <code>from</code>，再把地址塞回 <code>toRecipients</code>。假設通知由系統代寄，回信請寄服務窗口，這兩個地址就不一樣了。原信有 <code>replyTo</code> 時要照它回，別把發通知的地址又加進去。我會先在測試信箱用兩個不同的地址驗收，打開寄件備份看實際收件人，不只看主旨。</p>
+<p>另外，<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/graph/api/message-reply?view=graph-rest-1.0">Microsoft 的 reply 文件</a>寫得很清楚：JSON 可以用 <code>comment</code>，也可以用 <code>message.body</code>，兩個一起給會收到 400。回 202 表示請求已受理，沒有回應本文，不能拿來證明對方已經收到。</p>
+<h3 id="把-B-再送進來一次"><a href="#把-B-再送進來一次" class="headerlink" title="把 B 再送進來一次"></a>把 B 再送進來一次</h3><p>我把信件接到內部討論串時，最容易寫錯的那一行是「T 已經存在，跳過」。這樣一來，星期四那封更正信就被我吃掉了。拿同一個信箱的假資料跑一次就看得出來：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">threads, inbox = <span class="built_in">set</span>(), &#123;&#125;</span><br><span class="line"><span class="keyword">for</span> thread, mid <span class="keyword">in</span> [(<span class="string">&#x27;T&#x27;</span>, <span class="string">&#x27;A&#x27;</span>), (<span class="string">&#x27;T&#x27;</span>, <span class="string">&#x27;B&#x27;</span>), (<span class="string">&#x27;T&#x27;</span>, <span class="string">&#x27;B&#x27;</span>)]:</span><br><span class="line">    threads.add(thread)</span><br><span class="line">    inbox.setdefault(mid, <span class="string">&#x27;待處理&#x27;</span>)</span><br><span class="line"><span class="keyword">assert</span> threads == &#123;<span class="string">&#x27;T&#x27;</span>&#125; <span class="keyword">and</span> <span class="built_in">list</span>(inbox) == [<span class="string">&#x27;A&#x27;</span>, <span class="string">&#x27;B&#x27;</span>]</span><br></pre></td></tr></table></figure>
+
+<p>這只驗證分類。兩筆待處理可以併成一次答覆，並不表示要寄兩封。正式環境還得把信箱納入鍵值，用持久儲存和唯一限制擋住並行通知。<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/graph/api/resources/message?view=graph-rest-1.0">Graph 的預設 ID</a> 在信件搬資料夾後可能改變，跨資料夾追蹤要先規劃一致使用 Immutable ID。</p>
+<p>找不到 B，我會先核對信箱和移動紀錄；送出後逾時，則把狀態留在「寄送結果待查」，核對寄件備份再決定。都不該直接另寄一封，更不能像我舊版範例那樣，成功失敗一律標成已讀。至於誰來決定能不能回，我另外寫在<a href="/page/2026022101/">信箱交接那篇</a>。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/Microsoft-Graph/" rel="tag"># Microsoft Graph</a>
+              <a href="/tags/API/" rel="tag"># API</a>
+              <a href="/tags/Email/" rel="tag"># Email</a>
+              <a href="/tags/Office-365/" rel="tag"># Office 365</a>
+              <a href="/tags/%E8%B8%A9%E5%9D%91%E7%B4%80%E9%8C%84/" rel="tag"># 踩坑紀錄</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026020521/" rel="prev" title="一個早上，AI 幫我寫了 20 篇部落格初稿，這篇也算">
+      <i class="fa fa-chevron-left"></i> 一個早上，AI 幫我寫了 20 篇部落格初稿，這篇也算
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026020701/" rel="next" title="AI 時代的任務估算：從「要花多久」到「有多難」">
+      AI 時代的任務估算：從「要花多久」到「有多難」 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%94%B6%E4%BB%B6%E4%BA%BA%E7%9C%8B%E5%BE%97%E6%87%82%EF%BC%8CAPI-%E5%8D%BB%E6%B2%92%E6%8B%BF%E5%88%B0%E5%8E%9F%E4%BF%A1"><span class="nav-number">1.</span> <span class="nav-text">收件人看得懂，API 卻沒拿到原信</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8E%9F%E4%BE%86%E6%88%91%E9%82%84%E5%A4%9A%E5%81%9A%E4%BA%86%E4%B8%80%E4%BB%B6%E4%BA%8B"><span class="nav-number">2.</span> <span class="nav-text">原來我還多做了一件事</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%8A%8A-B-%E5%86%8D%E9%80%81%E9%80%B2%E4%BE%86%E4%B8%80%E6%AC%A1"><span class="nav-number">3.</span> <span class="nav-text">把 B 再送進來一次</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="企業導入 Agent，真正困難的往往不是模型或平台，而是把流程盤點、權限、例外、驗收與維運做成可重複交付的落地能力。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="企業 Agent 平台只是半成品，落地能力也要被產品化">
+<meta property="og:url" content="https://maplecheng.com/page/2026090501/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="企業導入 Agent，真正困難的往往不是模型或平台，而是把流程盤點、權限、例外、驗收與維運做成可重複交付的落地能力。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-09-04T21:03:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.970Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="AI Agent">
+<meta property="article:tag" content="企業 AI">
+<meta property="article:tag" content="技術管理">
+<meta property="article:tag" content="數位轉型">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026090501/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>企業 Agent 平台只是半成品，落地能力也要被產品化 | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026090501/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          企業 Agent 平台只是半成品，落地能力也要被產品化
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-09-05 05:03:00" itemprop="dateCreated datePublished" datetime="2026-09-05T05:03:00+08:00">2026-09-05</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/develop/" itemprop="url" rel="index"><span itemprop="name">
+                      程式開發
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">企業導入 Agent，真正困難的往往不是模型或平台，而是把流程盤點、權限、例外、驗收與維運做成可重複交付的落地能力。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>假設買了一套 Agent 平台，第一個部門上線，顧問忙了一個月。輪到第二個部門，顧問說：「這次很快，複製上一份設定就好。」我反而想先問：上一個部門有權答應客戶改交期，這個部門也有嗎？</p>
+<p>如果平台交付後，仍要靠少數顧問逐案盤點流程、補權限、處理例外與定義驗收，那平台其實只完成了一半。另一半不是多派幾個人救火，而是把落地方法本身做成產品。</p>
+<span id="more"></span>
+
+<h2 id="Demo-證明能力，落地必須承擔脈絡"><a href="#Demo-證明能力，落地必須承擔脈絡" class="headerlink" title="Demo 證明能力，落地必須承擔脈絡"></a>Demo 證明能力，落地必須承擔脈絡</h2><p>Agent demo 很容易做得有吸引力：接上文件、串幾個 API，再讓它完成一段跨系統操作。只要測試資料乾淨、路徑固定，短時間內就能看到成果。</p>
+<p>正式導入卻完全是另一回事。同一句「處理訂單異常」，在不同公司甚至同一公司的不同部門，可能代表不同的責任邊界。有人只需要產生摘要，有人可以提出處置建議；有人能修改狀態，但不能承諾交期；金額、客戶等級或稽核條件一變，又必須轉交主管。</p>
+<p>這些差異很少完整寫在標準作業文件裡。它們散落在權限表、系統設定、資深同仁的經驗，以及那些「平常都這樣處理」的口頭默契中。模型會不會推理只是其中一小部分，真正耗時的是把這些脈絡整理成機器能執行、管理者敢核准、出了問題也查得回來的規則。</p>
+<p>所以我現在看 Agent 平台，不只問它支援哪些模型、工具與工作流，也會問：它如何協助團隊發現流程？如何表達例外？如何把人的判斷轉成可版本化的政策？如果這些工作只能寫在顧問簡報或某段 prompt 裡，導入成果就很難複製。</p>
+<h2 id="不要把每次導入都做成手工藝"><a href="#不要把每次導入都做成手工藝" class="headerlink" title="不要把每次導入都做成手工藝"></a>不要把每次導入都做成手工藝</h2><p>企業軟體一直有「產品加顧問」的模式，這本身沒有問題。現場流程需要訪談、取捨與變更管理，不可能全部按一個按鈕完成。問題在於，顧問投入之後，知識究竟留在哪裡。</p>
+<p>最差的情況是，每個案子都從訪談開始，最後留下幾份會議紀錄、一組提示詞與少數人腦中的經驗。下一個部門要導入時，團隊再重做一次；原本的顧問離開後，也沒有人能清楚說明某條規則為何存在。</p>
+<p>我認為應該把重複出現的落地工作逐步收斂成幾類可管理的產物：</p>
+<ul>
+<li><strong>流程模板</strong>：描述觸發條件、狀態、輸入輸出、完成定義與轉人工節點。</li>
+<li><strong>能力目錄</strong>：清楚標示 Agent 能讀什麼、能建議什麼、能提交什麼，以及哪些動作永遠需要人工核准。</li>
+<li><strong>例外清單</strong>：不只記成功路徑，也記錄哪些情況不得自動處理、應交給誰、需要哪些證據。</li>
+<li><strong>驗收案例</strong>：包含正常、拒絕與邊界案例，讓模型、規則或工具升級後可以重跑。</li>
+<li><strong>營運手冊</strong>：定義失敗重試、撤銷、版本回復、責任人與觀測指標。</li>
+</ul>
+<p>這些東西不一定都要塞進同一套產品，但必須是結構化、可版本控制、可稽核的交付物。顧問的價值也不再只是「幫客戶設定好」，而是把現場知識沉澱成下一次可以安全重用的能力。</p>
+<h2 id="落地團隊不是平台缺陷的永久補丁"><a href="#落地團隊不是平台缺陷的永久補丁" class="headerlink" title="落地團隊不是平台缺陷的永久補丁"></a>落地團隊不是平台缺陷的永久補丁</h2><p>我願意付顧問費，尤其是請人把兩個部門嘴裡那句「照平常處理」到底差在哪裡問清楚。但人力服務也很容易掩蓋平台尚未解決的問題。</p>
+<p>如果每次權限調整都要工程師手改設定、每個例外都只能加一段提示詞、每次升級都靠顧問人工回想影響範圍，那麼再好的成功案例也很難規模化。導入團隊會愈來愈忙，客戶會愈來愈依賴特定人員，而平台本身沒有因此成熟。</p>
+<p>比較健康的循環應該是：第一線導入發現共通摩擦，產品團隊把它轉成模板、介面、政策模型或測試工具；下一次導入因此縮短，顧問能把時間放在真正不同的業務判斷，而不是重複接線與補洞。</p>
+<h3 id="第三次導入，請沒做過前兩案的人接手"><a href="#第三次導入，請沒做過前兩案的人接手" class="headerlink" title="第三次導入，請沒做過前兩案的人接手"></a>第三次導入，請沒做過前兩案的人接手</h3><p>我會給接手的人同一張虛構訂單：客戶希望提早兩天出貨，庫存足夠。模板可以共用查庫存、列出差異和記錄處置的步驟。至於誰能答應客戶，請他拿出各部門核准的規則，跑給我看。</p>
+<ul>
+<li>甲部門允許承辦人確認後回覆。確認前只能看到草稿，確認後才可交給發送流程。</li>
+<li>乙部門規定主管核准。換成同職等的承辦人確認，應該進主管待辦，不能寄出。</li>
+<li>丙部門還沒填核准人。這張單要留下設定缺漏，不能沿用甲的權限，也不能悄悄跑去乙主管的信箱。</li>
+</ul>
+<p>接著我會把甲的設定抽掉，再跑一次乙和丙。要是乙跟著壞掉，就知道那份「共用模板」裡還藏著甲的東西。比較導入工時前，先確認相同檢查都還在，再分開記錄新增規則和重做舊設定各花多久。乙多轉了一張主管待辦，照這份規格，恰好是做對了。</p>
+<h2 id="成功指標要從上線，走到可持續營運"><a href="#成功指標要從上線，走到可持續營運" class="headerlink" title="成功指標要從上線，走到可持續營運"></a>成功指標要從上線，走到可持續營運</h2><p>Agent 導入最容易被高估的時刻，就是第一個流程成功跑通。它能展示方向，卻還不能證明系統可以長期負責。</p>
+<p>我更在意上線幾個月後的狀態：業務規則改變時，誰能找到受影響的流程？工具或模型升級後，哪些案例會自動重驗？人工覆判是否被收集成改進訊號？例外增加時，團隊能判斷是知識不足、權限不合、流程改變，還是模型退化嗎？</p>
+<p>這也是為什麼落地能力必須和執行紀錄連在一起。每次任務至少應留下使用的規則版本、工具與權限、重要決策、人工介入、結果與失敗原因。不是為了把所有事情都變成監控數字，而是讓團隊知道哪一段值得標準化，哪一段仍需要人的專業。</p>
+<p>只有這樣，服務投入才會逐漸變成產品學習，而不是永遠增加人力。</p>
+<h2 id="真正的護城河，是把現場經驗變成可複製能力"><a href="#真正的護城河，是把現場經驗變成可複製能力" class="headerlink" title="真正的護城河，是把現場經驗變成可複製能力"></a>真正的護城河，是把現場經驗變成可複製能力</h2><p>模型會持續進步，工具協定也會愈來愈標準化。單純把模型接上企業系統，長期不會是稀缺能力。真正難複製的是：如何在不犧牲現場差異的前提下，把流程、權限、例外、驗收與維運整理成一套能持續演進的方法。</p>
+<p>站在技術主管的角度，我不會因為方案裡有導入團隊就認為它不夠產品化。相反地，好的落地團隊往往是企業 Agent 能否成功的關鍵。但我會追問，他們每做一次專案，平台是否就多學會一件可重用的事；留下的是可以維護的能力，還是一批只有原團隊看得懂的設定。</p>
+<p>企業 Agent 不會靠一套平台自動落地，也不該永遠靠顧問手工維持。成熟的方向，是讓產品承接共通性，讓人處理真正的差異，並把每次導入的經驗持續送回產品。當落地不再只是服務，而成為可版本化、可測試、可觀測的系統能力，Agent 才有可能從漂亮的示範，變成企業真正能長期依賴的工作方式。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/AI-Agent/" rel="tag"># AI Agent</a>
+              <a href="/tags/%E6%95%B8%E4%BD%8D%E8%BD%89%E5%9E%8B/" rel="tag"># 數位轉型</a>
+              <a href="/tags/%E6%8A%80%E8%A1%93%E7%AE%A1%E7%90%86/" rel="tag"># 技術管理</a>
+              <a href="/tags/%E4%BC%81%E6%A5%AD-AI/" rel="tag"># 企業 AI</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026090301/" rel="prev" title="檔案看得見，不代表自動化有資格覆寫它">
+      <i class="fa fa-chevron-left"></i> 檔案看得見，不代表自動化有資格覆寫它
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026090601/" rel="next" title="AI 助理不要只當一個會說話的儀表板">
+      AI 助理不要只當一個會說話的儀表板 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#Demo-%E8%AD%89%E6%98%8E%E8%83%BD%E5%8A%9B%EF%BC%8C%E8%90%BD%E5%9C%B0%E5%BF%85%E9%A0%88%E6%89%BF%E6%93%94%E8%84%88%E7%B5%A1"><span class="nav-number">1.</span> <span class="nav-text">Demo 證明能力，落地必須承擔脈絡</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%8D%E8%A6%81%E6%8A%8A%E6%AF%8F%E6%AC%A1%E5%B0%8E%E5%85%A5%E9%83%BD%E5%81%9A%E6%88%90%E6%89%8B%E5%B7%A5%E8%97%9D"><span class="nav-number">2.</span> <span class="nav-text">不要把每次導入都做成手工藝</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%90%BD%E5%9C%B0%E5%9C%98%E9%9A%8A%E4%B8%8D%E6%98%AF%E5%B9%B3%E5%8F%B0%E7%BC%BA%E9%99%B7%E7%9A%84%E6%B0%B8%E4%B9%85%E8%A3%9C%E4%B8%81"><span class="nav-number">3.</span> <span class="nav-text">落地團隊不是平台缺陷的永久補丁</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC%E4%B8%89%E6%AC%A1%E5%B0%8E%E5%85%A5%EF%BC%8C%E8%AB%8B%E6%B2%92%E5%81%9A%E9%81%8E%E5%89%8D%E5%85%A9%E6%A1%88%E7%9A%84%E4%BA%BA%E6%8E%A5%E6%89%8B"><span class="nav-number">3.1.</span> <span class="nav-text">第三次導入，請沒做過前兩案的人接手</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%88%90%E5%8A%9F%E6%8C%87%E6%A8%99%E8%A6%81%E5%BE%9E%E4%B8%8A%E7%B7%9A%EF%BC%8C%E8%B5%B0%E5%88%B0%E5%8F%AF%E6%8C%81%E7%BA%8C%E7%87%9F%E9%81%8B"><span class="nav-number">4.</span> <span class="nav-text">成功指標要從上線，走到可持續營運</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%9C%9F%E6%AD%A3%E7%9A%84%E8%AD%B7%E5%9F%8E%E6%B2%B3%EF%BC%8C%E6%98%AF%E6%8A%8A%E7%8F%BE%E5%A0%B4%E7%B6%93%E9%A9%97%E8%AE%8A%E6%88%90%E5%8F%AF%E8%A4%87%E8%A3%BD%E8%83%BD%E5%8A%9B"><span class="nav-number">5.</span> <span class="nav-text">真正的護城河，是把現場經驗變成可複製能力</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

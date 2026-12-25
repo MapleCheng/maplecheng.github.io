@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="出庫建議表和工單報工出現浮點尾數，我用 decimal.js 對照兩筆 1.005，區分 JavaScript 數值表示、逐筆捨入和合計後捨入。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="JavaScript 浮點數加總的陷阱：為什麼你的報表數字對不上">
+<meta property="og:url" content="https://maplecheng.com/page/2026031001/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="出庫建議表和工單報工出現浮點尾數，我用 decimal.js 對照兩筆 1.005，區分 JavaScript 數值表示、逐筆捨入和合計後捨入。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-03-09T21:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.963Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="Decimal.js">
+<meta property="article:tag" content="IEEE 754">
+<meta property="article:tag" content="JavaScript">
+<meta property="article:tag" content="React">
+<meta property="article:tag" content="浮點數">
+<meta property="article:tag" content="踩坑紀錄">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026031001/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>JavaScript 浮點數加總的陷阱：為什麼你的報表數字對不上 | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026031001/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          JavaScript 浮點數加總的陷阱：為什麼你的報表數字對不上
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-03-10 05:00:00" itemprop="dateCreated datePublished" datetime="2026-03-10T05:00:00+08:00">2026-03-10</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/develop/" itemprop="url" rel="index"><span itemprop="name">
+                      程式開發
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">出庫建議表和工單報工出現浮點尾數，我用 decimal.js 對照兩筆 1.005，區分 JavaScript 數值表示、逐筆捨入和合計後捨入。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>上週在同一天，兩個不同的專案分別回報了同一個問題：「報表底部的加總數字怎麼怪怪的？」</p>
+<p>一個是出庫建議表，另一個是工單報工畫面。症狀一模一樣——數字加總後尾巴多了一串莫名其妙的小數。</p>
+<span id="more"></span>
+
+<h3 id="出事現場"><a href="#出事現場" class="headerlink" title="出事現場"></a>出事現場</h3><p>先說第一個案例。出庫建議表有好幾種報表類型，每種報表底部都有 footer 做欄位加總。程式碼大概長這樣：</p>
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> total = data.<span class="title function_">reduce</span>(<span class="function">(<span class="params">sum, row</span>) =&gt;</span> sum + <span class="title class_">Number</span>(row.<span class="property">weight</span>), <span class="number">0</span>);</span><br></pre></td></tr></table></figure>
+
+<p>看起來很正常對吧？<code>Number()</code> 轉數字，<code>reduce</code> 加總，教科書等級的寫法。</p>
+<p>但使用者跑出來的結果是這樣的：</p>
+<figure class="highlight"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">預期：1234.56</span><br><span class="line">實際：1234.5600000000002</span><br></pre></td></tr></table></figure>
+
+<p>然後第二個專案，工單報工畫面也是差不多的情境。顯示的加工數量莫名其妙多了一堆小數位。</p>
+<h3 id="0-1-0-2-0-3"><a href="#0-1-0-2-0-3" class="headerlink" title="0.1 + 0.2 !&#x3D;&#x3D; 0.3"></a>0.1 + 0.2 !&#x3D;&#x3D; 0.3</h3><p>如果你寫 JavaScript 超過一年，應該聽過這個經典問題：</p>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="number">0.1</span> + <span class="number">0.2</span>);</span><br><span class="line"><span class="comment">// 0.30000000000000004</span></span><br></pre></td></tr></table></figure>
+
+<p>這不是 JavaScript 的 bug，這是 IEEE 754 雙精度浮點數的標準行為。電腦用二進位存十進位小數，有些數字（像 0.1）在二進位下是無限循環，就像 1&#x2F;3 在十進位下是 0.333… 一樣。</p>
+<p>我原先把誤差講得太誇張了。就算每筆固定差 <code>0.0000000000001</code>，同方向加一千次也才 <code>0.0000000001</code>。實際上每次相加的誤差還可能互相抵消。要讓畫面差到一分錢，倒不必等到一千筆。</p>
+<h3 id="兩筆就能讓我跟會計吵起來"><a href="#兩筆就能讓我跟會計吵起來" class="headerlink" title="兩筆就能讓我跟會計吵起來"></a>兩筆就能讓我跟會計吵起來</h3><p>假設明細兩列都是 <code>1.005</code>，約定十進位四捨五入到小數第二位。我把兩筆各印成 1.01，使用者拿計算機按出來是 2.02。後端拿原始值加完再印，卻是 2.01。這時候就算把 JavaScript 整個拔掉，兩邊還是對不起來。</p>
+<p>我會先問：「頁尾是要等於畫面上看得見的兩列相加，還是整批秤完的重量？」前者得逐列捨入；後者保留原始重量再算，必要時讓明細多顯示幾位。至於總量要分給幾張工單，還得另外約定<a href="/page/2026033002/">餘數要補到哪張單</a>。</p>
+<h3 id="把兩種算法放在同一支測試裡"><a href="#把兩種算法放在同一支測試裡" class="headerlink" title="把兩種算法放在同一支測試裡"></a>把兩種算法放在同一支測試裡</h3><p>兩個專案的 package.json 其實早就有 <a target="_blank" rel="noopener" href="https://github.com/MikeMcl/decimal.js">decimal.js</a>，偏偏這幾張報表沒用到。要單獨試，可以在空專案執行 <code>npm install decimal.js</code>，把下面存成 <code>sum.cjs</code>，跑 <code>node sum.cjs</code>。</p>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> <span class="title class_">Decimal</span> = <span class="built_in">require</span>(<span class="string">&#x27;decimal.js&#x27;</span>);</span><br><span class="line"><span class="keyword">const</span> D = <span class="title class_">Decimal</span>.<span class="title function_">clone</span>(&#123; <span class="attr">precision</span>: <span class="number">30</span>, <span class="attr">rounding</span>: <span class="title class_">Decimal</span>.<span class="property">ROUND_HALF_UP</span> &#125;);</span><br><span class="line"><span class="keyword">const</span> <span class="title function_">sum</span> = xs =&gt; xs.<span class="title function_">reduce</span>(<span class="function">(<span class="params">s, x</span>) =&gt;</span> s.<span class="title function_">plus</span>(x), <span class="keyword">new</span> <span class="title function_">D</span>(<span class="number">0</span>));</span><br><span class="line"><span class="keyword">const</span> rows = [<span class="string">&#x27;1.005&#x27;</span>, <span class="string">&#x27;1.005&#x27;</span>].<span class="title function_">map</span>(<span class="function"><span class="params">x</span> =&gt;</span> <span class="keyword">new</span> <span class="title function_">D</span>(x));</span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="title function_">sum</span>([<span class="string">&#x27;0.1&#x27;</span>, <span class="string">&#x27;0.2&#x27;</span>]).<span class="title function_">toString</span>());            <span class="comment">// 0.3</span></span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="title function_">sum</span>(rows.<span class="title function_">map</span>(<span class="function"><span class="params">x</span> =&gt;</span> x.<span class="title function_">toDP</span>(<span class="number">2</span>))).<span class="title function_">toFixed</span>(<span class="number">2</span>)); <span class="comment">// 2.02</span></span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="title function_">sum</span>(rows).<span class="title function_">toFixed</span>(<span class="number">2</span>));                     <span class="comment">// 2.01</span></span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>((<span class="number">1.005</span>).<span class="title function_">toFixed</span>(<span class="number">2</span>));                       <span class="comment">// 1.00</span></span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="keyword">new</span> <span class="title function_">D</span>(<span class="number">0.1</span> + <span class="number">0.2</span>).<span class="title function_">toString</span>());              <span class="comment">// 0.30000000000000004</span></span><br></pre></td></tr></table></figure>
+
+<p>留意最後兩行。原生 <code>toFixed</code> 格式化的是已經存進 Number 的值，回傳字串。最後一行更慘，先用原生加法算完才交給 Decimal，等於很認真地把那串尾巴保存下來。</p>
+<p>所以這裡假設 API 傳的是檢查過的十進位字串，缺值要另外處理，不用 <code>|| 0</code> 混過去。30 是運算的有效位數，跟畫面顯示兩位是兩回事。要依最大合計的整數位和最小單位留足精度；還要接著算就保留 Decimal，別每加一次又轉回 Number。</p>
+<h3 id="報工畫面那個零"><a href="#報工畫面那個零" class="headerlink" title="報工畫面那個零"></a>報工畫面那個零</h3><p>當時我還加了一道判斷，把絕對值小於 <code>1e-10</code> 的數字歸零。回頭看，精確的零轉成 Number 仍然是零。如果來源允許 <code>0.00000000005</code>，這段程式連真的報工量都會吃掉。</p>
+<p>現在要查這種單，我會保留原始字串、逐列入帳值和頁尾合計。第一欄就有尾巴，先往上游找；前兩欄都對，只有合計不一樣，就拿那兩筆 1.005 請前後端各跑一遍。比盯著一長排零數小數點快多了。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/%E8%B8%A9%E5%9D%91%E7%B4%80%E9%8C%84/" rel="tag"># 踩坑紀錄</a>
+              <a href="/tags/JavaScript/" rel="tag"># JavaScript</a>
+              <a href="/tags/%E6%B5%AE%E9%BB%9E%E6%95%B8/" rel="tag"># 浮點數</a>
+              <a href="/tags/IEEE-754/" rel="tag"># IEEE 754</a>
+              <a href="/tags/Decimal-js/" rel="tag"># Decimal.js</a>
+              <a href="/tags/React/" rel="tag"># React</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026030801/" rel="prev" title="AI Agent 的記憶架構：搬了 22 份檔案，為什麼隔天又搬回來？">
+      <i class="fa fa-chevron-left"></i> AI Agent 的記憶架構：搬了 22 份檔案，為什麼隔天又搬回來？
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026031101/" rel="next" title="庫存轉換改了五輪：AI 寫的 API 回了 201，前端要去哪裡找單號？">
+      庫存轉換改了五輪：AI 寫的 API 回了 201，前端要去哪裡找單號？ <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%87%BA%E4%BA%8B%E7%8F%BE%E5%A0%B4"><span class="nav-number">1.</span> <span class="nav-text">出事現場</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#0-1-0-2-0-3"><span class="nav-number">2.</span> <span class="nav-text">0.1 + 0.2 !&#x3D;&#x3D; 0.3</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%A9%E7%AD%86%E5%B0%B1%E8%83%BD%E8%AE%93%E6%88%91%E8%B7%9F%E6%9C%83%E8%A8%88%E5%90%B5%E8%B5%B7%E4%BE%86"><span class="nav-number">3.</span> <span class="nav-text">兩筆就能讓我跟會計吵起來</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%8A%8A%E5%85%A9%E7%A8%AE%E7%AE%97%E6%B3%95%E6%94%BE%E5%9C%A8%E5%90%8C%E4%B8%80%E6%94%AF%E6%B8%AC%E8%A9%A6%E8%A3%A1"><span class="nav-number">4.</span> <span class="nav-text">把兩種算法放在同一支測試裡</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%A0%B1%E5%B7%A5%E7%95%AB%E9%9D%A2%E9%82%A3%E5%80%8B%E9%9B%B6"><span class="nav-number">5.</span> <span class="nav-text">報工畫面那個零</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

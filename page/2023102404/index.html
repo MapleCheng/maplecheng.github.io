@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="報表上的 1.5 美元和 1.05 美元不能都印成五美分。我用 C# decimal 拆出美元與美分，再用一百萬零一元測試中間整組為零的英文讀法。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="C# 將數字轉換為英文金額">
+<meta property="og:url" content="https://maplecheng.com/page/2023102404/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="報表上的 1.5 美元和 1.05 美元不能都印成五美分。我用 C# decimal 拆出美元與美分，再用一百萬零一元測試中間整組為零的英文讀法。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2023-10-22T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.962Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="C#">
+<meta property="article:tag" content="報表">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2023102404/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>C# 將數字轉換為英文金額 | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2023102404/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          C# 將數字轉換為英文金額
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2023-10-23 00:00:00" itemprop="dateCreated datePublished" datetime="2023-10-23T00:00:00+08:00">2023-10-23</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/develop/" itemprop="url" rel="index"><span itemprop="name">
+                      程式開發
+                  </span></a>
+                </span>
+                  ，
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/develop/C/" itemprop="url" rel="index"><span itemprop="name">C#
+                    
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">報表上的 1.5 美元和 1.05 美元不能都印成五美分。我用 C# decimal 拆出美元與美分，再用一百萬零一元測試中間整組為零的英文讀法。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>當初為了改報表，我參考了炎龍牙的<a target="_blank" rel="noopener" href="https://dotblogs.com.tw/dragoncancer/2020/03/03/170546">將數字轉換為英文金額</a>，改成自己要的格式，順手把程式貼上來備忘。後來回頭看我貼的版本，有兩個數字很適合擺在一起：<code>1.5</code> 跟 <code>1.05</code>。</p>
+<p>把小數點後面那段字串拿去轉整數，一個是「5」，另一個是「05」。好，兩個都變成 5 了。報表的數字欄明明差了四十五美分，英文欄竟然看不出來。</p>
+<span id="more"></span>
+
+<h3 id="先問報表要唸小數，還是要寫美元"><a href="#先問報表要唸小數，還是要寫美元" class="headerlink" title="先問報表要唸小數，還是要寫美元"></a>先問報表要唸小數，還是要寫美元</h3><p>這次我選後者，重寫成一個吃 <code>decimal</code> 的函式。格式是小寫、整數一定寫美元、有零頭才加美分、結尾固定加 only。這是這張報表的選擇，不是所有支票或幣別的通用格式。</p>
+<p>我把小數換成美分，再檢查有沒有不足一分的尾數。<code>1.500</code> 跟 <code>1.5</code> 同值，都可以印；<code>1.005</code> 直接拒絕。至於這筆該收多少錢，要在<a href="/page/2023102402/">決定金額的時候</a>就處理好，不能等到印英文才偷偷幫它進位。這裡用 <a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/dotnet/api/system.decimal.truncate">Decimal.Truncate</a> 取整數部分，不拿它替帳務做取捨。</p>
+<h3 id="一百萬零一元，中間沒有-thousand"><a href="#一百萬零一元，中間沒有-thousand" class="headerlink" title="一百萬零一元，中間沒有 thousand"></a>一百萬零一元，中間沒有 thousand</h3><p>我舊版還有個很容易漏看的地方。處理 <code>1,000,001</code> 時，前面已經寫了 one million，累積字串當然不是空的。拿它來判斷要不要加 thousand，就會多唸一個沒東西的單位。新版從右邊每次拆三位，只問這一組有沒有值。這樣也不用看執行環境拿什麼符號當千分位。</p>
+<p>以下是 C# 主控台程式，直接放在使用頂層陳述式的 Program.cs。範圍維持到 trillion，負數、超出範圍或需要再取捨的金額都不印。外部送來的是字串的話，請先依來源約定的格式解析，這裡不猜逗號代表什麼。</p>
+<figure class="highlight cs"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System;</span><br><span class="line"><span class="keyword">using</span> System.Collections.Generic;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">static</span> <span class="built_in">string</span> <span class="title">Usd</span>(<span class="params"><span class="built_in">decimal</span> <span class="keyword">value</span></span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">if</span> (<span class="keyword">value</span> &lt; <span class="number">0</span> || <span class="keyword">value</span> &gt;= <span class="number">1</span>_000_000_000_000_000m)</span><br><span class="line">        <span class="keyword">throw</span> <span class="keyword">new</span> ArgumentOutOfRangeException(<span class="keyword">nameof</span>(<span class="keyword">value</span>));</span><br><span class="line">    <span class="built_in">long</span> dollars = (<span class="built_in">long</span>)<span class="built_in">decimal</span>.Truncate(<span class="keyword">value</span>);</span><br><span class="line">    <span class="built_in">decimal</span> part = (<span class="keyword">value</span> - dollars) * <span class="number">100</span>m;</span><br><span class="line">    <span class="keyword">if</span> (part != <span class="built_in">decimal</span>.Truncate(part))</span><br><span class="line">        <span class="keyword">throw</span> <span class="keyword">new</span> ArgumentException(<span class="string">&quot;Fraction of a cent&quot;</span>);</span><br><span class="line">    <span class="built_in">int</span> cents = (<span class="built_in">int</span>)part;</span><br><span class="line">    <span class="built_in">string</span>[] small = &#123; <span class="string">&quot;zero&quot;</span>, <span class="string">&quot;one&quot;</span>, <span class="string">&quot;two&quot;</span>, <span class="string">&quot;three&quot;</span>, <span class="string">&quot;four&quot;</span>, <span class="string">&quot;five&quot;</span>,</span><br><span class="line">        <span class="string">&quot;six&quot;</span>, <span class="string">&quot;seven&quot;</span>, <span class="string">&quot;eight&quot;</span>, <span class="string">&quot;nine&quot;</span>, <span class="string">&quot;ten&quot;</span>, <span class="string">&quot;eleven&quot;</span>, <span class="string">&quot;twelve&quot;</span>,</span><br><span class="line">        <span class="string">&quot;thirteen&quot;</span>, <span class="string">&quot;fourteen&quot;</span>, <span class="string">&quot;fifteen&quot;</span>, <span class="string">&quot;sixteen&quot;</span>, <span class="string">&quot;seventeen&quot;</span>,</span><br><span class="line">        <span class="string">&quot;eighteen&quot;</span>, <span class="string">&quot;nineteen&quot;</span> &#125;;</span><br><span class="line">    <span class="built_in">string</span>[] tens = &#123; <span class="string">&quot;&quot;</span>, <span class="string">&quot;&quot;</span>, <span class="string">&quot;twenty&quot;</span>, <span class="string">&quot;thirty&quot;</span>, <span class="string">&quot;forty&quot;</span>, <span class="string">&quot;fifty&quot;</span>,</span><br><span class="line">        <span class="string">&quot;sixty&quot;</span>, <span class="string">&quot;seventy&quot;</span>, <span class="string">&quot;eighty&quot;</span>, <span class="string">&quot;ninety&quot;</span> &#125;;</span><br><span class="line">    <span class="function"><span class="built_in">string</span> <span class="title">Group</span>(<span class="params"><span class="built_in">int</span> n</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">if</span> (n &lt; <span class="number">20</span>) <span class="keyword">return</span> small[n];</span><br><span class="line">        <span class="keyword">if</span> (n &lt; <span class="number">100</span>) <span class="keyword">return</span> tens[n / <span class="number">10</span>] +</span><br><span class="line">            (n % <span class="number">10</span> == <span class="number">0</span> ? <span class="string">&quot;&quot;</span> : <span class="string">&quot;-&quot;</span> + small[n % <span class="number">10</span>]);</span><br><span class="line">        <span class="keyword">return</span> small[n / <span class="number">100</span>] + <span class="string">&quot; hundred&quot;</span> +</span><br><span class="line">            (n % <span class="number">100</span> == <span class="number">0</span> ? <span class="string">&quot;&quot;</span> : <span class="string">&quot; &quot;</span> + Group(n % <span class="number">100</span>));</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="built_in">string</span>[] unit = &#123; <span class="string">&quot;&quot;</span>, <span class="string">&quot; thousand&quot;</span>, <span class="string">&quot; million&quot;</span>, <span class="string">&quot; billion&quot;</span>, <span class="string">&quot; trillion&quot;</span> &#125;;</span><br><span class="line">    <span class="keyword">var</span> words = <span class="keyword">new</span> Stack&lt;<span class="built_in">string</span>&gt;();</span><br><span class="line">    <span class="built_in">long</span> rest = dollars;</span><br><span class="line">    <span class="keyword">for</span> (<span class="built_in">int</span> i = <span class="number">0</span>; rest &gt; <span class="number">0</span>; i++, rest /= <span class="number">1000</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="built_in">int</span> n = (<span class="built_in">int</span>)(rest % <span class="number">1000</span>);</span><br><span class="line">        <span class="keyword">if</span> (n != <span class="number">0</span>) words.Push(Group(n) + unit[i]);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="built_in">string</span> text = dollars == <span class="number">0</span> ? <span class="string">&quot;zero&quot;</span> : <span class="built_in">string</span>.Join(<span class="string">&quot; &quot;</span>, words);</span><br><span class="line">    text += dollars == <span class="number">1</span> ? <span class="string">&quot; dollar&quot;</span> : <span class="string">&quot; dollars&quot;</span>;</span><br><span class="line">    <span class="keyword">if</span> (cents != <span class="number">0</span>)</span><br><span class="line">        text += <span class="string">&quot; and &quot;</span> + Group(cents) + (cents == <span class="number">1</span> ? <span class="string">&quot; cent&quot;</span> : <span class="string">&quot; cents&quot;</span>);</span><br><span class="line">    <span class="keyword">return</span> text + <span class="string">&quot; only&quot;</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">foreach</span> (<span class="built_in">decimal</span> n <span class="keyword">in</span> <span class="keyword">new</span>[] &#123; <span class="number">1.5</span>m, <span class="number">1.05</span>m, <span class="number">0.01</span>m, <span class="number">1</span>_000_001m &#125;)</span><br><span class="line">    Console.WriteLine(Usd(n));</span><br></pre></td></tr></table></figure>
+
+<h3 id="把這四行跟數字欄排在一起"><a href="#把這四行跟數字欄排在一起" class="headerlink" title="把這四行跟數字欄排在一起"></a>把這四行跟數字欄排在一起</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">one dollar and fifty cents only</span><br><span class="line">one dollar and five cents only</span><br><span class="line">zero dollars and one cent only</span><br><span class="line">one million one dollars only</span><br></pre></td></tr></table></figure>
+
+<p>我特別留著第三行。報表如果規定不到一美元只寫 one cent，這行就會跟需求打架，算術全對也沒用。至於最後一行，雖然尾巴是 one，總金額可不是一美元，所以 dollars 還是複數。拿這幾筆先對版，比抱著一長串漂亮的英文猜它到底對不對快多了。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/C/" rel="tag"># C#</a>
+              <a href="/tags/%E5%A0%B1%E8%A1%A8/" rel="tag"># 報表</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item"></div>
+      <div class="post-nav-item">
+    <a href="/page/2023102301/" rel="next" title="兵役複檢, 徵集令(兵單)來了想要重測身高體重怎麼處理">
+      兵役複檢, 徵集令(兵單)來了想要重測身高體重怎麼處理 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%88%E5%95%8F%E5%A0%B1%E8%A1%A8%E8%A6%81%E5%94%B8%E5%B0%8F%E6%95%B8%EF%BC%8C%E9%82%84%E6%98%AF%E8%A6%81%E5%AF%AB%E7%BE%8E%E5%85%83"><span class="nav-number">1.</span> <span class="nav-text">先問報表要唸小數，還是要寫美元</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E7%99%BE%E8%90%AC%E9%9B%B6%E4%B8%80%E5%85%83%EF%BC%8C%E4%B8%AD%E9%96%93%E6%B2%92%E6%9C%89-thousand"><span class="nav-number">2.</span> <span class="nav-text">一百萬零一元，中間沒有 thousand</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%8A%8A%E9%80%99%E5%9B%9B%E8%A1%8C%E8%B7%9F%E6%95%B8%E5%AD%97%E6%AC%84%E6%8E%92%E5%9C%A8%E4%B8%80%E8%B5%B7"><span class="nav-number">3.</span> <span class="nav-text">把這四行跟數字欄排在一起</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

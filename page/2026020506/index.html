@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="從我用 OpenClaw 做站會日報的經驗，拆開觸發時間、資料區間和通知對象，用週末跨日與來源逾時檢查報告有沒有漏掉工作。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="我用 OpenClaw 排站會日報：週一早上五點，「昨天」是哪一天？">
+<meta property="og:url" content="https://maplecheng.com/page/2026020506/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="從我用 OpenClaw 做站會日報的經驗，拆開觸發時間、資料區間和通知對象，用週末跨日與來源逾時檢查報告有沒有漏掉工作。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-02-05T02:45:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.962Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="AI">
+<meta property="article:tag" content="Cron">
+<meta property="article:tag" content="OpenClaw">
+<meta property="article:tag" content="排程">
+<meta property="article:tag" content="自動化">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026020506/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>我用 OpenClaw 排站會日報：週一早上五點，「昨天」是哪一天？ | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026020506/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          我用 OpenClaw 排站會日報：週一早上五點，「昨天」是哪一天？
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-02-05 10:45:00" itemprop="dateCreated datePublished" datetime="2026-02-05T10:45:00+08:00">2026-02-05</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/ai/" itemprop="url" rel="index"><span itemprop="name">
+                      人工智慧
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">從我用 OpenClaw 做站會日報的經驗，拆開觸發時間、資料區間和通知對象，用週末跨日與來源逾時檢查報告有沒有漏掉工作。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>我把站會日報排在早上五點，理由很單純：我醒來就想看，不想坐到電腦前才開始整理。最早給 AI 的交代也很省事，「生成日報」。結果連格式都得來回改好幾次。</p>
+<p>後來我把格式寫得很清楚：昨天做了什麼、今天要做什麼、卡在哪裡。現在拿這句話考自己，週一早上那份報告，我真的只想看星期天嗎？</p>
+<span id="more"></span>
+
+<h3 id="五點鐘跟昨天是兩個設定"><a href="#五點鐘跟昨天是兩個設定" class="headerlink" title="五點鐘跟昨天是兩個設定"></a>五點鐘跟昨天是兩個設定</h3><p>我原本把時差算反了。主機如果照 UTC 的 08:00 跑，台灣已經是下午四點。反過來，台北星期一清晨五點，UTC 還在星期天。排程用台北時間，查資料卻拿主機的日期算「今天」，就有機會把星期天的行程端上桌。</p>
+<p>我會先把需求寫成一句能對時鐘的話：台北週一到週五 05:00 開始整理。對應的五欄表示式是 <code>0 5 * * 1-5</code>，時區指定 <code>Asia/Taipei</code>。這只認星期幾，不會看我的放假行事曆。像 <code>0 * * * *</code> 這種每小時整點的排程，OpenClaw 還可能<a target="_blank" rel="noopener" href="https://docs.openclaw.ai/automation/cron-jobs/schedules">錯開啟動時間</a>。別把它跟上面固定五點的例子混在一起。</p>
+<p>拿 Python 內建的 <code>zoneinfo</code> 核對，電腦要有時區資料：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> datetime <span class="keyword">import</span> datetime, timezone</span><br><span class="line"><span class="keyword">from</span> zoneinfo <span class="keyword">import</span> ZoneInfo</span><br><span class="line"><span class="keyword">for</span> day <span class="keyword">in</span> (<span class="number">6</span>, <span class="number">7</span>, <span class="number">9</span>):</span><br><span class="line">    t = datetime(<span class="number">2026</span>, <span class="number">2</span>, day, <span class="number">5</span>, tzinfo=ZoneInfo(<span class="string">&#x27;Asia/Taipei&#x27;</span>))</span><br><span class="line">    <span class="built_in">print</span>(t.date(), t.weekday() &lt; <span class="number">5</span>, t.astimezone(timezone.utc))</span><br></pre></td></tr></table></figure>
+
+<p>2 月 6 日和 9 日符合，7 日週六不符合。9 日那筆轉成 UTC 是 8 日 21:00。這段只驗日期，實際下一次觸發時間還要回排程清單確認。</p>
+<h3 id="我會把「昨天」從欄位名稱拿掉"><a href="#我會把「昨天」從欄位名稱拿掉" class="headerlink" title="我會把「昨天」從欄位名稱拿掉"></a>我會把「昨天」從欄位名稱拿掉</h3><p>假設週五 05:00 已經整理到那一刻，週五下午才結案的工作，哪一份日報會收？如果每次只查前一天，週六沒跑，週一又只查週日。這件事就這樣憑空消失，偏偏每天看起來都很正常。</p>
+<p>我會把第一欄改成「上次報告之後完成」。範例用台北時間，從週五 05:00 起算，算到週一 05:00 之前，剛好五點的留給下一份。今天的行程另外查週一整天。若資料來源會延遲補登，還得回看一段重疊區間，靠事件編號去重。</p>
+<p>這個做法得存下上次成功涵蓋到哪裡。任務清單逾時，日報可以先列行程，但要寫「完成項目未取得」，保留舊的截止點；成功查完一筆都沒有，才寫「無」。週一失敗、週二恢復時，週五下午那筆還得撈得到。</p>
+<h3 id="哪些事情交給-OpenClaw？"><a href="#哪些事情交給-OpenClaw？" class="headerlink" title="哪些事情交給 OpenClaw？"></a>哪些事情交給 OpenClaw？</h3><p>我會用獨立工作讀已授權的行事曆和任務清單。要我接著剛才的討論整理結論，才考慮把事件送回主對話，還要確認那段討論真的在。Heartbeat 的定期巡檢我也用過，不過要驗星期一那份日報，我會查明確的排程紀錄。</p>
+<p>原稿那份 YAML 是把需求湊在一起的示意，不能當設定檔匯入。按 <a target="_blank" rel="noopener" href="https://docs.openclaw.ai/cli/cron">OpenClaw CLI 說明</a>，可以先用 <code>openclaw cron add --help</code> 核對本機對 <code>--cron</code>、<code>--tz</code>、<code>--session</code> 和 <code>--message</code> 的支援。用一次性測試先送到自己的測試對話，確認執行紀錄跟收到的內容，再開週期投遞。分類細節我會<a href="/page/2026081001/">留在同一份 Skill</a>。</p>
+<p>我最想拿來驗收的資料，就那一筆週五下午才結案的工作。星期一看得到它，我才敢少開一個視窗。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/AI/" rel="tag"># AI</a>
+              <a href="/tags/%E8%87%AA%E5%8B%95%E5%8C%96/" rel="tag"># 自動化</a>
+              <a href="/tags/Cron/" rel="tag"># Cron</a>
+              <a href="/tags/OpenClaw/" rel="tag"># OpenClaw</a>
+              <a href="/tags/%E6%8E%92%E7%A8%8B/" rel="tag"># 排程</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026020504/" rel="prev" title="讓 AI 當 PM：程式還沒改，哪兩份開發計畫我會退回？">
+      <i class="fa fa-chevron-left"></i> 讓 AI 當 PM：程式還沒改，哪兩份開發計畫我會退回？
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026020507/" rel="next" title="我的 OpenClaw 長期記憶筆記：決定換掉 Redis，舊紀錄就能刪了嗎？">
+      我的 OpenClaw 長期記憶筆記：決定換掉 Redis，舊紀錄就能刪了嗎？ <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%94%E9%BB%9E%E9%90%98%E8%B7%9F%E6%98%A8%E5%A4%A9%E6%98%AF%E5%85%A9%E5%80%8B%E8%A8%AD%E5%AE%9A"><span class="nav-number">1.</span> <span class="nav-text">五點鐘跟昨天是兩個設定</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%88%91%E6%9C%83%E6%8A%8A%E3%80%8C%E6%98%A8%E5%A4%A9%E3%80%8D%E5%BE%9E%E6%AC%84%E4%BD%8D%E5%90%8D%E7%A8%B1%E6%8B%BF%E6%8E%89"><span class="nav-number">2.</span> <span class="nav-text">我會把「昨天」從欄位名稱拿掉</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%93%AA%E4%BA%9B%E4%BA%8B%E6%83%85%E4%BA%A4%E7%B5%A6-OpenClaw%EF%BC%9F"><span class="nav-number">3.</span> <span class="nav-text">哪些事情交給 OpenClaw？</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

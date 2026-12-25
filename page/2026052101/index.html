@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="聊天指令手打能用，選單卻找不到，連重啟也沒救。我從同步指紋提早寫入的錯誤，拆解如何核對遠端定義、處理逾時和發現指令被移除。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Slash Command 加了卻看不到：同步指紋為什麼不能提早寫入？">
+<meta property="og:url" content="https://maplecheng.com/page/2026052101/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="聊天指令手打能用，選單卻找不到，連重啟也沒救。我從同步指紋提早寫入的錯誤，拆解如何核對遠端定義、處理逾時和發現指令被移除。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-05-20T21:01:08.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.965Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="AI Agent">
+<meta property="article:tag" content="Debug">
+<meta property="article:tag" content="狀態機">
+<meta property="article:tag" content="系統設計">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026052101/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>Slash Command 加了卻看不到：同步指紋為什麼不能提早寫入？ | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026052101/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Slash Command 加了卻看不到：同步指紋為什麼不能提早寫入？
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-05-21 05:01:08" itemprop="dateCreated datePublished" datetime="2026-05-21T05:01:08+08:00">2026-05-21</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/develop/" itemprop="url" rel="index"><span itemprop="name">
+                      程式開發
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">聊天指令手打能用，選單卻找不到，連重啟也沒救。我從同步指紋提早寫入的錯誤，拆解如何核對遠端定義、處理逾時和發現指令被移除。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>最近在處理一個 AI 助理接聊天平台的功能時，我又踩到一個看起來很小、實際上很煩的坑：slash command 明明已經在程式裡加了，服務也重啟了，使用者介面就是看不到。</p>
+<p>我第一個念頭是快取。偏偏這次重啟多少次都一樣，因為服務每次醒來，都會先讀到自己上次留下的好消息：「這版同步過了。」</p>
+<span id="more"></span>
+
+<h3 id="同樣是打斜線，先看收到哪一種事件"><a href="#同樣是打斜線，先看收到哪一種事件" class="headerlink" title="同樣是打斜線，先看收到哪一種事件"></a>同樣是打斜線，先看收到哪一種事件</h3><p>在我這套助理裡，原生指令由平台送來結構化 interaction。另一條路是 bot 收到一般訊息以後，自己把 <code>/xxx do something</code> 拆開來執行。兩條路最後可以叫到同一個功能，所以光看畫面上打了什麼、助理回了什麼，還分不出來。</p>
+<p>我會先在入口記事件類型和指令名稱，不記整段私人訊息。如果這次走的是文字解析器，手打能用，只能證明這條路通了。要查選單，得去看平台到底註冊了哪些原生命令。</p>
+<h3 id="真正陰險的是-sync-state"><a href="#真正陰險的是-sync-state" class="headerlink" title="真正陰險的是 sync state"></a>真正陰險的是 sync state</h3><p>把兩層路徑拆清楚後，下一步就是確認原生命令到底有沒有註冊上去。</p>
+<p>這類系統通常會做一個最佳化：啟動時算出 command definition 的 fingerprint。如果這次定義跟上次一樣，就不要再打 API 同步，避免每次重啟都去更新遠端設定。</p>
+<p>想法沒問題，而且很常見。問題出在「什麼時候寫入這個 fingerprint」。</p>
+<p>這次踩到的 bug 大概是這樣：</p>
+<ol>
+<li>啟動時發現本地 command 定義變了；</li>
+<li>系統準備呼叫平台 API 同步；</li>
+<li>在同步真正成功前，先把新的 fingerprint 寫進 sync state；</li>
+<li>後面同步因為某個原因中斷或失敗；</li>
+<li>下次重啟時，系統看到 fingerprint 已經一樣，就判斷「不用同步」。</li>
+</ol>
+<p>然後災難就開始了。</p>
+<p>本地狀態說：「我同步過了。」</p>
+<p>遠端到底收到沒？光看本地這份紀錄，根本答不出來。</p>
+<h3 id="我會留下兩個版本"><a href="#我會留下兩個版本" class="headerlink" title="我會留下兩個版本"></a>我會留下兩個版本</h3><p>假設昨天確認的是 A，今天要把指令改成 B。我會在發送前就記 <code>desired_fingerprint = B</code>，同時保留 <code>last_success_fingerprint = A</code>。想做的事當然可以記，不然程式半路掛了，醒來怎麼知道還欠什麼？</p>
+<p>我會按應用程式和註冊範圍分開存，另外記這次嘗試的版本、時間和錯誤。以 <a target="_blank" rel="noopener" href="https://docs.discord.com/developers/interactions/application-commands">Discord 的 Application Commands</a> 為例，全域和指定伺服器各有自己的清單。查錯地方，就算真的看到同名指令也不能作數。</p>
+<p>對帳時我只比自己管理的定義，像名稱、描述、參數型別與必填設定。先對齊省略的預設值，不拿平台生成的 ID 跟本機檔案一起比。比方 B 多了一個必填的日期，遠端只有舊版名稱，這就不是 B。</p>
+<h3 id="最難測的是平台做完了，我沒收到回應"><a href="#最難測的是平台做完了，我沒收到回應" class="headerlink" title="最難測的是平台做完了，我沒收到回應"></a>最難測的是平台做完了，我沒收到回應</h3><p>我會先拿下面這個簡化版做回歸測試。假設同一範圍只有一個寫入者，讀回值已經轉成可比較的版本。<code>None</code> 代表查不到結果，空字串才代表確認沒有這條指令。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">reconcile</span>(<span class="params">want, last, seen</span>):</span><br><span class="line">    <span class="keyword">if</span> seen <span class="keyword">is</span> <span class="literal">None</span>:</span><br><span class="line">        <span class="keyword">return</span> <span class="string">&#x27;unknown&#x27;</span>, last</span><br><span class="line">    <span class="keyword">if</span> seen == want:</span><br><span class="line">        <span class="keyword">return</span> <span class="string">&#x27;confirmed&#x27;</span>, seen</span><br><span class="line">    <span class="keyword">return</span> <span class="string">&#x27;different&#x27;</span>, last</span><br><span class="line"></span><br><span class="line"><span class="keyword">assert</span> reconcile(<span class="string">&#x27;B&#x27;</span>, <span class="string">&#x27;A&#x27;</span>, <span class="literal">None</span>) == (<span class="string">&#x27;unknown&#x27;</span>, <span class="string">&#x27;A&#x27;</span>)</span><br><span class="line"><span class="keyword">assert</span> reconcile(<span class="string">&#x27;B&#x27;</span>, <span class="string">&#x27;A&#x27;</span>, <span class="string">&#x27;B&#x27;</span>) == (<span class="string">&#x27;confirmed&#x27;</span>, <span class="string">&#x27;B&#x27;</span>)</span><br><span class="line"><span class="keyword">assert</span> reconcile(<span class="string">&#x27;B&#x27;</span>, <span class="string">&#x27;B&#x27;</span>, <span class="string">&#x27;&#x27;</span>) == (<span class="string">&#x27;different&#x27;</span>, <span class="string">&#x27;B&#x27;</span>)</span><br></pre></td></tr></table></figure>
+
+<p>第一筆是送出逾時，讀回也失敗，先保留待查。第二筆是回應掉了，但確實已經生效，補記成功就好。第三筆最討厭：上次真的成功，後來卻有人移除了指令。若兩個本地指紋相等就永遠不查，還是會漏掉它。所以我會留一個定期或手動對帳入口。</p>
+<p>這段只判斷讀回結果，不會自動覆寫。送出前中斷就保留待送；平台明確拒絕就記失敗，先處理原因。只收到受理通知，或剛讀到舊版可能還在傳播，就稍後再查。遇到<a href="/page/2026091501/">結果未知</a>，不能靠重送碰運氣。</p>
+<h3 id="註冊成功，為什麼還是找不到？"><a href="#註冊成功，為什麼還是找不到？" class="headerlink" title="註冊成功，為什麼還是找不到？"></a>註冊成功，為什麼還是找不到？</h3><p>還有兩個畫面別混在一起。連 <code>/skill</code> 本身都看不到，先核對註冊範圍、使用權限，再用目標帳號開選單試一次。看得到 <code>/skill</code>，只是挑不到其中一個參數值，才去查 autocomplete。</p>
+<p>例如 <a target="_blank" rel="noopener" href="https://docs.discord.com/developers/interactions/receiving-and-responding">Discord 的 autocomplete 回應</a> 一次最多回傳 25 個選項。假設有 30 個項目，我會故意搜尋排第 30 個的別名。如果先切前 25 個才搜尋，怎麼打都不會出現。改成先篩有權使用的項目，再搜尋、排序、截斷，才有機會找到。</p>
+<p>同樣一句「找不到」，一個要修同步，一個要修搜尋。現在我會先請對方告訴我：你是打完斜線就找不到，還是已經選到指令，卡在下一格？</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/AI-Agent/" rel="tag"># AI Agent</a>
+              <a href="/tags/%E7%B3%BB%E7%B5%B1%E8%A8%AD%E8%A8%88/" rel="tag"># 系統設計</a>
+              <a href="/tags/Debug/" rel="tag"># Debug</a>
+              <a href="/tags/%E7%8B%80%E6%85%8B%E6%A9%9F/" rel="tag"># 狀態機</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026052001/" rel="prev" title="AI 助理的記憶清理，不是刪檔案，是設維運邊界">
+      <i class="fa fa-chevron-left"></i> AI 助理的記憶清理，不是刪檔案，是設維運邊界
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026052201/" rel="next" title="為什麼我開始用 HTML 做技術分享，而不是 PPT">
+      為什麼我開始用 HTML 做技術分享，而不是 PPT <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%90%8C%E6%A8%A3%E6%98%AF%E6%89%93%E6%96%9C%E7%B7%9A%EF%BC%8C%E5%85%88%E7%9C%8B%E6%94%B6%E5%88%B0%E5%93%AA%E4%B8%80%E7%A8%AE%E4%BA%8B%E4%BB%B6"><span class="nav-number">1.</span> <span class="nav-text">同樣是打斜線，先看收到哪一種事件</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%9C%9F%E6%AD%A3%E9%99%B0%E9%9A%AA%E7%9A%84%E6%98%AF-sync-state"><span class="nav-number">2.</span> <span class="nav-text">真正陰險的是 sync state</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%88%91%E6%9C%83%E7%95%99%E4%B8%8B%E5%85%A9%E5%80%8B%E7%89%88%E6%9C%AC"><span class="nav-number">3.</span> <span class="nav-text">我會留下兩個版本</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9C%80%E9%9B%A3%E6%B8%AC%E7%9A%84%E6%98%AF%E5%B9%B3%E5%8F%B0%E5%81%9A%E5%AE%8C%E4%BA%86%EF%BC%8C%E6%88%91%E6%B2%92%E6%94%B6%E5%88%B0%E5%9B%9E%E6%87%89"><span class="nav-number">4.</span> <span class="nav-text">最難測的是平台做完了，我沒收到回應</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%A8%BB%E5%86%8A%E6%88%90%E5%8A%9F%EF%BC%8C%E7%82%BA%E4%BB%80%E9%BA%BC%E9%82%84%E6%98%AF%E6%89%BE%E4%B8%8D%E5%88%B0%EF%BC%9F"><span class="nav-number">5.</span> <span class="nav-text">註冊成功，為什麼還是找不到？</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

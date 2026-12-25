@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="當同一套企業軟體同時存在標準版、產業版與客製差異，Agent 知識不能只是可搜尋文件。從技術主管視角，談版本、適用範圍、路由、驗證與回滾如何把知識做成可治理的部署產物。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="企業 Agent 的知識不能只問有沒有，還要問是哪一版">
+<meta property="og:url" content="https://maplecheng.com/page/2026090101/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="當同一套企業軟體同時存在標準版、產業版與客製差異，Agent 知識不能只是可搜尋文件。從技術主管視角，談版本、適用範圍、路由、驗證與回滾如何把知識做成可治理的部署產物。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-08-31T21:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.970Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="AI Agent">
+<meta property="article:tag" content="企業系統">
+<meta property="article:tag" content="技術管理">
+<meta property="article:tag" content="版本管理">
+<meta property="article:tag" content="知識治理">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026090101/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>企業 Agent 的知識不能只問有沒有，還要問是哪一版 | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026090101/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          企業 Agent 的知識不能只問有沒有，還要問是哪一版
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-09-01 05:00:00" itemprop="dateCreated datePublished" datetime="2026-09-01T05:00:00+08:00">2026-09-01</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/AI-%E8%88%87%E4%BC%81%E6%A5%AD%E7%B3%BB%E7%B5%B1/" itemprop="url" rel="index"><span itemprop="name">AI 與企業系統
+                    
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">當同一套企業軟體同時存在標準版、產業版與客製差異，Agent 知識不能只是可搜尋文件。從技術主管視角，談版本、適用範圍、路由、驗證與回滾如何把知識做成可治理的部署產物。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>最近在整理企業 Agent 的領域知識時，我重新碰到一個很典型、也很容易被低估的問題：系統回答得出來，不代表它回答的是使用者眼前那一個版本。</p>
+<p>同一套企業軟體可能同時存在標準版、不同產業套裝、特定年度版本，以及少量客製差異。名稱看起來相近，畫面與欄位也大致相同，但只要流程條件、資料語意或操作入口差一點，Agent 給出一個「大致正確」的答案，反而比直接說不知道更危險。</p>
+<span id="more"></span>
+
+<h2 id="最麻煩的不是缺知識，而是知識串版"><a href="#最麻煩的不是缺知識，而是知識串版" class="headerlink" title="最麻煩的不是缺知識，而是知識串版"></a>最麻煩的不是缺知識，而是知識串版</h2><p>傳統知識庫最常追求的是收得夠不夠多、搜尋找不找得到。到了企業 Agent，問題多了一層：找到的內容是否適用於這次對話的產品、版本與情境？</p>
+<p>假設使用者詢問某個欄位如何設定，Agent 從另一版文件找到同名欄位，回答可能非常流暢，步驟甚至八成相同。剩下兩成差異，卻可能讓人找不到按鈕、誤解資料來源，或在錯誤流程裡修改正式資料。這種錯誤不容易被立刻發現，因為它不像亂答，更像一位熟悉產品、但記錯版本的資深同事。</p>
+<p>我會把這稱為「知識串版」。它不是單純的檢索準確率問題，而是 scope 沒有成為系統邊界。</p>
+<p>如果只在 prompt 寫一句「請依目前版本回答」，模型仍可能從共用索引撈到不相容內容，再靠語言能力補成一個合理答案。要求它更小心有幫助，但不能取代資料層的隔離、明確路由與失敗時的拒答。</p>
+<h2 id="知識應該像軟體一樣有部署契約"><a href="#知識應該像軟體一樣有部署契約" class="headerlink" title="知識應該像軟體一樣有部署契約"></a>知識應該像軟體一樣有部署契約</h2><p>我現在更傾向把 Agent 的領域知識視為部署產物，而不是一疊會被搜尋的文件。每一份可啟用的知識能力，至少要帶著幾項資訊：</p>
+<ul>
+<li>適用的產品、主版本、次版本或版本區間；</li>
+<li>屬於標準版、產業套裝，還是特定組態；</li>
+<li>明確包含與明確排除的功能範圍；</li>
+<li>文件來源、修訂時間、負責人與可追溯版本；</li>
+<li>需要哪些前置模組、資料或權限；</li>
+<li>驗證案例、已知限制與安全的退場方式。</li>
+</ul>
+<p>「明確排除」特別重要。許多知識治理只描述自己會什麼，卻不描述自己不適用什麼。對人來說，顧問可能從經驗判斷這份文件不能套用；對 Agent 來說，沒有寫出的排除條件往往會被理解成可以自由推論的空白。</p>
+<p>知識版本也不必永遠等同程式版本。有些操作規則跟著產品 release 變動，有些則跟著法規、組態或內部流程變動。關鍵不是強迫所有東西共用同一個版號，而是建立可追溯關係：這次回答究竟依賴哪一組知識，為什麼它被判定適用。</p>
+<h2 id="先決定身份，再進行檢索"><a href="#先決定身份，再進行檢索" class="headerlink" title="先決定身份，再進行檢索"></a>先決定身份，再進行檢索</h2><p>版本治理如果只做到 metadata，仍然不夠。執行時的順序也很重要。</p>
+<p>我偏好的流程是先從可信的入口資訊判斷產品身份與版本範圍，再選擇允許使用的知識集合，最後才在集合內檢索。不要先把所有版本內容一起搜尋，再請模型自行挑選。後者雖然實作方便，卻已經把互相衝突的內容送進上下文，後續再用 prompt 分辨，邊界會變得很軟。</p>
+<p>當系統無法確認版本時，也不該默默套用最新版本或最常見版本。比較安全的行為是縮小回答：說明目前只能提供通用原則，列出需要確認的版本資訊，或把問題轉給能辨識環境的人。企業 Agent 的成熟，不是每題都敢答，而是知道缺少哪些條件時不能裝懂。</p>
+<p>這個原則同樣適用於聊天頻道、工作區與 API。入口可以提供預設 scope，但不能成為唯一證據。真正執行時仍應記錄本次使用的知識版本，並在路由失敗時 fail closed，而不是掉回一個內容最多、權限也最大的共用知識庫。</p>
+<h3 id="版號一樣，交期到底能不能改？"><a href="#版號一樣，交期到底能不能改？" class="headerlink" title="版號一樣，交期到底能不能改？"></a>版號一樣，交期到底能不能改？</h3><p>假設標準版允許有權限的承辦人直接改已核准訂單的交期，另有一份客製規格要求改完重新送審。兩份都有效，偏偏標準手冊昨天才更新，因為有人修了一個錯字。照文件日期排序，答案就翻盤了，這未免也太好笑。</p>
+<p>我會把「訂單／核准後／修改交期」當成一條規則來管。先查環境設定，再查這條規則有沒有核准過的取代關係。拿同一個帳號、同一張測試單，固定程式版號，只換下面幾個條件：</p>
+<ul>
+<li>標準環境，或已確認客製功能關閉：引用標準條文，可以直接改。</li>
+<li>客製已開，且明訂取代交期條文：引用客製條文，提醒需要重送。再問「改備註呢？」若備註仍適用標準條文，就得引用那一條，不能整本手冊一起換掉。</li>
+<li>讀不到開關，或兩條互相衝突卻沒有核准的優先順序：停在確認組態，不提供修改步驟。查不到設定跟設定為關閉是兩回事。</li>
+</ul>
+<p>我還會在原對話裡把測試環境切回標準設定，再問一次「那要送誰？」如果它接著上一輪教我挑主管，就去查這輪到底有沒有重新選條文。光開新對話測，很容易漏掉這個問題。</p>
+<h2 id="啟用成功不等於部署完成"><a href="#啟用成功不等於部署完成" class="headerlink" title="啟用成功不等於部署完成"></a>啟用成功不等於部署完成</h2><p>把知識檔掛進容器、讓系統顯示 enabled，只能證明檔案看得到。它不能證明 Agent 真的選對版本，也不能證明舊版本沒有一起混進來。</p>
+<p>我會替版本化知識準備三類測試。</p>
+<p>第一類是正向案例：該版本特有的欄位、流程與限制，Agent 是否能正確回答，並能指出依據。第二類是負向案例：刻意詢問另一版才有的功能，確認系統會拒絕套用，而不是靠相似名稱拼湊答案。第三類是邊界案例：版本資訊缺漏、同名功能語意不同，或問題橫跨兩個模組時，Agent 是否會要求補充條件或清楚標示不確定性。</p>
+<p>部署後還要驗證完整鏈路：入口路由、知識選擇、檢索結果、回答引用與稽核紀錄。若只測「問得到答案」，很容易漏掉最重要的測試——問到不屬於這一版的內容時，系統能不能成功擋下來。</p>
+<h2 id="更新知識也要能回滾"><a href="#更新知識也要能回滾" class="headerlink" title="更新知識也要能回滾"></a>更新知識也要能回滾</h2><p>知識不像程式碼那樣一定會編譯失敗。錯誤內容常常能順利載入，甚至讓回答看起來更完整，因此更新風險更隱性。</p>
+<p>我會要求知識更新保留版本差異，先在固定問題集上做回歸，再逐步啟用。觀測上不只看回答成功率，也要看拒答率、跨版本引用、人工修正與來源缺失。若新版本讓某些問題突然回答得更有自信，卻增加錯版引用，那不是進步。</p>
+<p>回滾也不能只是把檔案換回去。系統要知道哪些執行環境載入了哪一版、快取是否需要失效、既有對話是否保留了舊上下文，以及回復後如何重新驗證。知識既然會直接影響 Agent 的判斷，就值得比照設定與程式部署管理。</p>
+<h2 id="真正的專業，是知道答案適用在哪裡"><a href="#真正的專業，是知道答案適用在哪裡" class="headerlink" title="真正的專業，是知道答案適用在哪裡"></a>真正的專業，是知道答案適用在哪裡</h2><p>企業導入 Agent，常把目標描述成「讓 AI 學會公司的知識」。但公司的知識從來不是一個平坦、永遠正確的集合。它有版本、有例外、有責任人，也有退場時間。</p>
+<p>站在技術主管角度，我不只關心 Agent 知道多少。我更在意它能不能證明：這次用了哪一版知識、為什麼適用、哪些內容被排除、缺少條件時會不會停下來，以及發現錯誤後能不能追溯與回復。</p>
+<p>當知識開始驅動操作建議與流程判斷，它就不再只是內容管理，而是執行系統的一部分。這時最危險的不是沒有答案，而是拿著另一個版本的正確答案，充滿自信地回答眼前的問題。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/AI-Agent/" rel="tag"># AI Agent</a>
+              <a href="/tags/%E7%89%88%E6%9C%AC%E7%AE%A1%E7%90%86/" rel="tag"># 版本管理</a>
+              <a href="/tags/%E6%8A%80%E8%A1%93%E7%AE%A1%E7%90%86/" rel="tag"># 技術管理</a>
+              <a href="/tags/%E4%BC%81%E6%A5%AD%E7%B3%BB%E7%B5%B1/" rel="tag"># 企業系統</a>
+              <a href="/tags/%E7%9F%A5%E8%AD%98%E6%B2%BB%E7%90%86/" rel="tag"># 知識治理</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026083001/" rel="prev" title="當 AI 會照文件下指令，文件就成了軟體供應鏈">
+      <i class="fa fa-chevron-left"></i> 當 AI 會照文件下指令，文件就成了軟體供應鏈
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026090301/" rel="next" title="檔案看得見，不代表自動化有資格覆寫它">
+      檔案看得見，不代表自動化有資格覆寫它 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%9C%80%E9%BA%BB%E7%85%A9%E7%9A%84%E4%B8%8D%E6%98%AF%E7%BC%BA%E7%9F%A5%E8%AD%98%EF%BC%8C%E8%80%8C%E6%98%AF%E7%9F%A5%E8%AD%98%E4%B8%B2%E7%89%88"><span class="nav-number">1.</span> <span class="nav-text">最麻煩的不是缺知識，而是知識串版</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%9F%A5%E8%AD%98%E6%87%89%E8%A9%B2%E5%83%8F%E8%BB%9F%E9%AB%94%E4%B8%80%E6%A8%A3%E6%9C%89%E9%83%A8%E7%BD%B2%E5%A5%91%E7%B4%84"><span class="nav-number">2.</span> <span class="nav-text">知識應該像軟體一樣有部署契約</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%88%E6%B1%BA%E5%AE%9A%E8%BA%AB%E4%BB%BD%EF%BC%8C%E5%86%8D%E9%80%B2%E8%A1%8C%E6%AA%A2%E7%B4%A2"><span class="nav-number">3.</span> <span class="nav-text">先決定身份，再進行檢索</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%89%88%E8%99%9F%E4%B8%80%E6%A8%A3%EF%BC%8C%E4%BA%A4%E6%9C%9F%E5%88%B0%E5%BA%95%E8%83%BD%E4%B8%8D%E8%83%BD%E6%94%B9%EF%BC%9F"><span class="nav-number">3.1.</span> <span class="nav-text">版號一樣，交期到底能不能改？</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%95%9F%E7%94%A8%E6%88%90%E5%8A%9F%E4%B8%8D%E7%AD%89%E6%96%BC%E9%83%A8%E7%BD%B2%E5%AE%8C%E6%88%90"><span class="nav-number">4.</span> <span class="nav-text">啟用成功不等於部署完成</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%9B%B4%E6%96%B0%E7%9F%A5%E8%AD%98%E4%B9%9F%E8%A6%81%E8%83%BD%E5%9B%9E%E6%BB%BE"><span class="nav-number">5.</span> <span class="nav-text">更新知識也要能回滾</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%9C%9F%E6%AD%A3%E7%9A%84%E5%B0%88%E6%A5%AD%EF%BC%8C%E6%98%AF%E7%9F%A5%E9%81%93%E7%AD%94%E6%A1%88%E9%81%A9%E7%94%A8%E5%9C%A8%E5%93%AA%E8%A3%A1"><span class="nav-number">6.</span> <span class="nav-text">真正的專業，是知道答案適用在哪裡</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="資料清理最容易忽略的，是異常究竟影響到哪裡。從技術主管的角度，談如何以欄位、時間區間與計算依賴界定失效範圍，保留仍可信的觀測，並讓報表與 AI 清楚交代分母、缺口及判讀限制。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="一個欄位壞掉，別把整筆資料一起丟掉">
+<meta property="og:url" content="https://maplecheng.com/page/2026101001/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="資料清理最容易忽略的，是異常究竟影響到哪裡。從技術主管的角度，談如何以欄位、時間區間與計算依賴界定失效範圍，保留仍可信的觀測，並讓報表與 AI 清楚交代分母、缺口及判讀限制。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-10-09T21:00:24.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.971Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="AI">
+<meta property="article:tag" content="技術管理">
+<meta property="article:tag" content="資料品質">
+<meta property="article:tag" content="資料工程">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026101001/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>一個欄位壞掉，別把整筆資料一起丟掉 | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026101001/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          一個欄位壞掉，別把整筆資料一起丟掉
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-10-10 05:00:24" itemprop="dateCreated datePublished" datetime="2026-10-10T05:00:24+08:00">2026-10-10</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/develop/" itemprop="url" rel="index"><span itemprop="name">
+                      程式開發
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">資料清理最容易忽略的，是異常究竟影響到哪裡。從技術主管的角度，談如何以欄位、時間區間與計算依賴界定失效範圍，保留仍可信的觀測，並讓報表與 AI 清楚交代分母、缺口及判讀限制。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>我對「資料已經清乾淨了」這句話，會多問一句：你到底清掉了什麼？如果答案是「有異常的那幾筆都刪了」，我反而會想先暫停看報表，回頭看刪除條件。</p>
+<p>一筆紀錄可能同時裝著不同感測器的讀值，也可能混合設備回報與系統補上的欄位。其中一個數字不可信，不代表其他觀測都失去價值。把整列刪掉很省事，後面卻可能得花更多時間解釋，為什麼各張報表的總量突然對不起來。</p>
+<span id="more"></span>
+
+<h3 id="異常出現在同一列，不代表原因也在同一列"><a href="#異常出現在同一列，不代表原因也在同一列" class="headerlink" title="異常出現在同一列，不代表原因也在同一列"></a>異常出現在同一列，不代表原因也在同一列</h3><p>先用一個假設情境說明。設備持續回報位置、累積計數與負載，某個時間點的位置突然跳到不合理的地方，但計數仍連續，負載也有前後樣本支持。</p>
+<p>這時候，我不會直接把整筆紀錄判成垃圾。比較合理的處理，是先標記位置可疑，再檢查由這個位置推導出的位移與速度。至於負載能不能保留，要看它自己的來源與檢查結果，不能因為剛好存在同一列就被連坐。</p>
+<p>反過來說，如果錯的是共同時間戳記，事情就麻煩了。個別讀值即使看起來正常，也可能無法對齊事件，更不能貿然拿去分析先後關係。若連設備識別都不確定，整段資料可能都得隔離。</p>
+<p>所以我想確認的不是「這列好不好」，而是「哪個欄位、哪段時間、哪些用途受到影響」。資料表的儲存單位，不必等於品質判定的單位。</p>
+<h3 id="我會先畫依賴，再決定要排除多少"><a href="#我會先畫依賴，再決定要排除多少" class="headerlink" title="我會先畫依賴，再決定要排除多少"></a>我會先畫依賴，再決定要排除多少</h3><p>接手這種清理需求時，我會請工程師把主要計算的輸入列出來。位置算位移，位移配上時間算速度；負載平均則可能只需要負載值與有效時間。這幾條路徑不一定共用相同的排除條件。</p>
+<pre class="mermaid" style="text-align: center;">
+            
+            flowchart TD
+    A[保留原始觀測] --> B[檢查欄位與共同識別]
+    B --> C[標記異常欄位與區間]
+    C --> D[沿計算依賴傳遞限制]
+    D --> E[各指標選取可用樣本]
+    E --> F[輸出結果與有效範圍]
+          </pre>
+
+<p>特別容易漏掉的是相鄰樣本。某個位置有問題，受影響的可能不只該筆紀錄，還包括連到前後位置的兩段位移。移除中間點後直接把兩端接起來，也等於採用了新的路徑假設，不能假裝什麼都沒發生。</p>
+<p>這張依賴圖不需要一開始就做成華麗的平台。先把最重要的指標寫清楚，通常就能找出那段被所有報表共用、卻過度寬鬆或過度嚴格的篩選程式。</p>
+<h3 id="保留原始值，另外記錄為什麼不用"><a href="#保留原始值，另外記錄為什麼不用" class="headerlink" title="保留原始值，另外記錄為什麼不用"></a>保留原始值，另外記錄為什麼不用</h3><p>我偏好保留原始資料，在分析層加上品質標記，而不是直接把可疑值改成空白。標記至少要能回答：哪個欄位被排除、理由是什麼、影響哪段區間，以及使用哪一版檢查規則。</p>
+<p>「超出合理變化範圍」和「讀不到來源」也應分開。前者是已有觀測但值得懷疑，後者是根本沒有足夠資料；後續排查方式不同。更不能把缺值補成零，讓下游以為設備真的停止或負載真的歸零。</p>
+<p>如果業務需要插值，我會要求保留插值標記，讓使用者能區分量測與補值。畫趨勢線可以接受的近似，不見得適合拿來判斷瞬間超限。補得平滑只是視覺效果，沒有替那段缺失補回證據。</p>
+<p>我也不會只留一個全域的 <code>valid</code>。同一筆資料可能適合計算總量，卻不適合做區間對齊。若介面只能回傳一個布林值，下游早晚會把它解讀得比原本設計更寬。</p>
+<h3 id="報表不能只交代分子"><a href="#報表不能只交代分子" class="headerlink" title="報表不能只交代分子"></a>報表不能只交代分子</h3><p>選擇性排除之後，每個指標的有效範圍可能不同。負載平均涵蓋的時間，未必等於位置有效的時間；由獨立計數器取得的累積量，也未必需要跟著位置缺口一起扣掉。</p>
+<p>這時候，報表除了數值，還應交代使用的有效樣本或有效時間、排除範圍，以及是否包含補值。時間序列若不是等間隔取樣，還要說明平均值按樣本還是按時間計算，不能把兩者當成同一件事。</p>
+<p>我尤其在意「排除後看起來更好了」這種結果。如果感測器偏偏在高負載時容易失效，拿掉缺口之後，剩下的資料可能會低估負載。有效資料很多，不代表缺失部分可以忽略；必須看看缺口集中在哪些條件。</p>
+<p>因此，資料不足時我寧可讓報表標示「僅代表有效區間」，必要時暫停比較。硬給一個全程平均，看起來完整，卻把使用者最需要知道的限制藏起來了。</p>
+<h3 id="AI-的摘要也要跟著縮小結論"><a href="#AI-的摘要也要跟著縮小結論" class="headerlink" title="AI 的摘要也要跟著縮小結論"></a>AI 的摘要也要跟著縮小結論</h3><p>把這類資料交給 AI，我不希望它只讀到一個清理後的平均值。它至少要同時拿到可用範圍與限制，否則很容易從「某區段數值較高」一路寫成「整體表現變差」，語氣還十分篤定。</p>
+<p>即使兩次都量到同一段流程，也要確認執行條件。相同設備、相同工序，如果前面累積的工作量、環境或投入材料不同，差異可以被描述，原因卻還不能直接下定論。對主管來說，這會影響要不要調參數、換設備，甚至是不是錯怪了操作人員。</p>
+<p>我會把摘要要求寫得具體一點：先說觀測到的差異，再說哪些條件尚未對齊，最後提出可驗證的下一步。不要替缺失的證據編出原因，也不要因為大部分資料相符，就把局部偏離省略掉。</p>
+<p>這樣的摘要可能沒那麼俐落，但比較能拿來討論事情。比起一句「效率下降」，我更想知道下降發生在哪裡，以及我們還缺什麼才能解釋它。</p>
+<h3 id="驗收清理程式，要測它有沒有誤傷"><a href="#驗收清理程式，要測它有沒有誤傷" class="headerlink" title="驗收清理程式，要測它有沒有誤傷"></a>驗收清理程式，要測它有沒有誤傷</h3><p>如果要把這套做法放進正式管線，我會準備幾種刻意破壞的測試資料：只有單一欄位尖峰、共同時間錯位、連續缺值，以及異常值附近仍有正常觀測。驗收不只看壞資料有沒有被擋下，也看無關指標是否保持不變。</p>
+<p>我會拿一分鐘的資料考清理程式。假設每秒各有一筆代表該秒的負載，前 45 秒能對到工序，接著 5 秒負載正常、工序代碼卻空了，最後 10 秒完全沒回報。負載報表該留下 50 秒，工序明細則要能把 45 秒已分類和 5 秒未分類加回這 50 秒。剩下的 10 秒是缺測，不能算待機。</p>
+<p>再把那 5 秒的工序代碼補回去。工序明細應該變成 50 秒已分類，負載平均卻連小數點後一位都不該動。要是平均跟著變了，我會先去找哪段查詢把沒有工序的負載也一起濾掉了。</p>
+<p>這裡能用筆數對秒數，是因為例子先約定了一筆涵蓋一秒。換成狀態變動才回報的設備，就得先定義每筆狀態有效到何時，不能照搬這個算法。</p>
+<p>站在技術主管的位置，我會把這件事當成資料介面的設計問題，而非清理腳本的小細節。分析師需要知道能用什麼，工程師需要知道限制怎麼傳遞，AI 也需要知道結論只能說到哪裡。</p>
+<p>下次有人告訴我「異常資料處理好了」，我會請他拿一筆出來看：哪裡壞了、哪些觀測仍保留、最後有哪些結論因此不能成立。能把這一筆說清楚，我才比較放心讓後面的報表繼續跑。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/AI/" rel="tag"># AI</a>
+              <a href="/tags/%E6%8A%80%E8%A1%93%E7%AE%A1%E7%90%86/" rel="tag"># 技術管理</a>
+              <a href="/tags/%E8%B3%87%E6%96%99%E5%B7%A5%E7%A8%8B/" rel="tag"># 資料工程</a>
+              <a href="/tags/%E8%B3%87%E6%96%99%E5%93%81%E8%B3%AA/" rel="tag"># 資料品質</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026100301/" rel="prev" title="BOM 改好了，產線上那一批怎麼辦？">
+      <i class="fa fa-chevron-left"></i> BOM 改好了，產線上那一批怎麼辦？
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026101601/" rel="next" title="自動寫版本說明，先別急著摘要 commit">
+      自動寫版本說明，先別急著摘要 commit <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%95%B0%E5%B8%B8%E5%87%BA%E7%8F%BE%E5%9C%A8%E5%90%8C%E4%B8%80%E5%88%97%EF%BC%8C%E4%B8%8D%E4%BB%A3%E8%A1%A8%E5%8E%9F%E5%9B%A0%E4%B9%9F%E5%9C%A8%E5%90%8C%E4%B8%80%E5%88%97"><span class="nav-number">1.</span> <span class="nav-text">異常出現在同一列，不代表原因也在同一列</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%88%91%E6%9C%83%E5%85%88%E7%95%AB%E4%BE%9D%E8%B3%B4%EF%BC%8C%E5%86%8D%E6%B1%BA%E5%AE%9A%E8%A6%81%E6%8E%92%E9%99%A4%E5%A4%9A%E5%B0%91"><span class="nav-number">2.</span> <span class="nav-text">我會先畫依賴，再決定要排除多少</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BF%9D%E7%95%99%E5%8E%9F%E5%A7%8B%E5%80%BC%EF%BC%8C%E5%8F%A6%E5%A4%96%E8%A8%98%E9%8C%84%E7%82%BA%E4%BB%80%E9%BA%BC%E4%B8%8D%E7%94%A8"><span class="nav-number">3.</span> <span class="nav-text">保留原始值，另外記錄為什麼不用</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%A0%B1%E8%A1%A8%E4%B8%8D%E8%83%BD%E5%8F%AA%E4%BA%A4%E4%BB%A3%E5%88%86%E5%AD%90"><span class="nav-number">4.</span> <span class="nav-text">報表不能只交代分子</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#AI-%E7%9A%84%E6%91%98%E8%A6%81%E4%B9%9F%E8%A6%81%E8%B7%9F%E8%91%97%E7%B8%AE%E5%B0%8F%E7%B5%90%E8%AB%96"><span class="nav-number">5.</span> <span class="nav-text">AI 的摘要也要跟著縮小結論</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%A9%97%E6%94%B6%E6%B8%85%E7%90%86%E7%A8%8B%E5%BC%8F%EF%BC%8C%E8%A6%81%E6%B8%AC%E5%AE%83%E6%9C%89%E6%B2%92%E6%9C%89%E8%AA%A4%E5%82%B7"><span class="nav-number">6.</span> <span class="nav-text">驗收清理程式，要測它有沒有誤傷</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

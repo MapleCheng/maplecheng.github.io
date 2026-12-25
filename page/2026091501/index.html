@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="當一個確認按鈕串起多筆業務交易，逾時不一定代表失敗，重新整理也不會自動消除重複寫入。從技術主管的角度，談如何拆開部分成功、結果未知與安全重試，讓流程中斷後仍有辦法查明現況、接續處理。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="一個確認按鈕背後，可能藏著好幾筆不能重來的交易">
+<meta property="og:url" content="https://maplecheng.com/page/2026091501/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="當一個確認按鈕串起多筆業務交易，逾時不一定代表失敗，重新整理也不會自動消除重複寫入。從技術主管的角度，談如何拆開部分成功、結果未知與安全重試，讓流程中斷後仍有辦法查明現況、接續處理。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-09-14T21:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.971Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="交易一致性">
+<meta property="article:tag" content="冪等性">
+<meta property="article:tag" content="系統設計">
+<meta property="article:tag" content="軟體測試">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026091501/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>一個確認按鈕背後，可能藏著好幾筆不能重來的交易 | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026091501/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          一個確認按鈕背後，可能藏著好幾筆不能重來的交易
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-09-15 05:00:00" itemprop="dateCreated datePublished" datetime="2026-09-15T05:00:00+08:00">2026-09-15</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/develop/" itemprop="url" rel="index"><span itemprop="name">
+                      程式開發
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">當一個確認按鈕串起多筆業務交易，逾時不一定代表失敗，重新整理也不會自動消除重複寫入。從技術主管的角度，談如何拆開部分成功、結果未知與安全重試，讓流程中斷後仍有辦法查明現況、接續處理。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>我看業務系統的確認按鈕，會特別留意它背後到底做了多少事。畫面上只有一個動作，後端卻可能先存資料、建立另一筆紀錄，再更新來源狀態。操作介面很乾淨，交易邊界未必一樣乾淨。</p>
+<p>這類流程最讓我不放心的地方，是錯誤處理最後只剩一句「操作失敗，請重試」。對使用者來說，這是系統給的指示；對工程師來說，如果前半段其實已經成功，那句話可能正在邀請使用者再寫一次。</p>
+<span id="more"></span>
+
+<h3 id="先把按鈕拆開，再談成功或失敗"><a href="#先把按鈕拆開，再談成功或失敗" class="headerlink" title="先把按鈕拆開，再談成功或失敗"></a>先把按鈕拆開，再談成功或失敗</h3><p>假設有一個很普通的申請流程：保存審核結果、建立額度保留紀錄、把申請標成可執行。這是用來討論設計的簡化例子，不涉及特定系統。</p>
+<p>如果所有資料都在同一個資料庫，而且能放進同一筆短交易，事情相對單純，可以用資料庫交易一起提交或回滾。但只要額度保留由另一個服務負責，本地的 rollback 就管不到那邊已經提交的資料。把幾次 API 呼叫包在同一個 try&#x2F;catch，也不會突然得到跨系統交易能力。</p>
+<p>所以我會先要求把每一步列出來：它改了什麼、由誰保存正式結果、成功後能不能撤銷，以及下一步依賴哪個結果。這張清單比「按確認後呼叫哪些方法」更有用，因為它會逼出原本藏在程式裡的業務決定。</p>
+<p>例如額度已保留、申請卻還沒更新時，究竟該接著完成，還是撤銷保留？這需要流程負責人回答，不能讓 catch 區塊代替大家做決定。</p>
+<h3 id="逾時之後，先承認自己不知道"><a href="#逾時之後，先承認自己不知道" class="headerlink" title="逾時之後，先承認自己不知道"></a>逾時之後，先承認自己不知道</h3><p>最容易被忽略的情況是：服務已經完成寫入，但回應在途中遺失。呼叫端收到逾時，只能證明它沒拿到結果，無法證明對方沒做事。</p>
+<p>我寧可讓系統多一個「結果待確認」狀態，也不要把所有例外都壓成失敗。確定未執行、確定已完成、結果未知，後續處理方式完全不同。未知時若直接重送，就把網路問題變成資料問題；若永遠不動，又可能讓流程卡住。</p>
+<p>假設呼叫前先存好保留編號 R7。逾時後拿 R7 去查，畫面顯示「已受理」。好，找到這筆了，可是額度還不能用。這時只排下一次查詢，不再送一筆保留。查不到也別急著重送，可能讀到延遲的副本，甚至原請求還在路上。</p>
+<p>我會故意在這時撤回申請，再讓額度服務回報 R7 保留成功。假設約定撤回就要解除保留，重跑兩次恢復程序後，應該只查到一筆原保留、一次生效的解除，申請依舊是撤回。解除也要有自己的操作識別；如果解除回應又遺失，就查那筆解除，不能先把帳標成已平。</p>
+<p>如果對方既不接受冪等鍵，也沒有可可靠查詢的業務識別，我會明確縮小自動恢復範圍，把未知結果交給人工對帳。這不漂亮，但比假裝可以安全重試誠實。</p>
+<h3 id="冪等鍵要代表業務意圖"><a href="#冪等鍵要代表業務意圖" class="headerlink" title="冪等鍵要代表業務意圖"></a>冪等鍵要代表業務意圖</h3><p>「加一個 UUID」常被當成重試問題的答案。我更在意這個 UUID 什麼時候產生，以及重試時是否沿用。</p>
+<p>如果使用者每按一次確認就拿到新識別碼，伺服器看到的是不同操作，自然可能各做一次。反過來，若永遠只用申請單號，申請修改後的合法新操作又可能被當成重複。鍵值必須對應明確的業務意圖，並區分必要的版本與動作範圍。</p>
+<p>服務端還得把識別碼、請求內容摘要與執行結果可靠地保存。同一個鍵帶了不同內容，我會要求明確拒絕，而不是默默沿用舊結果。至於「先查沒有，再新增」，在併發下仍可能同時通過，必須搭配唯一約束或其他原子性的保護。</p>
+<p>我也不會只在最外層做去重。流程中間如果會再呼叫外部寫入，仍要把識別傳下去，或有可對帳的替代設計。最外層沒有重複，不代表中途恢復時不會重複執行某一步。</p>
+<h3 id="重讀狀態很必要，但還差最後一道門"><a href="#重讀狀態很必要，但還差最後一道門" class="headerlink" title="重讀狀態很必要，但還差最後一道門"></a>重讀狀態很必要，但還差最後一道門</h3><p>流程完成一個步驟後，重新讀取正式資料，再計算接下來能做什麼，通常比拿著畫面開啟時的舊資料繼續跑可靠。尤其多人操作時，畫面上的可用額度或待處理狀態，可能早就變了。</p>
+<p>但重讀也不是鎖。讀取後到提交前，另一個操作仍可能先完成。因此正式寫入時，服務端還要檢查預期版本或合法狀態轉移；條件不符就拒絕並要求重新判斷。前端檢查是讓使用者早點知道問題，不能取代提交當下的檢查。</p>
+<p>我會把恢復路徑畫得很直白，避免大家只討論正常路徑：</p>
+<pre class="mermaid" style="text-align: center;">
+            
+            flowchart TD
+    A[收到確認或重試] --> B[查詢操作紀錄與正式狀態]
+    B --> C{額度保留結果}
+    C -->|受理中或未知| F[限時追查原操作或人工對帳]
+    C -->|明確拒絕| H[記錄原因並停止]
+    C -->|確定未執行| E{仍獲授權且契約允許重試}
+    E -->|是| G[沿用原鍵及原內容重試]
+    E -->|否| H
+    C -->|保留成功| I{保留有效且申請仍允許接續}
+    I -->|是| J[按版本只補未完成步驟或回傳既有結果]
+    I -->|否| K[依規則補償或人工處理]
+          </pre>
+
+<p>需要撤銷時，也應該有正式的補償操作與紀錄。補償不一定能把世界還原成從未發生過的樣子，例如通知已送出就收不回來。能恢復哪些業務條件、哪些影響必須另外處理，都應該寫清楚。</p>
+<h3 id="驗收要故意讓它成功到一半"><a href="#驗收要故意讓它成功到一半" class="headerlink" title="驗收要故意讓它成功到一半"></a>驗收要故意讓它成功到一半</h3><p>站在技術主管的位置，我不會因為完整流程跑通一次，就把這個功能視為可以放心交付。最值得花時間的測試，往往是挑一個最尷尬的地方把它打斷。</p>
+<p>例如寫入成功後刻意丟棄回應、第一步完成後停止程序、同時送出相同操作，或在使用者開著畫面時讓另一個工作階段修改來源。重新啟動後，系統能不能查出進度？重試是否沿用識別？同一鍵不同內容是否被拒絕？這些都要看正式資料，不能只看 HTTP 回傳成功。</p>
+<p>我也會檢查畫面有沒有跟著後端語意走。「結果確認中」不該提供一顆會建立全新交易的重試按鈕；只有後段失敗時，介面應說明前段已完成，並提供安全的接續入口。不要要求使用者靠猜測決定要不要再按。</p>
+<p>這些設計確實會增加工作量，所以我不主張每個表單都先蓋一套複雜的流程引擎。能用單一資料庫交易處理，就保持簡單；需要跨服務、動到額度或產生不可逆副作用時，再把操作紀錄、查證與補償認真做起來。</p>
+<p>對我來說，一個確認按鈕做得好不好，要看使用者在最倒楣的時候能否知道發生了什麼。網路斷掉、畫面關掉、服務重啟之後，工程師仍有足夠的紀錄把事情接回來，才算把這個按鈕做完。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/%E7%B3%BB%E7%B5%B1%E8%A8%AD%E8%A8%88/" rel="tag"># 系統設計</a>
+              <a href="/tags/%E4%BA%A4%E6%98%93%E4%B8%80%E8%87%B4%E6%80%A7/" rel="tag"># 交易一致性</a>
+              <a href="/tags/%E5%86%AA%E7%AD%89%E6%80%A7/" rel="tag"># 冪等性</a>
+              <a href="/tags/%E8%BB%9F%E9%AB%94%E6%B8%AC%E8%A9%A6/" rel="tag"># 軟體測試</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026091101/" rel="prev" title="企業不缺更多 Agent，缺的是一張能做取捨的工作組合">
+      <i class="fa fa-chevron-left"></i> 企業不缺更多 Agent，缺的是一張能做取捨的工作組合
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026091801/" rel="next" title="讓 Agent 串接企業資料前，先確認它說的是同一家客戶">
+      讓 Agent 串接企業資料前，先確認它說的是同一家客戶 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%88%E6%8A%8A%E6%8C%89%E9%88%95%E6%8B%86%E9%96%8B%EF%BC%8C%E5%86%8D%E8%AB%87%E6%88%90%E5%8A%9F%E6%88%96%E5%A4%B1%E6%95%97"><span class="nav-number">1.</span> <span class="nav-text">先把按鈕拆開，再談成功或失敗</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%80%BE%E6%99%82%E4%B9%8B%E5%BE%8C%EF%BC%8C%E5%85%88%E6%89%BF%E8%AA%8D%E8%87%AA%E5%B7%B1%E4%B8%8D%E7%9F%A5%E9%81%93"><span class="nav-number">2.</span> <span class="nav-text">逾時之後，先承認自己不知道</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%86%AA%E7%AD%89%E9%8D%B5%E8%A6%81%E4%BB%A3%E8%A1%A8%E6%A5%AD%E5%8B%99%E6%84%8F%E5%9C%96"><span class="nav-number">3.</span> <span class="nav-text">冪等鍵要代表業務意圖</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%87%8D%E8%AE%80%E7%8B%80%E6%85%8B%E5%BE%88%E5%BF%85%E8%A6%81%EF%BC%8C%E4%BD%86%E9%82%84%E5%B7%AE%E6%9C%80%E5%BE%8C%E4%B8%80%E9%81%93%E9%96%80"><span class="nav-number">4.</span> <span class="nav-text">重讀狀態很必要，但還差最後一道門</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%A9%97%E6%94%B6%E8%A6%81%E6%95%85%E6%84%8F%E8%AE%93%E5%AE%83%E6%88%90%E5%8A%9F%E5%88%B0%E4%B8%80%E5%8D%8A"><span class="nav-number">5.</span> <span class="nav-text">驗收要故意讓它成功到一半</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

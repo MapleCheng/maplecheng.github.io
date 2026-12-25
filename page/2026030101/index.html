@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="同一批六份新聞報告少了一兩份，我當時懷疑是並行限制。用一份可重跑的對帳範例，區分沒派出、尚未啟動、缺產物和沒送達。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="一次派出六份 AI 報告，少掉的那份到底跑去哪了？">
+<meta property="og:url" content="https://maplecheng.com/page/2026030101/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="同一批六份新聞報告少了一兩份，我當時懷疑是並行限制。用一份可重跑的對帳範例，區分沒派出、尚未啟動、缺產物和沒送達。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-02-28T21:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.963Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="AI Agent">
+<meta property="article:tag" content="多代理系統">
+<meta property="article:tag" content="排程設計">
+<meta property="article:tag" content="架構設計">
+<meta property="article:tag" content="踩坑紀錄">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026030101/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>一次派出六份 AI 報告，少掉的那份到底跑去哪了？ | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026030101/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          一次派出六份 AI 報告，少掉的那份到底跑去哪了？
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-03-01 05:00:00" itemprop="dateCreated datePublished" datetime="2026-03-01T05:00:00+08:00">2026-03-01</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/ai/" itemprop="url" rel="index"><span itemprop="name">
+                      人工智慧
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">同一批六份新聞報告少了一兩份，我當時懷疑是並行限制。用一份可重跑的對帳範例，區分沒派出、尚未啟動、缺產物和沒送達。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>半夜把十個定時新聞報告整理進同一個 skill，我本來還滿得意的。結果其中一批要出六份，跑完一看，少了一兩份。最尷尬的是，我連「少的那份有沒有開始寫」都答不出來。</p>
+<p>當時我把原因指向 sub-agent 的並行上限，還用了「靜默丟棄」這麼肯定的字眼。回頭看，安靜的是我這邊的畫面。工作到底被拒絕、還在排隊，還是寫完沒送到？光靠少掉的報告，分不出來。</p>
+<span id="more"></span>
+
+<h3 id="從收件匣往回查，有個很蠢的盲點"><a href="#從收件匣往回查，有個很蠢的盲點" class="headerlink" title="從收件匣往回查，有個很蠢的盲點"></a>從收件匣往回查，有個很蠢的盲點</h3><p>原本的 dispatcher 醒來，用 <code>sessions_spawn</code> 分派六份工作。我去翻已經出現的 session，當然可以查到裡面哪一份碰到 timeout。但如果有一份根本沒建立 session 呢？翻到天亮都不會看到它。</p>
+<p>所以我想先留一張應交清單。假設晨間這批叫 <code>morning-01</code>，預定交 A 到 F。這張清單要在派工之前就存在，最好能從排程設定獨立列出。否則 dispatcher 自己沒醒，清單也跟著空白，最後對帳還會得到一個很漂亮的「全部完成」。</p>
+<p>我會拿批次和報告代號當對帳鍵，重試另外編次數。每次送出請求，留回應和工作編號；執行端自己記第一筆開工時間；寫完核對這批的檔案；送出再記收件通道的回條。這幾筆要能串回同一次嘗試，才不會把昨天的檔案配上今天的通知。</p>
+<h3 id="六張回條，也可能少一份"><a href="#六張回條，也可能少一份" class="headerlink" title="六張回條，也可能少一份"></a>六張回條，也可能少一份</h3><p>以下是假資料，先假設每份只試一次，回條代表平台受理，不代表人看過。到截稿時間，把同一批的紀錄放進 Python：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">expected = <span class="built_in">set</span>(<span class="string">&#x27;ABCDEF&#x27;</span>)</span><br><span class="line">sent = <span class="built_in">set</span>(<span class="string">&#x27;ABCDEF&#x27;</span>)</span><br><span class="line">started = <span class="built_in">set</span>(<span class="string">&#x27;ABCDE&#x27;</span>)</span><br><span class="line">written = <span class="built_in">set</span>(<span class="string">&#x27;ABCD&#x27;</span>)</span><br><span class="line">receipts = <span class="built_in">list</span>(<span class="string">&#x27;AABBCC&#x27;</span>)</span><br><span class="line"></span><br><span class="line"><span class="built_in">print</span>(<span class="string">&#x27;沒送出紀錄&#x27;</span>, <span class="built_in">sorted</span>(expected - sent))</span><br><span class="line"><span class="built_in">print</span>(<span class="string">&#x27;缺開工紀錄&#x27;</span>, <span class="built_in">sorted</span>(sent - started))</span><br><span class="line"><span class="built_in">print</span>(<span class="string">&#x27;缺成品&#x27;</span>, <span class="built_in">sorted</span>(started - written))</span><br><span class="line"><span class="built_in">print</span>(<span class="string">&#x27;缺回條&#x27;</span>, <span class="built_in">sorted</span>(written - <span class="built_in">set</span>(receipts)))</span><br></pre></td></tr></table></figure>
+
+<p>六張回條看起來剛剛好。對完才發現 F 沒開工紀錄、E 沒成品、D 沒回條。這時候如果我把整批重跑一次，最先來抗議的大概是已經收到兩次 A 的人。</p>
+<ul>
+<li>F：先拿派工回應找工作編號。還在等就看排隊多久；明確拒絕才按拒絕原因處理。找不到紀錄也可能是記錄器壞了。</li>
+<li>E：查最後進度、執行錯誤和檔案位置。寫到另一個目錄，跟模型根本沒寫完，處理方式不同。</li>
+<li>D：拿訊息識別碼去核對收件端。回條遺失時，直接補送可能又多一封。</li>
+</ul>
+<p>這段只抓相鄰階段的缺口。集合會吃掉重複值，也看不出順序；要查重送得保留原始回條和時間。把最後三個輸入都補成 A 到 F 再跑一次，四列才應該都是空的。</p>
+<h3 id="什麼證據會讓我改口說是排隊？"><a href="#什麼證據會讓我改口說是排隊？" class="headerlink" title="什麼證據會讓我改口說是排隊？"></a>什麼證據會讓我改口說是排隊？</h3><p>如果要重查並行上限，我會在測試環境固定工作時間，照實際查到的上限，分別少派一份、剛好派滿、多派一份。等第一個位置空出來，追那個多出來的工作編號。它沒重送就開始跑，至少這次是延後啟動。要是回應明寫拒絕，那也不能叫靜默。這是重現方法，不是當晚留下來的測試結果。</p>
+<p>我最後把每份報告拆成獨立排程，各跑自己的 session，新聞整理邏輯照樣共用。這樣我可以只查那一份、只調它的時間。大家還是可能搶同一份 API 配額，所以那張應交清單我可捨不得省。下回半夜少一份，至少不用再從一堆成功紀錄裡找一個不存在的名字。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/AI-Agent/" rel="tag"># AI Agent</a>
+              <a href="/tags/%E6%9E%B6%E6%A7%8B%E8%A8%AD%E8%A8%88/" rel="tag"># 架構設計</a>
+              <a href="/tags/%E8%B8%A9%E5%9D%91%E7%B4%80%E9%8C%84/" rel="tag"># 踩坑紀錄</a>
+              <a href="/tags/%E5%A4%9A%E4%BB%A3%E7%90%86%E7%B3%BB%E7%B5%B1/" rel="tag"># 多代理系統</a>
+              <a href="/tags/%E6%8E%92%E7%A8%8B%E8%A8%AD%E8%A8%88/" rel="tag"># 排程設計</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026022801/" rel="prev" title="給 AI 寫的 Issue 要多詳細？那張近兩萬字的平板工單規格">
+      <i class="fa fa-chevron-left"></i> 給 AI 寫的 Issue 要多詳細？那張近兩萬字的平板工單規格
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026030301/" rel="next" title="我叫 AI 跑晨報，它怎麼跑去建模板？拆開兩個 Skill 的理由">
+      我叫 AI 跑晨報，它怎麼跑去建模板？拆開兩個 Skill 的理由 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%BE%9E%E6%94%B6%E4%BB%B6%E5%8C%A3%E5%BE%80%E5%9B%9E%E6%9F%A5%EF%BC%8C%E6%9C%89%E5%80%8B%E5%BE%88%E8%A0%A2%E7%9A%84%E7%9B%B2%E9%BB%9E"><span class="nav-number">1.</span> <span class="nav-text">從收件匣往回查，有個很蠢的盲點</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%AD%E5%BC%B5%E5%9B%9E%E6%A2%9D%EF%BC%8C%E4%B9%9F%E5%8F%AF%E8%83%BD%E5%B0%91%E4%B8%80%E4%BB%BD"><span class="nav-number">2.</span> <span class="nav-text">六張回條，也可能少一份</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BB%80%E9%BA%BC%E8%AD%89%E6%93%9A%E6%9C%83%E8%AE%93%E6%88%91%E6%94%B9%E5%8F%A3%E8%AA%AA%E6%98%AF%E6%8E%92%E9%9A%8A%EF%BC%9F"><span class="nav-number">3.</span> <span class="nav-text">什麼證據會讓我改口說是排隊？</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

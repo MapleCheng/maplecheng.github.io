@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="連兩天工作被打斷，從 Anthropic 529 到備援認證卡關，我才發現五個模型不等於五條退路。這篇記下我當時的切換順序，以及如何用唯讀任務演練。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="連兩天遇到 AI API 異常，我怎麼替 OpenClaw 設計模型備援">
+<meta property="og:url" content="https://maplecheng.com/page/2026030401/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="連兩天工作被打斷，從 Anthropic 529 到備援認證卡關，我才發現五個模型不等於五條退路。這篇記下我當時的切換順序，以及如何用唯讀任務演練。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-03-03T21:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.963Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="AI">
+<meta property="article:tag" content="Fallback">
+<meta property="article:tag" content="LLM">
+<meta property="article:tag" content="OpenClaw">
+<meta property="article:tag" content="高可用性">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026030401/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>連兩天遇到 AI API 異常，我怎麼替 OpenClaw 設計模型備援 | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026030401/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          連兩天遇到 AI API 異常，我怎麼替 OpenClaw 設計模型備援
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-03-04 05:00:00" itemprop="dateCreated datePublished" datetime="2026-03-04T05:00:00+08:00">2026-03-04</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/ai/" itemprop="url" rel="index"><span itemprop="name">
+                      人工智慧
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">連兩天工作被打斷，從 Anthropic 529 到備援認證卡關，我才發現五個模型不等於五條退路。這篇記下我當時的切換順序，以及如何用唯讀任務演練。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>你有沒有想過，如果你每天依賴的 AI 服務突然掛了，你的工作流會怎樣？</p>
+<p>我想過。但「想過」跟「真的遇到」是兩回事。</p>
+<span id="more"></span>
+
+<h3 id="災難的開始"><a href="#災難的開始" class="headerlink" title="災難的開始"></a>災難的開始</h3><p>那天早上我照慣例打開電腦，準備讓 AI Agent 幫我處理一些開發任務。結果迎接我的是一個冰冷的數字：<strong>529</strong>。</p>
+<p>照 <a target="_blank" rel="noopener" href="https://platform.claude.com/docs/en/api/errors">Anthropic 錯誤文件</a>，529 對應 <code>overloaded_error</code>。好吧，API 偶爾抖一下很正常，等等就好了。</p>
+<p>等了十分鐘。還是 529。</p>
+<p>等了三十分鐘。還是 529。</p>
+<p>打開 Anthropic 的 status page，上面寫著「Degraded Performance」。好，那就等。身為一個把大量工作流建立在 Claude 上的技術主管，我能做的就是——等。</p>
+<p>然後我等了一整天。</p>
+<h3 id="隔天又碰到"><a href="#隔天又碰到" class="headerlink" title="隔天又碰到"></a>隔天又碰到</h3><p>更慘的是，這不是第一次。前一天也掛了一次，只是時間比較短，我僥倖覺得是個案。結果隔天又來。這裡的「一整天」是我自己的工作被耽擱多久。<a target="_blank" rel="noopener" href="https://status.claude.com/history">官方事件紀錄</a>要按服務和時段分開看，光靠我手上的 529，沒辦法說所有使用者連續兩天都不能用。</p>
+<p>這時候我才認真面對一個事實：<strong>我的整個 AI 工作流是單點故障的。</strong></p>
+<p>我的 Agent 系統跑在 OpenClaw 上，主力模型是 Claude Opus。Sub-agent 派工、程式碼審查、郵件處理、甚至每日站會報告——全部吃 Anthropic API。一掛，全停。</p>
+<h3 id="第一個念頭：換一個備用模型"><a href="#第一個念頭：換一個備用模型" class="headerlink" title="第一個念頭：換一個備用模型"></a>第一個念頭：換一個備用模型</h3><p>想法很直覺：設一個 fallback model，Anthropic 掛了就跳到 OpenAI。</p>
+<p>結果我光搞認證就卡了半小時。當時我拿著登入用的 token 往另一個 API 送，一直被拒。後來才在 OpenClaw 裡走完對應的 Codex 登入流程。現在回頭看，我應該在主力還能用的時候，就指定備援跑一次最小的唯讀任務，至少先把「根本沒登入成功」這種蠢事排除掉。</p>
+<h3 id="五個名字，沒有五條退路"><a href="#五個名字，沒有五條退路" class="headerlink" title="五個名字，沒有五條退路"></a>五個名字，沒有五條退路</h3><p>當時我把 Claude Opus 放第一位，後面依序排 GPT-5.3-Codex、GPT-5.2-Codex、GPT-5.2，最後才是 Claude Sonnet。這是我當時做開發任務的偏好，不是現在照抄就能用的設定。當時我也試過 Spark，在我那個環境沒接通，原因沒有查到足以歸咎於某種帳號的程度。</p>
+<p>我原本盯著這張清單想，哇，有四個備胎。把供應商寫在旁邊就沒那麼樂觀了。假設中間三個共用同一份登入，登入失效就一起出局。頭尾兩個如果碰上同一條服務通道中斷，也救不了彼此。這跟某一個模型暫時忙碌是兩種狀況。</p>
+<p>還有一次，session 顯示累積到 212K，撞上當時環境顯示的 200K 上限，還來不及壓縮就被擋下來。這兩個數字只描述那次失敗。要換手，我得先知道這次請求連工具說明、歷史訊息和預留輸出，到底塞不塞得進下一站。</p>
+<h3 id="備援有回話，程式碼審查有做完嗎？"><a href="#備援有回話，程式碼審查有做完嗎？" class="headerlink" title="備援有回話，程式碼審查有做完嗎？"></a>備援有回話，程式碼審查有做完嗎？</h3><p>我會用一份假的 diff 來演練：只把 <code>count &gt; 0</code> 改成 <code>count &gt;= 0</code>，請它找出哪個整數的判斷結果變了，不能修改檔案。答案是 0。這一題很無聊，剛好。我要測的是它有沒有讀到同一份變更，不想在故障演練時順便辦模型大賽。</p>
+<ul>
+<li>只讓主模型回過載。核對呼叫紀錄的實際執行模型，並檢查回答有沒有指出 0 從不通過變成通過。</li>
+<li>讓備援共用的登入也失效。檢查有沒有記下認證失敗，別把它跟第一個過載混成一筆。若沒有其他獲准的路徑，就留下待處理的審查，不能標成已通過。</li>
+<li>把 diff 從交接摘要抽掉。如果備援讀不到原檔，合理的結果是要求補件。就算剛好猜中 0，我也不算它過關。</li>
+</ul>
+<p>這是驗收題，不是當時的線上測試紀錄。<a target="_blank" rel="noopener" href="https://docs.openclaw.ai/concepts/model-failover">OpenClaw 的切換文件</a>把同一供應商內換認證和往下一個模型切換分開說明。真要驗自己的設定，得記下每次嘗試走到哪一步，別只看最後一句「已完成」。跨供應商前也要先確認資料可不可以送，這就是我拿假 diff 測的原因。</p>
+<h3 id="為什麼不早點做？"><a href="#為什麼不早點做？" class="headerlink" title="為什麼不早點做？"></a>為什麼不早點做？</h3><p>說實話，有點心虛。</p>
+<p>身為技術主管，我天天跟團隊講系統要有 redundancy、要考慮 failover、不能有 single point of failure。結果自己的 AI 工作流就是一個巨大的單點故障。</p>
+<p>原因也很典型：<strong>因為一直都沒出過事。</strong> Anthropic 的 API 在過去幾個月穩定到讓人放鬆警惕。就像你知道該做備份，但硬碟一直沒壞過，所以備份軟體裝了從來沒跑過。</p>
+<p>直到硬碟真的壞了。</p>
+<p>故障恢復後，我的 Agent 又回到 Claude Opus。現在回想起來，最讓我心虛的倒不是那天等了多久，是我明明天天叫人家做備援，卻等到主力掛掉，才知道自己的備胎連登入都還沒試過。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/AI/" rel="tag"># AI</a>
+              <a href="/tags/LLM/" rel="tag"># LLM</a>
+              <a href="/tags/OpenClaw/" rel="tag"># OpenClaw</a>
+              <a href="/tags/Fallback/" rel="tag"># Fallback</a>
+              <a href="/tags/%E9%AB%98%E5%8F%AF%E7%94%A8%E6%80%A7/" rel="tag"># 高可用性</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026030301/" rel="prev" title="我叫 AI 跑晨報，它怎麼跑去建模板？拆開兩個 Skill 的理由">
+      <i class="fa fa-chevron-left"></i> 我叫 AI 跑晨報，它怎麼跑去建模板？拆開兩個 Skill 的理由
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026030601/" rel="next" title="Windows 上的 OpenClaw：關掉終端機後，怎麼確認 Gateway 還在？">
+      Windows 上的 OpenClaw：關掉終端機後，怎麼確認 Gateway 還在？ <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%81%BD%E9%9B%A3%E7%9A%84%E9%96%8B%E5%A7%8B"><span class="nav-number">1.</span> <span class="nav-text">災難的開始</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%9A%94%E5%A4%A9%E5%8F%88%E7%A2%B0%E5%88%B0"><span class="nav-number">2.</span> <span class="nav-text">隔天又碰到</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC%E4%B8%80%E5%80%8B%E5%BF%B5%E9%A0%AD%EF%BC%9A%E6%8F%9B%E4%B8%80%E5%80%8B%E5%82%99%E7%94%A8%E6%A8%A1%E5%9E%8B"><span class="nav-number">3.</span> <span class="nav-text">第一個念頭：換一個備用模型</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%94%E5%80%8B%E5%90%8D%E5%AD%97%EF%BC%8C%E6%B2%92%E6%9C%89%E4%BA%94%E6%A2%9D%E9%80%80%E8%B7%AF"><span class="nav-number">4.</span> <span class="nav-text">五個名字，沒有五條退路</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%82%99%E6%8F%B4%E6%9C%89%E5%9B%9E%E8%A9%B1%EF%BC%8C%E7%A8%8B%E5%BC%8F%E7%A2%BC%E5%AF%A9%E6%9F%A5%E6%9C%89%E5%81%9A%E5%AE%8C%E5%97%8E%EF%BC%9F"><span class="nav-number">5.</span> <span class="nav-text">備援有回話，程式碼審查有做完嗎？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%82%BA%E4%BB%80%E9%BA%BC%E4%B8%8D%E6%97%A9%E9%BB%9E%E5%81%9A%EF%BC%9F"><span class="nav-number">6.</span> <span class="nav-text">為什麼不早點做？</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

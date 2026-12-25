@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="資產同步顯示成功，搜尋也找得到新位置，仍可能只是多建了一筆設備。用一張既有維修單測試更新與重送，從工單連結、資產編號與欄位值看出差別。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="設備搬到二樓了，為什麼舊維修單還指著一樓？">
+<meta property="og:url" content="https://maplecheng.com/page/2026122201/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="資產同步顯示成功，搜尋也找得到新位置，仍可能只是多建了一筆設備。用一張既有維修單測試更新與重送，從工單連結、資產編號與欄位值看出差別。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-12-21T21:01:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.973Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="系統整合">
+<meta property="article:tag" content="資產管理">
+<meta property="article:tag" content="驗收測試">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026122201/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>設備搬到二樓了，為什麼舊維修單還指著一樓？ | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026122201/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          設備搬到二樓了，為什麼舊維修單還指著一樓？
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-12-22 05:01:00" itemprop="dateCreated datePublished" datetime="2026-12-22T05:01:00+08:00">2026-12-22</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/develop/" itemprop="url" rel="index"><span itemprop="name">
+                      程式開發
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">資產同步顯示成功，搜尋也找得到新位置，仍可能只是多建了一筆設備。用一張既有維修單測試更新與重送，從工單連結、資產編號與欄位值看出差別。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>如果要驗收一支設備資料同步程式，我會請示範的人先開一張昨天的維修單，留著那個分頁。接著才去資產系統，把待修的標籤機從一樓改到二樓。等同步跑完，先別搜尋「二樓」，我們回昨天那張單看。</p>
+<p>這個順序有點講究。搜到二樓有一台標籤機，只能證明系統裡有一筆符合條件的資料。維修人員明天拿到的卻是昨天那張單。他點進去，看到的是不是剛搬過去的那一台？這才是我願意替更新功能簽字的理由。</p>
+<span id="more"></span>
+
+<h3 id="空資料庫驗不到「更新」"><a href="#空資料庫驗不到「更新」" class="headerlink" title="空資料庫驗不到「更新」"></a>空資料庫驗不到「更新」</h3><p>用一套乾淨的測試環境做展示很舒服。來源端建一台設備，送過去，目的端立刻多一列，名稱跟位置都對。工程師拿到的截圖很清楚，驗收紀錄也好寫。可惜整場示範沒有任何一步需要程式認出一台舊設備。就算它每收到一則訊息都按新增，這場測試照樣滿分。</p>
+<p>我比較喜歡一個稍微麻煩的開場。先替那台假想的標籤機建好資產卡，記下兩邊各自的編號，開一張「列印偶爾偏移」的維修單，從單上點進資產卡，確認目前位置是一樓。工單上留一句只有維修端才有的註記，例如「請帶樣張」。有了這些舊東西，後面才看得出同步究竟改了什麼，又意外動到了什麼。</p>
+<p>這裡有個規格要先講清楚：報修地點如果是開單當時的紀錄，它本來就該留在一樓。我要看的是點進去之後，資產卡上的「目前位置」。若產品把兩者都叫「位置」，最好趁現在改標籤，免得測試人員把保留歷史當成程式沒更新。</p>
+<h3 id="收到二樓，不等於寫回原來那張卡"><a href="#收到二樓，不等於寫回原來那張卡" class="headerlink" title="收到二樓，不等於寫回原來那張卡"></a>收到二樓，不等於寫回原來那張卡</h3><p>現在只改存放位置，其他欄位不動。同步結束後，我會照剛才抄下來的目的端編號打開原卡。假設位置還在一樓，去搜尋卻能找到二樓那台，先比對兩筆的編號。若編號不同，很可能是搬家變成了添購；若連第二筆都找不到，就要回頭查位置欄位有沒有被送出、目的端是否接受這個值。兩種情況在來源端都可能只留下一個綠色勾勾，修法可差多了。</p>
+<p>為什麼我堅持從工單再走一次？因為就算新卡看起來十全十美，舊卡下面可能還掛著待料的工單。現場的人不會知道有人替同一台機器辦了第二張身分證。他會照原來的連結備料；另一個人查二樓的設備，看到維修紀錄一片空白，還以為是第一次發生。這時候刪掉舊卡並不是整理資料，反而可能把唯一找得回維修歷程的路拆了。</p>
+<h3 id="故意把同一筆再送一次"><a href="#故意把同一筆再送一次" class="headerlink" title="故意把同一筆再送一次"></a>故意把同一筆再送一次</h3><p>我會把剛才那次搬動的資料原封不動再送一次。這很像目的端已經存檔，但來源端沒收到回覆，值班的人只能按「重試」。不要再改個名稱才重送；改了內容，測的就是另一次異動，很難看出單純重試會不會製造第二張卡。</p>
+<p>重送後我看兩個地方。先用來源設備編號查目的端，連停用的卡也列出來，確認仍然只有原來那筆。再回工單重新整理，點進資產，核對目的端編號沒換、目前位置是二樓，「請帶樣張」那句也還在工單上。只測這一台時要查這一台的結果，別拿整張資產表的總筆數交差。別的設備剛好一增一減，總數也會很漂亮。</p>
+<p>重試要不要多留一行接收紀錄？我反而希望留。日後查得到送過兩次、第二次判定無須變更，比起猜操作人員到底有沒有按按鈕好得多。我要求只有一份的是設備本身，不是傳送紀錄。如果搬動會連帶通知保管人，再去看保管人是否因為同一次搬動收了兩張交接待辦。資產沒有重複，人的工作還是可能多一份。</p>
+<h3 id="可以直接拿去試的驗收表"><a href="#可以直接拿去試的驗收表" class="headerlink" title="可以直接拿去試的驗收表"></a>可以直接拿去試的驗收表</h3><p>假設來源編號是 <code>EQ-07</code>，原資產卡是 <code>A-12</code>。以下用測試環境，通知送到測試信箱；每一輪都從同一張工單點進去，不要另開搜尋頁代替。</p>
+<p>每一步都要確認 <code>EQ-07</code> 只對應 <code>A-12</code> 這一張卡，原工單報修地點一直是一樓。若每次搬動會建立一張交接待辦，從測試開始累計新增數，完成的也算。</p>
+<ol>
+<li>記錄基準：原卡在一樓，新增零張。</li>
+<li>送出搬動事件 <code>M1</code>：原卡到二樓，累計一張。</li>
+<li>原封重送 <code>M1</code>：仍在二樓，累計一張。</li>
+<li>另送搬回事件 <code>M2</code>：回到一樓，累計兩張。</li>
+<li>等 <code>M2</code> 完成，再重送先前處理過的 <code>M1</code>：留在一樓，累計兩張。</li>
+</ol>
+<p>第四步抓的是拿設備編號去重的程式。<code>EQ-07</code> 回答的是哪一台，<code>M1</code>、<code>M2</code> 才回答是不是同一次搬動。要是只認設備編號，第一次重送看起來很正常，真的要搬回來時卻再也改不動。</p>
+<p>第五步抓的是只記得上一筆事件的程式。連續收到兩次「二樓」，就算寫了兩遍，光看位置也分不出來。中間夾一次搬回，舊訊息才有機會露餡。這裡測的是已處理過的訊息，在約定的重試期限內又來一次。如果 <code>M1</code> 從未送達，第一次收到就排在 <code>M2</code> 後面，光查重複紀錄沒用，還得看來源有沒有提供同一台設備可比較的異動序號。</p>
+<h3 id="找不到對應時，我寧願先看到一筆待查"><a href="#找不到對應時，我寧願先看到一筆待查" class="headerlink" title="找不到對應時，我寧願先看到一筆待查"></a>找不到對應時，我寧願先看到一筆待查</h3><p>最後我想知道，程式靠什麼認出這是昨天那台。設備名稱不能擔這個責任，兩個樓層各放一台叫「標籤機」的設備很合理；位置更不行，這次改的就是它。若來源端有穩定的設備識別碼，可以保留它與目的端資產編號的對照。哪天資產標籤重貼、編號規則改了，也得有人能查出這份對照還算不算數。</p>
+<p>最難下決定的是找不到對照的那刻。若訊息明講這是更新，我不會同意程式猜一台名稱最像的來寫，也不會讓它默默改走新增。先留下待查項目，列出來源編號、想改的欄位和找不到的對象。管理人員可以判斷是漏建對照，還是這台設備真的從未登錄。慢這一步有代價，但比起事後逐張維修單問「你當初修的是哪一台」，我知道該把工時花在哪裡。</p>
+<p>我會留昨天那張工單的編號、原先連到的資產編號，以及每一步從同一個入口看到的位置。第一次搬完，維修人員得帶著樣張上二樓。搬回來以後，他再點開同一張單，這趟樓梯就該省下來了。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/%E7%B3%BB%E7%B5%B1%E6%95%B4%E5%90%88/" rel="tag"># 系統整合</a>
+              <a href="/tags/%E9%A9%97%E6%94%B6%E6%B8%AC%E8%A9%A6/" rel="tag"># 驗收測試</a>
+              <a href="/tags/%E8%B3%87%E7%94%A2%E7%AE%A1%E7%90%86/" rel="tag"># 資產管理</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026122101/" rel="prev" title="揀貨車沒閒著，那箱貨怎麼沒趕上車？">
+      <i class="fa fa-chevron-left"></i> 揀貨車沒閒著，那箱貨怎麼沒趕上車？
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026122301/" rel="next" title="配料機器人每次卡住都有人幫，這班到底要排幾個人？">
+      配料機器人每次卡住都有人幫，這班到底要排幾個人？ <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%A9%BA%E8%B3%87%E6%96%99%E5%BA%AB%E9%A9%97%E4%B8%8D%E5%88%B0%E3%80%8C%E6%9B%B4%E6%96%B0%E3%80%8D"><span class="nav-number">1.</span> <span class="nav-text">空資料庫驗不到「更新」</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%94%B6%E5%88%B0%E4%BA%8C%E6%A8%93%EF%BC%8C%E4%B8%8D%E7%AD%89%E6%96%BC%E5%AF%AB%E5%9B%9E%E5%8E%9F%E4%BE%86%E9%82%A3%E5%BC%B5%E5%8D%A1"><span class="nav-number">2.</span> <span class="nav-text">收到二樓，不等於寫回原來那張卡</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%95%85%E6%84%8F%E6%8A%8A%E5%90%8C%E4%B8%80%E7%AD%86%E5%86%8D%E9%80%81%E4%B8%80%E6%AC%A1"><span class="nav-number">3.</span> <span class="nav-text">故意把同一筆再送一次</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8F%AF%E4%BB%A5%E7%9B%B4%E6%8E%A5%E6%8B%BF%E5%8E%BB%E8%A9%A6%E7%9A%84%E9%A9%97%E6%94%B6%E8%A1%A8"><span class="nav-number">4.</span> <span class="nav-text">可以直接拿去試的驗收表</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%89%BE%E4%B8%8D%E5%88%B0%E5%B0%8D%E6%87%89%E6%99%82%EF%BC%8C%E6%88%91%E5%AF%A7%E9%A1%98%E5%85%88%E7%9C%8B%E5%88%B0%E4%B8%80%E7%AD%86%E5%BE%85%E6%9F%A5"><span class="nav-number">5.</span> <span class="nav-text">找不到對應時，我寧願先看到一筆待查</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

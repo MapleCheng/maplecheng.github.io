@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="AI 把不存在的欄位一路寫進 DataModel、SQL、BLL 和 DTO。我用三條 SQLite 查詢示範：怎麼區分假欄位、合法別名，以及查得到卻顯示錯人的結果。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AI Coding Agent 的幻覺問題：當它無中生有了不存在的資料庫欄位">
+<meta property="og:url" content="https://maplecheng.com/page/2026021101/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="AI 把不存在的欄位一路寫進 DataModel、SQL、BLL 和 DTO。我用三條 SQLite 查詢示範：怎麼區分假欄位、合法別名，以及查得到卻顯示錯人的結果。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-02-10T21:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.963Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="AI 輔助開發">
+<meta property="article:tag" content="Code Review">
+<meta property="article:tag" content="Cursor">
+<meta property="article:tag" content="DataModel">
+<meta property="article:tag" content="踩坑經驗">
+<meta property="article:tag" content="軟體工程">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026021101/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>AI Coding Agent 的幻覺問題：當它無中生有了不存在的資料庫欄位 | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026021101/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          AI Coding Agent 的幻覺問題：當它無中生有了不存在的資料庫欄位
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-02-11 05:00:00" itemprop="dateCreated datePublished" datetime="2026-02-11T05:00:00+08:00">2026-02-11</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/ai/" itemprop="url" rel="index"><span itemprop="name">
+                      人工智慧
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">AI 把不存在的欄位一路寫進 DataModel、SQL、BLL 和 DTO。我用三條 SQLite 查詢示範：怎麼區分假欄位、合法別名，以及查得到卻顯示錯人的結果。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>最近在用 AI coding agent 開發功能的時候，踩了一個讓我差點翻桌的坑——它很認真地、很自信地，幫我生成了一整組資料庫根本不存在的欄位。</p>
+<span id="more"></span>
+
+<h3 id="事情是這樣的"><a href="#事情是這樣的" class="headerlink" title="事情是這樣的"></a>事情是這樣的</h3><p>我們的專案架構是 .NET Core + React，後端有一套 DataModel 層負責對應資料庫 schema。開發流程中，我把幾個功能需求丟給 AI coding agent 去實作，包含一些查詢頁面的改進。</p>
+<p>需求本身不複雜：幾個列表頁面需要顯示額外的資訊，像是操作人員名稱、時間戳記之類的。聽起來很直覺對吧？</p>
+<p>然後災難就開始了。</p>
+<h3 id="它到底做了什麼"><a href="#它到底做了什麼" class="headerlink" title="它到底做了什麼"></a>它到底做了什麼</h3><p>AI agent 拿到需求後，非常積極地開始工作。光看它交回來的 diff，連新增的屬性都跟旁邊長得一模一樣。</p>
+<p>它無中生有了這些東西：</p>
+<ul>
+<li><code>ValidOperatorId</code>、<code>AcceptOperatorId</code>、<code>EndOperatorId</code></li>
+<li><code>ValidTime</code>、<code>AcceptTime</code>、<code>EndTime</code></li>
+<li><code>CreatorName</code>、<code>PermitterName</code>、<code>EndOperatorName</code></li>
+</ul>
+<p>看起來很合理對吧？命名規範也很標準。問題是：<strong>這些欄位在資料庫裡根本不存在。</strong></p>
+<p>更可怕的是，它不只改了 DataModel。它順著整條鏈路一路往上改：</p>
+<ul>
+<li><strong>DataModel</strong> — 加了假欄位的 property</li>
+<li><strong>SQL Query</strong> — 寫了 SELECT 這些不存在欄位的查詢</li>
+<li><strong>BLL（Business Logic Layer）</strong> — 用這些假欄位做邏輯判斷</li>
+<li><strong>DTO</strong> — 連準備傳給前端的屬性都定義好了</li>
+</ul>
+<p>我最怕 review 時從畫面一路往下看。DTO 有，BLL 有，DataModel 也有，三個檔案互相作證。問題是它們根本是同一個人，不對，同一個 Agent 寫的。</p>
+<h3 id="那把-CreatorName-全部刪掉就好了嗎？"><a href="#那把-CreatorName-全部刪掉就好了嗎？" class="headerlink" title="那把 CreatorName 全部刪掉就好了嗎？"></a>那把 CreatorName 全部刪掉就好了嗎？</h3><p>還真不行。下面是我把問題縮成的 SQLite 範例，跟原專案的表結構無關。需求是顯示「建立者」，刻意讓建立者跟最後修改的人不同。</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">CREATE</span> <span class="keyword">TABLE</span> people(id <span class="type">INTEGER</span> <span class="keyword">PRIMARY</span> KEY, name TEXT);</span><br><span class="line"><span class="keyword">CREATE</span> <span class="keyword">TABLE</span> docs(id <span class="type">INTEGER</span> <span class="keyword">PRIMARY</span> KEY, created_by <span class="type">INTEGER</span>, edited_by <span class="type">INTEGER</span>);</span><br><span class="line"><span class="keyword">INSERT</span> <span class="keyword">INTO</span> people <span class="keyword">VALUES</span> (<span class="number">1</span>, <span class="string">&#x27;甲&#x27;</span>), (<span class="number">2</span>, <span class="string">&#x27;乙&#x27;</span>);</span><br><span class="line"><span class="keyword">INSERT</span> <span class="keyword">INTO</span> docs <span class="keyword">VALUES</span> (<span class="number">7</span>, <span class="number">1</span>, <span class="number">2</span>);</span><br><span class="line"></span><br><span class="line"><span class="keyword">SELECT</span> p.name <span class="keyword">AS</span> CreatorName <span class="keyword">FROM</span> docs d</span><br><span class="line"><span class="keyword">JOIN</span> people p <span class="keyword">ON</span> p.id <span class="operator">=</span> d.created_by <span class="keyword">WHERE</span> d.id <span class="operator">=</span> <span class="number">7</span>;</span><br></pre></td></tr></table></figure>
+
+<p>結果欄名叫 <code>CreatorName</code>，值是「甲」。<code>docs</code> 裡沒有那個欄位，一點問題都沒有。它是 <a target="_blank" rel="noopener" href="https://sqlite.org/lang_select.html">SELECT 查詢</a>回傳的別名。接著在同一個資料庫分開試兩次：</p>
+<ul>
+<li>直接跑 <code>SELECT d.CreatorName FROM docs d;</code>，這才是憑空生出實體欄位，SQLite 會報 <code>no such column</code>。</li>
+<li>把上面的 <code>d.created_by</code> 改成 <code>d.edited_by</code>。SQL 正常、欄名照舊，畫面卻變成「乙」。</li>
+</ul>
+<p>如果測試資料都是自己建、自己改，第二種錯法會一路過關。光為了這件事，我就願意多建一個測試使用者。至於找不到對應人員時文件要不要顯示，得先問清楚；範例用的是內部連接，沒有配對就連文件那列也不會回來。</p>
+<h3 id="我明明有產生器，為什麼還會中招？"><a href="#我明明有產生器，為什麼還會中招？" class="headerlink" title="我明明有產生器，為什麼還會中招？"></a>我明明有產生器，為什麼還會中招？</h3><p>我們早在用 AI 之前就規定 DataModel 只能由工具產生。當初是怕工程師手改，結果換了 Agent，我還是得收拾同一種爛攤子。回頭看我把「下次會被蓋掉」想成了「現在改不進去」。差很多啊。</p>
+<p>我們有兩條產生路徑。從資料表產生的類別，要對目標版本的 schema；從 SQL 產生的結果類別，要對查詢輸出的欄位。後者就算完美重現 <code>CreatorName</code>，還是分不出甲跟乙。</p>
+<p>這次我清掉多出來的屬性、重新產生模型，再把 BLL 改回用實際存在的欄位。後來也整理了分支的 commit，但歷史變漂亮跟查詢有沒有修好是兩回事。</p>
+<h3 id="這個欄位，請從資料庫指給我看"><a href="#這個欄位，請從資料庫指給我看" class="headerlink" title="這個欄位，請從資料庫指給我看"></a>這個欄位，請從資料庫指給我看</h3><p>下一次我會在合併前要求一條能逆著查的說明，例如「畫面建立者 → DTO.CreatorName → 查詢別名 → people.name，關聯鍵是 docs.created_by」。跟<a href="/page/2026040702/">追一個真實欄位的業務用途</a>不同，這次第一關是確定來源存在。</p>
+<p>接著用對應版本的測試庫重生模型、檢查 diff，執行查詢，再讓同一筆文件走過 BLL 和 DTO，斷言畫面拿到甲。範例只驗到 SQL，後兩段還得靠專案自己的測試。給 Agent 一份版本相符、去敏的結構檔就能開始核對，不需要為了這件事開正式庫權限。</p>
+<p>我還是很樂意讓 AI 幫我一路接到畫面。只是現在看到四個檔案都寫得很一致，我會先問：這四個檔案以外，有誰能證明它是對的？</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/Cursor/" rel="tag"># Cursor</a>
+              <a href="/tags/AI-%E8%BC%94%E5%8A%A9%E9%96%8B%E7%99%BC/" rel="tag"># AI 輔助開發</a>
+              <a href="/tags/%E8%B8%A9%E5%9D%91%E7%B6%93%E9%A9%97/" rel="tag"># 踩坑經驗</a>
+              <a href="/tags/DataModel/" rel="tag"># DataModel</a>
+              <a href="/tags/Code-Review/" rel="tag"># Code Review</a>
+              <a href="/tags/%E8%BB%9F%E9%AB%94%E5%B7%A5%E7%A8%8B/" rel="tag"># 軟體工程</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026021001/" rel="prev" title="用 Channel Topic 當 AI Agent 的上下文注入點，比 System Prompt 更優雅">
+      <i class="fa fa-chevron-left"></i> 用 Channel Topic 當 AI Agent 的上下文注入點，比 System Prompt 更優雅
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026021301/" rel="next" title="我的資料庫不用 Foreign Key，後來那些髒資料誰負責？">
+      我的資料庫不用 Foreign Key，後來那些髒資料誰負責？ <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%8B%E6%83%85%E6%98%AF%E9%80%99%E6%A8%A3%E7%9A%84"><span class="nav-number">1.</span> <span class="nav-text">事情是這樣的</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AE%83%E5%88%B0%E5%BA%95%E5%81%9A%E4%BA%86%E4%BB%80%E9%BA%BC"><span class="nav-number">2.</span> <span class="nav-text">它到底做了什麼</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%82%A3%E6%8A%8A-CreatorName-%E5%85%A8%E9%83%A8%E5%88%AA%E6%8E%89%E5%B0%B1%E5%A5%BD%E4%BA%86%E5%97%8E%EF%BC%9F"><span class="nav-number">3.</span> <span class="nav-text">那把 CreatorName 全部刪掉就好了嗎？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%88%91%E6%98%8E%E6%98%8E%E6%9C%89%E7%94%A2%E7%94%9F%E5%99%A8%EF%BC%8C%E7%82%BA%E4%BB%80%E9%BA%BC%E9%82%84%E6%9C%83%E4%B8%AD%E6%8B%9B%EF%BC%9F"><span class="nav-number">4.</span> <span class="nav-text">我明明有產生器，為什麼還會中招？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%80%99%E5%80%8B%E6%AC%84%E4%BD%8D%EF%BC%8C%E8%AB%8B%E5%BE%9E%E8%B3%87%E6%96%99%E5%BA%AB%E6%8C%87%E7%B5%A6%E6%88%91%E7%9C%8B"><span class="nav-number">5.</span> <span class="nav-text">這個欄位，請從資料庫指給我看</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

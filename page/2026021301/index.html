@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="我在多個客戶端部署 SQL Server，為了簡化更新選擇不建外鍵。用一筆客戶被刪掉的訂單，看看程式檢查會漏掉什麼，以及怎麼查孤兒資料。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="我的資料庫不用 Foreign Key，後來那些髒資料誰負責？">
+<meta property="og:url" content="https://maplecheng.com/page/2026021301/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="我在多個客戶端部署 SQL Server，為了簡化更新選擇不建外鍵。用一筆客戶被刪掉的訂單，看看程式檢查會漏掉什麼，以及怎麼查孤兒資料。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-02-12T21:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.963Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="Database">
+<meta property="article:tag" content="SQL Server">
+<meta property="article:tag" content="實務經驗">
+<meta property="article:tag" content="架構設計">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026021301/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>我的資料庫不用 Foreign Key，後來那些髒資料誰負責？ | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026021301/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          我的資料庫不用 Foreign Key，後來那些髒資料誰負責？
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-02-13 05:00:00" itemprop="dateCreated datePublished" datetime="2026-02-13T05:00:00+08:00">2026-02-13</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/develop/" itemprop="url" rel="index"><span itemprop="name">
+                      程式開發
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">我在多個客戶端部署 SQL Server，為了簡化更新選擇不建外鍵。用一筆客戶被刪掉的訂單，看看程式檢查會漏掉什麼，以及怎麼查孤兒資料。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>前幾天在整理一個專案的資料庫 Schema 文件，突然想到一件事：我們團隊的所有專案，資料庫裡沒有任何一條 Foreign Key。</p>
+<p>不是忘了加。是刻意不加的。</p>
+<span id="more"></span>
+
+<h3 id="「你瘋了嗎？」"><a href="#「你瘋了嗎？」" class="headerlink" title="「你瘋了嗎？」"></a>「你瘋了嗎？」</h3><p>我知道，這句話大概是很多人看到標題的第一反應。資料庫課本第三章就教你正規化、建立關聯、加上 FK 確保參照完整性。這是基本功，怎麼能不用？</p>
+<p>好，讓我先承認一件事：<strong>課本說的沒錯。</strong> FK 在理論上是保護資料完整性的好工具。但理論跟實務之間，隔著一道叫做「部署」的鬼門關。</p>
+<h3 id="踩坑的開始"><a href="#踩坑的開始" class="headerlink" title="踩坑的開始"></a>踩坑的開始</h3><p>故事要從幾年前說起。那時候我還很乖，每張表都規規矩矩地建 FK、加 Index、設 Unique Constraint。資料庫設計得漂漂亮亮，ER Diagram 拿出來簡直是藝術品。</p>
+<p>然後災難就開始了。</p>
+<p>有一次改表，被三張子表指著，其中一張下面又掛兩張。我還記得那支快一百行的 migration，拆關聯、改結構、再一條一條接回去。至於當時動到哪個鍵，我手上沒有那版腳本了。光說「加個欄位就得拆光 FK」會害人誤會，新增一個跟關聯無關的備註欄，哪需要這麼大陣仗？</p>
+<p>麻煩的是，同一套產品要裝到幾十個客戶端。有人手動改過表，有人匯過不完整的資料，還碰過 FK 已經停用，沒人知道。測試庫跑得過的腳本，到下一家又是一場驚喜。</p>
+<h3 id="那張訂單是怎麼跑進去的？"><a href="#那張訂單是怎麼跑進去的？" class="headerlink" title="那張訂單是怎麼跑進去的？"></a>那張訂單是怎麼跑進去的？</h3><p>後來我們乾脆不建 FK，關聯寫在 Schema 文件裡，程式負責檢查。更新確實省事了。代價呢？有，髒資料真的進來過。以前我會很輕鬆地說「找到 bug，修掉，清資料」。輪到自己要決定那張單能不能刪，就沒那麼輕鬆了。</p>
+<p>拿一個簡化例子來看，不是當年的事故重播。假設客戶代號全庫唯一，訂單一定得有客戶：</p>
+<ol>
+<li>開單程式查到客戶 7，檢查通過，查詢結束。</li>
+<li>另一位使用者沒看到任何訂單，刪掉客戶 7，提交成功。</li>
+<li>開單程式把剛才那筆訂單寫進去。</li>
+</ol>
+<p>兩邊都很乖，兩邊都查過了。結果訂單找不到客戶。換成有效的外鍵、採預設的 NO ACTION，第二步已提交後，第三步就寫不進去。反過來，訂單先寫進去，刪客戶那邊就得處理失敗。這是我以前說「反正程式會查」時漏算的價值。</p>
+<h3 id="我想先看到哪些單出了事"><a href="#我想先看到哪些單出了事" class="headerlink" title="我想先看到哪些單出了事"></a>我想先看到哪些單出了事</h3><p>這段 SQL 用兩張假表的資料就能試，不用碰正式庫：</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">WITH</span> Customers(id) <span class="keyword">AS</span> (<span class="keyword">SELECT</span> <span class="number">8</span>),</span><br><span class="line">Orders(order_no, customer_id) <span class="keyword">AS</span> (</span><br><span class="line">    <span class="keyword">SELECT</span> <span class="string">&#x27;A&#x27;</span>, <span class="number">7</span> <span class="keyword">UNION</span> <span class="keyword">ALL</span> <span class="keyword">SELECT</span> <span class="string">&#x27;B&#x27;</span>, <span class="number">8</span></span><br><span class="line">)</span><br><span class="line"><span class="keyword">SELECT</span> o.order_no, o.customer_id</span><br><span class="line"><span class="keyword">FROM</span> Orders <span class="keyword">AS</span> o</span><br><span class="line"><span class="keyword">WHERE</span> <span class="keyword">NOT</span> <span class="keyword">EXISTS</span> (</span><br><span class="line">    <span class="keyword">SELECT</span> <span class="number">1</span> <span class="keyword">FROM</span> Customers <span class="keyword">AS</span> c <span class="keyword">WHERE</span> c.id <span class="operator">=</span> o.customer_id</span><br><span class="line">);</span><br></pre></td></tr></table></figure>
+
+<p>應該只看到 A、7。把第一行的 <code>SELECT 8</code> 改成 <code>SELECT 8 UNION ALL SELECT 7</code>，結果就空了。先別高興，假如補回來的 7 是重新配號給另一個客戶，這段也會放行。要還原當時的買方，得回頭對原單和異動紀錄，不能看到缺號就補一列。</p>
+<p>如果各公司分開編號，比對還要加公司別；允許匿名訂單的話，另外排除合法的空值。這是事後盤點，擋不了下一筆寫入。</p>
+<h3 id="少建一樣東西，得說得出來誰接手"><a href="#少建一樣東西，得說得出來誰接手" class="headerlink" title="少建一樣東西，得說得出來誰接手"></a>少建一樣東西，得說得出來誰接手</h3><p>我以前把外鍵、唯一限制跟查詢索引包成一套「純表設計」，現在回頭看，這三個決定根本不該綁在一起。查詢要不要加次要索引，我願意等實際負載再看。同一公司同一單號能不能開兩次，我可不想等客戶抱怨才知道。兩個人同時查到「還沒有」就都新增，跟上面那張孤兒訂單又是兩回事。</p>
+<p><a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/sql/relational-databases/tables/primary-and-foreign-key-constraints?view=sql-server-ver17">SQL Server 的主鍵與外鍵文件</a>也把這件事分得很清楚：主鍵會建立唯一索引，建外鍵不會自動替子表的參照欄位建索引。</p>
+<p>如果再讓我看一次那份 Schema，我會在「訂單 → 客戶」旁邊多寫一行：客戶能不能實體刪除？如果只能停用，批次匯入和維護工具也守得住嗎？若做不到，又要求同庫資料隨時對得起來，我寧可多寫那段 migration。畢竟腳本長一點我還看得懂，客戶 7 到底是誰，光看資料庫可能真的猜不回來。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/SQL-Server/" rel="tag"># SQL Server</a>
+              <a href="/tags/%E6%9E%B6%E6%A7%8B%E8%A8%AD%E8%A8%88/" rel="tag"># 架構設計</a>
+              <a href="/tags/Database/" rel="tag"># Database</a>
+              <a href="/tags/%E5%AF%A6%E5%8B%99%E7%B6%93%E9%A9%97/" rel="tag"># 實務經驗</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026021101/" rel="prev" title="AI Coding Agent 的幻覺問題：當它無中生有了不存在的資料庫欄位">
+      <i class="fa fa-chevron-left"></i> AI Coding Agent 的幻覺問題：當它無中生有了不存在的資料庫欄位
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026022001/" rel="next" title="用 Git Submodule 管理 AI Coding Agent 的設定檔，跨專案共用不再複製貼上">
+      用 Git Submodule 管理 AI Coding Agent 的設定檔，跨專案共用不再複製貼上 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E3%80%8C%E4%BD%A0%E7%98%8B%E4%BA%86%E5%97%8E%EF%BC%9F%E3%80%8D"><span class="nav-number">1.</span> <span class="nav-text">「你瘋了嗎？」</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%B8%A9%E5%9D%91%E7%9A%84%E9%96%8B%E5%A7%8B"><span class="nav-number">2.</span> <span class="nav-text">踩坑的開始</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%82%A3%E5%BC%B5%E8%A8%82%E5%96%AE%E6%98%AF%E6%80%8E%E9%BA%BC%E8%B7%91%E9%80%B2%E5%8E%BB%E7%9A%84%EF%BC%9F"><span class="nav-number">3.</span> <span class="nav-text">那張訂單是怎麼跑進去的？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%88%91%E6%83%B3%E5%85%88%E7%9C%8B%E5%88%B0%E5%93%AA%E4%BA%9B%E5%96%AE%E5%87%BA%E4%BA%86%E4%BA%8B"><span class="nav-number">4.</span> <span class="nav-text">我想先看到哪些單出了事</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%91%E5%BB%BA%E4%B8%80%E6%A8%A3%E6%9D%B1%E8%A5%BF%EF%BC%8C%E5%BE%97%E8%AA%AA%E5%BE%97%E5%87%BA%E4%BE%86%E8%AA%B0%E6%8E%A5%E6%89%8B"><span class="nav-number">5.</span> <span class="nav-text">少建一樣東西，得說得出來誰接手</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

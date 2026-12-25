@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="我從 QA 抓到的一個翻譯漏字，整理出多 Agent 開發的三次交接。用建立 PR 後斷線的例子，拆開需求確認、異常上報、恢復與人工合併。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="多 Agent 開發怎麼交接？建立 PR 後斷線，下一個人先查什麼">
+<meta property="og:url" content="https://maplecheng.com/page/2026031501/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="我從 QA 抓到的一個翻譯漏字，整理出多 Agent 開發的三次交接。用建立 PR 後斷線的例子，拆開需求確認、異常上報、恢復與人工合併。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-03-14T21:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.964Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="AI Agent">
+<meta property="article:tag" content="LLM">
+<meta property="article:tag" content="多 Agent 架構">
+<meta property="article:tag" content="自動化">
+<meta property="article:tag" content="開發流程">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026031501/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>多 Agent 開發怎麼交接？建立 PR 後斷線，下一個人先查什麼 | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026031501/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          多 Agent 開發怎麼交接？建立 PR 後斷線，下一個人先查什麼
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-03-15 05:00:00" itemprop="dateCreated datePublished" datetime="2026-03-15T05:00:00+08:00">2026-03-15</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/ai/" itemprop="url" rel="index"><span itemprop="name">
+                      人工智慧
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">我從 QA 抓到的一個翻譯漏字，整理出多 Agent 開發的三次交接。用建立 PR 後斷線的例子，拆開需求確認、異常上報、恢復與人工合併。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>我讓 AI 寫程式，再叫它自己 review。它說沒問題，結果連畫面上用到的 i18n key 不存在都沒發現。後來換一個 QA Agent 看，還真的抓到了。</p>
+<p>這件事我記得很清楚。至於再多開幾個 Agent 會不會更好，我就沒那麼有把握了。光是要讓下一個接手的人知道上一個到底做完了沒，就夠我傷腦筋。</p>
+<span id="more"></span>
+
+<h3 id="「把漏掉的翻譯補上」還不能開工"><a href="#「把漏掉的翻譯補上」還不能開工" class="headerlink" title="「把漏掉的翻譯補上」還不能開工"></a>「把漏掉的翻譯補上」還不能開工</h3><p>拿這個漏字延伸一個例子。假設匯出按鈕在繁中介面顯示的是 <code>report.export</code>。我把它寫成「補翻譯」，開發那邊直接把按鈕改成「匯出」，截圖看起來完全正確。切回英文呢？還是「匯出」。</p>
+<p>我漏寫的其實是驗收時要切到哪個語系。於是我的進場條件（Intake）會寫成：同一份報表，繁中顯示「匯出」，英文維持「Export」，不改共用元件。PM 把這兩張預期畫面交給開發和 QA，各自都能拿來檢查。</p>
+<p>如果開發發現共用元件根本沒讀語系檔，就停在這裡。把受影響的其他頁面列出來，請技術負責人評估，交回總助理協調是否擴大範圍。這才是我想收到的上報（Escalation）。單純通知 QA 有新版本，照樣可以<a href="/page/2026031201/">用事件傳遞</a>，不用我當傳聲筒。</p>
+<h3 id="最難交接的那一格：不知道有沒有成功"><a href="#最難交接的那一格：不知道有沒有成功" class="headerlink" title="最難交接的那一格：不知道有沒有成功"></a>最難交接的那一格：不知道有沒有成功</h3><p>假設任務 T7 用規格第二版，從 <code>fix/t7</code> 往 <code>main</code> 開 PR。我的恢復紀錄（Resume）會在送出前就寫下儲存庫、任務、規格版本、來源與目標分支、完整 head SHA，把這次操作標成「結果待確認」。收到回覆後再補 PR 編號。</p>
+<p>要是剛好斷在中間，下一個 Agent 看到空白編號，先別按第二次。以 <a target="_blank" rel="noopener" href="https://docs.github.com/en/rest/pulls/pulls">GitHub 的 PR 查詢介面</a>為例，我會在目標庫用 <code>state=all</code>、<code>head=來源擁有者:fix/t7</code>、<code>base=main</code> 查完所有頁，連關掉的也看。只查開啟中的 PR，已經合併的那張反而找不到。</p>
+<ul>
+<li>只有一張開著，任務、來源庫、版本和 SHA 都相符：補回編號，接著審。</li>
+<li>已合併：核對合併內容，補登結果。關閉但沒合併：查退回原因，不自行重開。</li>
+<li>查不到、撞到兩張或權限不足：保留待查，交回協調者。查詢本身擋不住兩個人同時送件，所以同一任務只派一個寫入者。</li>
+</ul>
+<h3 id="QA-點頭之後，誰按合併？"><a href="#QA-點頭之後，誰按合併？" class="headerlink" title="QA 點頭之後，誰按合併？"></a>QA 點頭之後，誰按合併？</h3><pre class="mermaid" style="text-align: center;">
+            
+            flowchart LR
+  A[確認規格] --> B[開發]
+  B --> C[核對 PR 和版本]
+  C -->|不明| D[停下查證]
+  C -->|相符且開啟中| E[QA 切換語系]
+  E -->|不符| B
+  E -->|通過| F[等人工核准]
+  F -->|版本未變且核准| G[合併並回查]
+          </pre>
+
+<p>我會拿同一張單再考接手的人兩次。規格改成第三版，程式沒變，要不要沿用第二版的驗收？不要，回去確認需求。規格沒改，QA 看完後又推了一筆 commit 呢？重審新內容，舊的核准也不能拿來用。只有兩邊都沒變，才輪到有權限的人確認合併，事後還得讀回合併狀態。</p>
+<p>分工之後，我最受不了的是每個小決定都有人跑來問。按鈕翻得對不對，切兩次語系就知道了。要不要為了這顆按鈕動到所有報表，這種事再來找我。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/%E8%87%AA%E5%8B%95%E5%8C%96/" rel="tag"># 自動化</a>
+              <a href="/tags/LLM/" rel="tag"># LLM</a>
+              <a href="/tags/AI-Agent/" rel="tag"># AI Agent</a>
+              <a href="/tags/%E9%96%8B%E7%99%BC%E6%B5%81%E7%A8%8B/" rel="tag"># 開發流程</a>
+              <a href="/tags/%E5%A4%9A-Agent-%E6%9E%B6%E6%A7%8B/" rel="tag"># 多 Agent 架構</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026031201/" rel="prev" title="我的 Tech Lead Agent 只負責 Review，怎麼還能改程式？">
+      <i class="fa fa-chevron-left"></i> 我的 Tech Lead Agent 只負責 Review，怎麼還能改程式？
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026031801/" rel="next" title="Git Submodule 踩坑血淚史：當 .claude 目錄開始鬧彆扭">
+      Git Submodule 踩坑血淚史：當 .claude 目錄開始鬧彆扭 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E3%80%8C%E6%8A%8A%E6%BC%8F%E6%8E%89%E7%9A%84%E7%BF%BB%E8%AD%AF%E8%A3%9C%E4%B8%8A%E3%80%8D%E9%82%84%E4%B8%8D%E8%83%BD%E9%96%8B%E5%B7%A5"><span class="nav-number">1.</span> <span class="nav-text">「把漏掉的翻譯補上」還不能開工</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9C%80%E9%9B%A3%E4%BA%A4%E6%8E%A5%E7%9A%84%E9%82%A3%E4%B8%80%E6%A0%BC%EF%BC%9A%E4%B8%8D%E7%9F%A5%E9%81%93%E6%9C%89%E6%B2%92%E6%9C%89%E6%88%90%E5%8A%9F"><span class="nav-number">2.</span> <span class="nav-text">最難交接的那一格：不知道有沒有成功</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#QA-%E9%BB%9E%E9%A0%AD%E4%B9%8B%E5%BE%8C%EF%BC%8C%E8%AA%B0%E6%8C%89%E5%90%88%E4%BD%B5%EF%BC%9F"><span class="nav-number">3.</span> <span class="nav-text">QA 點頭之後，誰按合併？</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

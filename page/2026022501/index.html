@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="用 TypeScript 拆解 21 碼條碼，檢查民國年偏移量、閏日和流水號。拿同一張標籤跨日重掃，分清楚標籤印的日期與收貨當下的業務判斷。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="民國年條碼解析：同一張標籤，隔天掃就變製造日？">
+<meta property="og:url" content="https://maplecheng.com/page/2026022501/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="用 TypeScript 拆解 21 碼條碼，檢查民國年偏移量、閏日和流水號。拿同一張標籤跨日重掃，分清楚標籤印的日期與收貨當下的業務判斷。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-02-25T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.963Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="ERP">
+<meta property="article:tag" content="TypeScript">
+<meta property="article:tag" content="實務經驗">
+<meta property="article:tag" content="日期處理">
+<meta property="article:tag" content="條碼">
+<meta property="article:tag" content="製造業">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026022501/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>民國年條碼解析：同一張標籤，隔天掃就變製造日？ | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026022501/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          民國年條碼解析：同一張標籤，隔天掃就變製造日？
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-02-25 12:00:00" itemprop="dateCreated datePublished" datetime="2026-02-25T12:00:00+08:00">2026-02-25</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/develop/" itemprop="url" rel="index"><span itemprop="name">
+                      程式開發
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">用 TypeScript 拆解 21 碼條碼，檢查民國年偏移量、閏日和流水號。拿同一張標籤跨日重掃，分清楚標籤印的日期與收貨當下的業務判斷。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>做 ERP 久了，每次有人跟我說「條碼切三段就好了」，我都想多問一句：「那昨天掃過的，今天再掃一次呢？」</p>
+<p>我碰過一種 21 碼條碼，昨天掃出來是有效期限，今天再掃，居然變成今天製造。沒換標籤，也沒換程式。這次連時區都不用怪，照規格寫就會這樣。</p>
+<span id="more"></span>
+
+<h3 id="六碼日期，得先拿到那張對照表"><a href="#六碼日期，得先拿到那張對照表" class="headerlink" title="六碼日期，得先拿到那張對照表"></a>六碼日期，得先拿到那張對照表</h3><p>拿範例 <code>A12345678901502250001</code> 來拆。前面 11 碼 <code>A1234567890</code> 是料號，中間 <code>150225</code> 是日期，最後 <code>0001</code> 是流水號。流水號我留字串，否則對帳時還得猜當初有幾個零。</p>
+<p>對照<a target="_blank" rel="noopener" href="https://www.ris.gov.tw/documents/html/8/1/219.html">戶政司的年歲對照表</a>，民國 115 年是西元 2026 年。但光看 <code>15</code>，怎麼知道要補那個 1？這得問印標籤的人。這套格式約定把民國年減 100，還原才是 <code>15 + 100 + 1911</code>。換一家用西元末兩碼，<code>15</code> 就會變成 2015，偏偏兩邊的二月二十五日都合法。</p>
+<p>下面假設 <code>00</code> 到 <code>99</code> 都是年份，對應 2011 到 2110。假如供應商保留 <code>00</code> 代表未知，得在換算前攔下來。日期合法，證明不了你選對了規格。</p>
+<h3 id="把「今天」從解析器拿掉"><a href="#把「今天」從解析器拿掉" class="headerlink" title="把「今天」從解析器拿掉"></a>把「今天」從解析器拿掉</h3><p>這個案子確認過的規則是：晚於作業日，當效期；早於或等於作業日，當製造日。我會把它獨立成 <code>classify</code>，讓解析條碼的人根本不用知道今天幾號。</p>
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">checkDay</span>(<span class="params">day: <span class="built_in">string</span></span>) &#123;</span><br><span class="line">  <span class="keyword">if</span> (!<span class="regexp">/^[1-9]\d&#123;3&#125;-\d&#123;2&#125;-\d&#123;2&#125;$/</span>.<span class="title function_">test</span>(day)) <span class="keyword">throw</span> <span class="title class_">Error</span>(<span class="string">&#x27;日期格式錯誤&#x27;</span>);</span><br><span class="line">  <span class="keyword">const</span> [y, m, d] = day.<span class="title function_">split</span>(<span class="string">&#x27;-&#x27;</span>).<span class="title function_">map</span>(<span class="title class_">Number</span>);</span><br><span class="line">  <span class="keyword">const</span> utc = <span class="keyword">new</span> <span class="title class_">Date</span>(<span class="title class_">Date</span>.<span class="title function_">UTC</span>(y, m - <span class="number">1</span>, d));</span><br><span class="line">  <span class="keyword">if</span> (utc.<span class="title function_">toISOString</span>().<span class="title function_">slice</span>(<span class="number">0</span>, <span class="number">10</span>) !== day) <span class="keyword">throw</span> <span class="title class_">Error</span>(<span class="string">`無效日期 <span class="subst">$&#123;day&#125;</span>`</span>);</span><br><span class="line">  <span class="keyword">return</span> day;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">parseBarcode</span>(<span class="params">raw: <span class="built_in">string</span></span>) &#123;</span><br><span class="line">  <span class="keyword">if</span> (raw.<span class="property">length</span> !== <span class="number">21</span>) <span class="keyword">throw</span> <span class="title class_">Error</span>(<span class="string">`應為 21 碼，收到 <span class="subst">$&#123;raw.length&#125;</span> 碼`</span>);</span><br><span class="line">  <span class="keyword">const</span> parts = <span class="regexp">/^([A-Za-z0-9]&#123;11&#125;)(\d&#123;2&#125;)(\d&#123;2&#125;)(\d&#123;2&#125;)(\d&#123;4&#125;)$/</span>.<span class="title function_">exec</span>(raw);</span><br><span class="line">  <span class="keyword">if</span> (!parts) <span class="keyword">throw</span> <span class="title class_">Error</span>(<span class="string">&#x27;料號限英數，日期與流水號限數字&#x27;</span>);</span><br><span class="line">  <span class="keyword">const</span> [, material, yy, mm, dd, serial] = parts;</span><br><span class="line">  <span class="keyword">const</span> day = <span class="title function_">checkDay</span>(<span class="string">`<span class="subst">$&#123;<span class="number">2011</span> + <span class="built_in">Number</span>(yy)&#125;</span>-<span class="subst">$&#123;mm&#125;</span>-<span class="subst">$&#123;dd&#125;</span>`</span>);</span><br><span class="line">  <span class="keyword">return</span> &#123; raw, material, day, serial &#125;;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">classify</span>(<span class="params">day: <span class="built_in">string</span>, businessDay: <span class="built_in">string</span></span>) &#123;</span><br><span class="line">  <span class="keyword">return</span> <span class="title function_">checkDay</span>(day) &gt; <span class="title function_">checkDay</span>(businessDay) ? <span class="string">&#x27;expiry&#x27;</span> : <span class="string">&#x27;manufacture&#x27;</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">const</span> item = <span class="title function_">parseBarcode</span>(<span class="string">&#x27;A12345678901502250001&#x27;</span>);</span><br><span class="line"><span class="keyword">for</span> (<span class="keyword">const</span> day <span class="keyword">of</span> [<span class="string">&#x27;2026-02-24&#x27;</span>, <span class="string">&#x27;2026-02-25&#x27;</span>, <span class="string">&#x27;2026-02-26&#x27;</span>]) &#123;</span><br><span class="line">  <span class="variable language_">console</span>.<span class="title function_">log</span>(item.<span class="property">day</span>, day, <span class="title function_">classify</span>(item.<span class="property">day</span>, day));</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>這裡用 UTC 做日曆檢查，不是要工廠跟著 UTC 換日。<a target="_blank" rel="noopener" href="https://tc39.es/ecma262/multipage/numbers-and-dates.html#sec-makeday">JavaScript 的日期運算</a>會把超出的天數往後算。<code>140230</code> 轉完會跑到三月二日，所以我還要轉回字串跟原值比。兩邊都驗成固定寬度的年月日，才能直接照字串順序比大小。</p>
+<h3 id="讓收貨和退貨各掃一次"><a href="#讓收貨和退貨各掃一次" class="headerlink" title="讓收貨和退貨各掃一次"></a>讓收貨和退貨各掃一次</h3><p>上面三次都會印出 <code>2026-02-25</code>，分類依序是 <code>expiry</code>、<code>manufacture</code>、<code>manufacture</code>。假設二十四日收貨，二十六日辦退貨，如果用退貨當天重算，系統就能把一件已過原登記效期的貨，解釋成昨天剛生產。這種錯，寫再多閏年測試也抓不到。</p>
+<p>要重測時，我會把範例的中間六碼換掉：<code>130229</code> 要得到 2024 年的閏日；<code>140229</code>、<code>140230</code>、<code>1X0225</code> 都要停在解析階段。把最後一碼換成字母也得擋下，不能只驗日期。</p>
+<p>所以收貨時我會連原碼、規格版本、解析日、作業日和當次分類一起留。夜班哪一刻切日由現場決定。退貨先找原收貨單；沒找到，又沒有明確的日期種類，就請人核對標示。這條規則能重演當天怎麼登帳，不能拿來證明這批貨到底哪天到期。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/TypeScript/" rel="tag"># TypeScript</a>
+              <a href="/tags/ERP/" rel="tag"># ERP</a>
+              <a href="/tags/%E5%AF%A6%E5%8B%99%E7%B6%93%E9%A9%97/" rel="tag"># 實務經驗</a>
+              <a href="/tags/%E8%A3%BD%E9%80%A0%E6%A5%AD/" rel="tag"># 製造業</a>
+              <a href="/tags/%E6%A2%9D%E7%A2%BC/" rel="tag"># 條碼</a>
+              <a href="/tags/%E6%97%A5%E6%9C%9F%E8%99%95%E7%90%86/" rel="tag"># 日期處理</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026022401/" rel="prev" title="AI Sub-Agent 交來的製程管理頁，為什麼永遠有三筆資料？">
+      <i class="fa fa-chevron-left"></i> AI Sub-Agent 交來的製程管理頁，為什麼永遠有三筆資料？
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026022701/" rel="next" title="退回重送不用換單號：ApprovalRecord 怎麼留下每一關的決定">
+      退回重送不用換單號：ApprovalRecord 怎麼留下每一關的決定 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%AD%E7%A2%BC%E6%97%A5%E6%9C%9F%EF%BC%8C%E5%BE%97%E5%85%88%E6%8B%BF%E5%88%B0%E9%82%A3%E5%BC%B5%E5%B0%8D%E7%85%A7%E8%A1%A8"><span class="nav-number">1.</span> <span class="nav-text">六碼日期，得先拿到那張對照表</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%8A%8A%E3%80%8C%E4%BB%8A%E5%A4%A9%E3%80%8D%E5%BE%9E%E8%A7%A3%E6%9E%90%E5%99%A8%E6%8B%BF%E6%8E%89"><span class="nav-number">2.</span> <span class="nav-text">把「今天」從解析器拿掉</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%AE%93%E6%94%B6%E8%B2%A8%E5%92%8C%E9%80%80%E8%B2%A8%E5%90%84%E6%8E%83%E4%B8%80%E6%AC%A1"><span class="nav-number">3.</span> <span class="nav-text">讓收貨和退貨各掃一次</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

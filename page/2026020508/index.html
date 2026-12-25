@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="兩個 Notion 工作區的 Token 放在不同檔案，內容卻一樣。我從查錯身分到重跑日報，拿離線分頁範例檢查哪些頁面該保留、哪些寫入還不能重試。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Notion API 雙 Workspace 踩坑記：Token 搞混、批量操作與去重實戰">
+<meta property="og:url" content="https://maplecheng.com/page/2026020508/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="兩個 Notion 工作區的 Token 放在不同檔案，內容卻一樣。我從查錯身分到重跑日報，拿離線分頁範例檢查哪些頁面該保留、哪些寫入還不能重試。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-02-05T03:15:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.962Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="API整合">
+<meta property="article:tag" content="Notion API">
+<meta property="article:tag" content="自動化">
+<meta property="article:tag" content="踩坑">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026020508/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>Notion API 雙 Workspace 踩坑記：Token 搞混、批量操作與去重實戰 | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026020508/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Notion API 雙 Workspace 踩坑記：Token 搞混、批量操作與去重實戰
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-02-05 11:15:00" itemprop="dateCreated datePublished" datetime="2026-02-05T11:15:00+08:00">2026-02-05</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/develop/" itemprop="url" rel="index"><span itemprop="name">
+                      程式開發
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">兩個 Notion 工作區的 Token 放在不同檔案，內容卻一樣。我從查錯身分到重跑日報，拿離線分頁範例檢查哪些頁面該保留、哪些寫入還不能重試。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>我拿個人工作區的 Token 去查自己的資料，Notion 一直回 <code>object_not_found</code>。我核對了 ID、重看分享設定，連服務狀態頁都查了。結果最有用的線索，居然是這把 Token 查得到另一個工作區的資料。</p>
+<p>兩個檔名、兩條路徑，裡面裝的是同一把鑰匙。我調腳本時把其中一份蓋掉了。更糗的是，程式啟動時還會很有自信地印出「個人工作區初始化完成」。那行字是我自己寫的，當然永遠都對。</p>
+<span id="more"></span>
+
+<h3 id="我想知道的是誰在敲門"><a href="#我想知道的是誰在敲門" class="headerlink" title="我想知道的是誰在敲門"></a>我想知道的是誰在敲門</h3><p>我這裡用的是兩組各自設定的內部連線。現在如果再碰到同樣的 <a target="_blank" rel="noopener" href="https://developers.notion.com/reference/status-codes">404</a>，我會先把「拿錯鑰匙」跟「找錯門」拆開查。</p>
+<ul>
+<li>在各自確認過的環境記下預期的 bot ID，跟 Token 分開管理。啟動時用同一個準備執行任務的 client 呼叫 <a target="_blank" rel="noopener" href="https://developers.notion.com/reference/get-self">GET &#x2F;v1&#x2F;users&#x2F;me</a>，比對回傳的 <code>id</code>。兩邊應該不同卻拿到同一個 ID，就停。別把 Token 印到 log 裡比對。</li>
+<li>身分對了，再查指定的日報資料來源，核對欄位與分享範圍。讀得到測試頁，只能說這個身分看得到那一頁，不能證明它能在日報那邊新增內容。</li>
+</ul>
+<p>還有一關跟 API 無關。我自己的待辦裡可能有私事，能讀不代表可以轉貼。要送往另一個工作區，我只取已核准分享的工作摘要，先看目的地跟預覽，私人備註根本不進草稿。</p>
+<h3 id="那次回補日報，我最不該做的就是從頭跑"><a href="#那次回補日報，我最不該做的就是從頭跑" class="headerlink" title="那次回補日報，我最不該做的就是從頭跑"></a>那次回補日報，我最不該做的就是從頭跑</h3><p>原本要補 28 天，一天一篇。跑到一半逾時，我看前面有幾筆成功了，想說反正很快，再跑一遍就好。好，前面那幾天就又各寫了一份。當時我連每次中斷前到底成功幾筆都沒記完整，光看逾時也沒辦法認定是限流。</p>
+<p>我那時按日期分組，留下最早建立的那筆。現在回頭看，假如早上建的是空白範本，下午那份才有人補上會議結論，這支腳本剛好會把最有用的那份清掉。更別說兩個人同一天各交一份，兩份都該留。</p>
+<p>所以我把問題改成：<strong>這一份日報，在目的地能找到幾個不同的頁面？</strong> 假設每人每天只有一份日報，先固定目的資料來源，再用填報者的穩定代號、當地工作日和報表種類組成鍵。有分班就得再加班別。<a href="/page/2026020502/">工作日怎麼切</a>也要跟原排程一致，不能拿重跑當天的日期代替。</p>
+<h3 id="第二頁才找到，跟沒找到差很多"><a href="#第二頁才找到，跟沒找到差很多" class="headerlink" title="第二頁才找到，跟沒找到差很多"></a>第二頁才找到，跟沒找到差很多</h3><p>工時統計漏掉第二頁，我還能從總數發現不對。換成補寫日報，漏掉第二頁，反而會讓一筆原本好好的資料多出一份。</p>
+<p>新版 <a target="_blank" rel="noopener" href="https://developers.notion.com/reference/query-a-data-source">Query a data source</a> 要用資料來源 ID。用 <code>2026-12-01</code> 版時，預設只回傳標題屬性，記得用 <code>filter_properties</code> 點名組鍵需要的欄位，缺欄就停。每次沿用原本的篩選條件，把 <code>next_cursor</code> 當下一次的 <code>start_cursor</code>。每一頁我還會看 <code>request_status.type</code>：查詢碰到結果上限時，即使 <code>has_more</code> 已經是 <code>false</code>，結果仍可能標成 <code>incomplete</code>。這時得縮小查詢範圍，不能當作查完。</p>
+<p>下面是離線對帳的小例子。假設查詢端已確認身分、來源和欄位，把每頁整理成「鍵、頁面 ID」配對，保留分頁資訊。這是自訂測資，不是 SDK 回傳格式。存成 <code>check.js</code>，用 <code>node check.js</code> 跑：</p>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">lookup</span>(<span class="params">pages, key</span>) &#123;</span><br><span class="line">  <span class="keyword">const</span> ids = <span class="keyword">new</span> <span class="title class_">Set</span>(), seen = <span class="keyword">new</span> <span class="title class_">Set</span>();</span><br><span class="line">  <span class="keyword">let</span> cursor = <span class="literal">null</span>;</span><br><span class="line">  <span class="keyword">for</span> (<span class="keyword">const</span> p <span class="keyword">of</span> pages) &#123;</span><br><span class="line">    <span class="keyword">if</span> (p.<span class="property">start</span> !== cursor || p.<span class="property">status</span> !== <span class="string">&#x27;complete&#x27;</span>) <span class="keyword">throw</span> <span class="title class_">Error</span>(<span class="string">&#x27;查詢不完整&#x27;</span>);</span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">const</span> [k, id] <span class="keyword">of</span> p.<span class="property">rows</span>) <span class="keyword">if</span> (k === key) ids.<span class="title function_">add</span>(id);</span><br><span class="line">    <span class="keyword">if</span> (p.<span class="property">more</span> === <span class="literal">false</span>) <span class="keyword">return</span> [...ids];</span><br><span class="line">    <span class="keyword">if</span> (p.<span class="property">more</span> !== <span class="literal">true</span> || !p.<span class="property">next</span> || seen.<span class="title function_">has</span>(p.<span class="property">next</span>)) <span class="keyword">throw</span> <span class="title class_">Error</span>(<span class="string">&#x27;游標異常&#x27;</span>);</span><br><span class="line">    seen.<span class="title function_">add</span>(p.<span class="property">next</span>);</span><br><span class="line">    cursor = p.<span class="property">next</span>;</span><br><span class="line">  &#125;</span><br><span class="line">  <span class="keyword">throw</span> <span class="title class_">Error</span>(<span class="string">&#x27;缺頁&#x27;</span>);</span><br><span class="line">&#125;</span><br><span class="line"><span class="keyword">const</span> key = <span class="string">&#x27;A/2026-01-15/daily&#x27;</span>;</span><br><span class="line"><span class="keyword">const</span> first = &#123;<span class="attr">start</span>: <span class="literal">null</span>, <span class="attr">status</span>: <span class="string">&#x27;complete&#x27;</span>, <span class="attr">more</span>: <span class="literal">true</span>, <span class="attr">next</span>: <span class="string">&#x27;x&#x27;</span>,</span><br><span class="line">  <span class="attr">rows</span>: [[<span class="string">&#x27;B/2026-01-15/daily&#x27;</span>, <span class="string">&#x27;p1&#x27;</span>]]&#125;;</span><br><span class="line"><span class="keyword">const</span> last = &#123;<span class="attr">start</span>: <span class="string">&#x27;x&#x27;</span>, <span class="attr">status</span>: <span class="string">&#x27;complete&#x27;</span>, <span class="attr">more</span>: <span class="literal">false</span>, <span class="attr">rows</span>: [[key, <span class="string">&#x27;p2&#x27;</span>]]&#125;;</span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="title function_">lookup</span>([first, last], key));</span><br></pre></td></tr></table></figure>
+
+<h3 id="查到一筆，我也不急著打勾"><a href="#查到一筆，我也不急著打勾" class="headerlink" title="查到一筆，我也不急著打勾"></a>查到一筆，我也不急著打勾</h3><p>原樣跑只會找到 <code>p2</code>。把最後一頁拿掉，應該報「缺頁」；把最後一頁的 <code>status</code> 改成 <code>incomplete</code>，也得停。再試著在最後一頁加上 <code>[key, &#39;p3&#39;]</code>，這次兩個 ID 都要交給人看，不能挑一個偷偷丟掉。</p>
+<ul>
+<li>一筆：對照來源版本和正文。內容吻合就記下頁面 ID，不再新增；空白或被人改過，留給人確認。</li>
+<li>多筆：並排看兩份內容和人工補充，先不動原頁。</li>
+<li>零筆：先分清楚是從未送過，還是送過卻沒收到回應。後者先保留未決紀錄，稍後重查，別直接補寫。</li>
+</ul>
+<p>這段程式只做比對。兩支程式可以同時查到零筆，所以真要寫入，我會讓同一個鍵只交給一個寫入者，送出前就留下處理中的紀錄。下次中斷，先翻這張清單。我寧願多看一筆未決，也不想再猜哪一份日報才是同事花時間寫的。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/%E8%87%AA%E5%8B%95%E5%8C%96/" rel="tag"># 自動化</a>
+              <a href="/tags/Notion-API/" rel="tag"># Notion API</a>
+              <a href="/tags/API%E6%95%B4%E5%90%88/" rel="tag"># API整合</a>
+              <a href="/tags/%E8%B8%A9%E5%9D%91/" rel="tag"># 踩坑</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026020507/" rel="prev" title="我的 OpenClaw 長期記憶筆記：決定換掉 Redis，舊紀錄就能刪了嗎？">
+      <i class="fa fa-chevron-left"></i> 我的 OpenClaw 長期記憶筆記：決定換掉 Redis，舊紀錄就能刪了嗎？
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026020509/" rel="next" title="把 Cursor Agent CLI 接進腳本：-p 是 print，怎麼分辨查無資料和執行失敗？">
+      把 Cursor Agent CLI 接進腳本：-p 是 print，怎麼分辨查無資料和執行失敗？ <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%88%91%E6%83%B3%E7%9F%A5%E9%81%93%E7%9A%84%E6%98%AF%E8%AA%B0%E5%9C%A8%E6%95%B2%E9%96%80"><span class="nav-number">1.</span> <span class="nav-text">我想知道的是誰在敲門</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%82%A3%E6%AC%A1%E5%9B%9E%E8%A3%9C%E6%97%A5%E5%A0%B1%EF%BC%8C%E6%88%91%E6%9C%80%E4%B8%8D%E8%A9%B2%E5%81%9A%E7%9A%84%E5%B0%B1%E6%98%AF%E5%BE%9E%E9%A0%AD%E8%B7%91"><span class="nav-number">2.</span> <span class="nav-text">那次回補日報，我最不該做的就是從頭跑</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC%E4%BA%8C%E9%A0%81%E6%89%8D%E6%89%BE%E5%88%B0%EF%BC%8C%E8%B7%9F%E6%B2%92%E6%89%BE%E5%88%B0%E5%B7%AE%E5%BE%88%E5%A4%9A"><span class="nav-number">3.</span> <span class="nav-text">第二頁才找到，跟沒找到差很多</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9F%A5%E5%88%B0%E4%B8%80%E7%AD%86%EF%BC%8C%E6%88%91%E4%B9%9F%E4%B8%8D%E6%80%A5%E8%91%97%E6%89%93%E5%8B%BE"><span class="nav-number">4.</span> <span class="nav-text">查到一筆，我也不急著打勾</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

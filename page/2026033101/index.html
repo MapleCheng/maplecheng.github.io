@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="我用 33 個模擬專案評估 GitLab EE，回頭發現標籤互斥在 Gitea 也能做。用四張 Issue 測試跨專案延期、權限與交接，判斷搬家能省掉哪一道人工對帳。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="小團隊該從 Gitea 搬到 GitLab EE 嗎？我會拿一次延期來試">
+<meta property="og:url" content="https://maplecheng.com/page/2026033101/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="我用 33 個模擬專案評估 GitLab EE，回頭發現標籤互斥在 Gitea 也能做。用四張 Issue 測試跨專案延期、權限與交接，判斷搬家能省掉哪一道人工對帳。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-03-30T21:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.964Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="DevOps">
+<meta property="article:tag" content="Git">
+<meta property="article:tag" content="GitLab">
+<meta property="article:tag" content="Gitea">
+<meta property="article:tag" content="團隊管理">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026033101/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>小團隊該從 Gitea 搬到 GitLab EE 嗎？我會拿一次延期來試 | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026033101/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          小團隊該從 Gitea 搬到 GitLab EE 嗎？我會拿一次延期來試
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-03-31 05:00:00" itemprop="dateCreated datePublished" datetime="2026-03-31T05:00:00+08:00">2026-03-31</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/develop/" itemprop="url" rel="index"><span itemprop="name">
+                      程式開發
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">我用 33 個模擬專案評估 GitLab EE，回頭發現標籤互斥在 Gitea 也能做。用四張 Issue 測試跨專案延期、權限與交接，判斷搬家能省掉哪一道人工對帳。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>我花了一整天把 GitLab EE 架起來，建了 33 個模擬專案。結果，光是想讓一張 Issue 不要同時掛著「很急」跟「不急」，我根本不必搬家。這點我在初稿寫錯了。</p>
+<p>當初用 Gitea，開 PR、看 code 都很順。麻煩的是有人問：「後端那張單要晚兩天，星期五還能交什麼？」我得把好幾個 repo 翻一遍。這才是我想換工具的原因。</p>
+<span id="more"></span>
+
+<h3 id="我在那一天試了什麼？"><a href="#我在那一天試了什麼？" class="headerlink" title="我在那一天試了什麼？"></a>我在那一天試了什麼？</h3><p>我建了五個測試帳號、七個頂層 Group、十六個子 Group，把二十多張 Issue 分到不同專案，掛上標籤、負責人和里程碑。比起開個空專案看設定頁，這樣比較容易發現，哪些操作得在每個專案重做。</p>
+<p>我在<a href="/page/2026020801/">小團隊的 Git 工作流</a>寫過，Project 拿來分模組，Milestone 拿來管交期。這套分法沒壞。麻煩在於同一個模組裡，有些工作跟著這次延期，有些根本不用等。看板上把整欄往後拖，反而把原本能交的東西一起拖走了。</p>
+<p>當時沒有留下兩邊相同負載下的資源紀錄，也沒完整記下版本跟授權。所以這是我試用後的取捨，不能拿專案數算出換平台的門檻。</p>
+<h3 id="兩個冒號搬過去，沒把規則一起搬過去"><a href="#兩個冒號搬過去，沒把規則一起搬過去" class="headerlink" title="兩個冒號搬過去，沒把規則一起搬過去"></a>兩個冒號搬過去，沒把規則一起搬過去</h3><p>照 <a target="_blank" rel="noopener" href="https://docs.gitea.com/usage/issues-prs/labels/">Gitea 的標籤文件</a>，在組織設定就能建共用標籤。把 <code>priority/high</code>、<code>priority/low</code> 都設成 Exclusive，才是我要的同類互斥。拿 GitLab 的寫法 <code>priority::high</code> 直接照貼，少了斜線，測的根本是另一件事。</p>
+<p><a target="_blank" rel="noopener" href="https://docs.gitlab.com/user/project/labels/#scoped-labels">GitLab 的 Scoped Labels</a> 用雙冒號，和我喜歡的 <a target="_blank" rel="noopener" href="https://docs.gitlab.com/user/group/epics/">Epic</a> 都要核對 Premium 或 Ultimate 方案。只記「裝了 EE」，下一個接手的人沒辦法重做這次比較。</p>
+<p>我會在既有 repo 和新建的 repo 各開一張單，先標低，再改高，另外留一個 bug 標籤。預期只剩高和 bug。兩個優先級都在，互斥失敗；連 bug 都掉了，也不及格。至於 CI，<a target="_blank" rel="noopener" href="https://docs.gitea.com/usage/actions/overview/">Gitea Actions</a> 可以搭配 runner，不必為了接 CI 就換平台。這輪我沒拿相同的 pipeline 比速度。</p>
+<h3 id="故意把一張單延後兩天"><a href="#故意把一張單延後兩天" class="headerlink" title="故意把一張單延後兩天"></a>故意把一張單延後兩天</h3><p>下面是我會拿去重跑的驗收題，四張單各放一個 repo。假設星期五要交「出貨單顯示批號」，而且規定要等上游驗收完才能開始下一步：</p>
+<ul>
+<li>A：資料庫新增批號欄位。</li>
+<li>B：API 回傳批號，等 A。</li>
+<li>C：畫面接真實資料驗收，等 B。</li>
+<li>D：文件補上名詞解釋，已核准文字，不等 API。</li>
+</ul>
+<pre class="mermaid" style="text-align: center;">
+            
+            flowchart LR
+ A[資料庫] --> B[API] --> C[畫面驗收]
+ C --> R[整包交付]
+ D[名詞解釋] --> R
+          </pre>
+
+<p>把 A 的交期從星期四改到星期六，只改這一處。換另一位有四個專案讀取權的人來看，先別告訴他答案。假設 D 如期完稿，星期五可以先交 D，B 直接等 A，C 間接受影響，整包交不了。能把四張單放在一起，跟能不能看出這條先後順序，分開打分。</p>
+<p>再把 A 關掉，B 保持未完成。這時 C 還不能驗收。如果看板已經一路亮綠燈，我會先查是關係掛錯、篩選漏單，還是有人把「解除阻擋」當成「做完」。換成看不到 A 的帳號，也不能從空白推論上游已經交貨。</p>
+<h3 id="我願意付錢省掉的是哪一步？"><a href="#我願意付錢省掉的是哪一步？" class="headerlink" title="我願意付錢省掉的是哪一步？"></a>我願意付錢省掉的是哪一步？</h3><p>我會請接手的人記下，剛才為了回答交期，另外問了誰、手動改了哪幾個日期、哪一份試算表還得再抄一次。兩套平台都用平常的權限跑，記下版本、方案和額外腳本。測試時管理員什麼都看得到，最容易把這段工夫算成零。</p>
+<p>如果只差那兩個優先級，我會留在 Gitea。要是每次延期都得找同一個人來拼四張單，我才會認真試 GitLab 的 Epic，把需求和各張單掛在一起，再跑一次延期題。換完還得打同一通電話？那這筆搬家費我先省下來。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/Git/" rel="tag"># Git</a>
+              <a href="/tags/Gitea/" rel="tag"># Gitea</a>
+              <a href="/tags/GitLab/" rel="tag"># GitLab</a>
+              <a href="/tags/DevOps/" rel="tag"># DevOps</a>
+              <a href="/tags/%E5%9C%98%E9%9A%8A%E7%AE%A1%E7%90%86/" rel="tag"># 團隊管理</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026033002/" rel="prev" title="ERP 系統的除法餘數怎麼處理？一個被忽略的精度陷阱">
+      <i class="fa fa-chevron-left"></i> ERP 系統的除法餘數怎麼處理？一個被忽略的精度陷阱
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026040201/" rel="next" title="openpyxl 月報開啟時兩張工作表反白：分開查 active 和 tabSelected">
+      openpyxl 月報開啟時兩張工作表反白：分開查 active 和 tabSelected <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%88%91%E5%9C%A8%E9%82%A3%E4%B8%80%E5%A4%A9%E8%A9%A6%E4%BA%86%E4%BB%80%E9%BA%BC%EF%BC%9F"><span class="nav-number">1.</span> <span class="nav-text">我在那一天試了什麼？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%A9%E5%80%8B%E5%86%92%E8%99%9F%E6%90%AC%E9%81%8E%E5%8E%BB%EF%BC%8C%E6%B2%92%E6%8A%8A%E8%A6%8F%E5%89%87%E4%B8%80%E8%B5%B7%E6%90%AC%E9%81%8E%E5%8E%BB"><span class="nav-number">2.</span> <span class="nav-text">兩個冒號搬過去，沒把規則一起搬過去</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%95%85%E6%84%8F%E6%8A%8A%E4%B8%80%E5%BC%B5%E5%96%AE%E5%BB%B6%E5%BE%8C%E5%85%A9%E5%A4%A9"><span class="nav-number">3.</span> <span class="nav-text">故意把一張單延後兩天</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%88%91%E9%A1%98%E6%84%8F%E4%BB%98%E9%8C%A2%E7%9C%81%E6%8E%89%E7%9A%84%E6%98%AF%E5%93%AA%E4%B8%80%E6%AD%A5%EF%BC%9F"><span class="nav-number">4.</span> <span class="nav-text">我願意付錢省掉的是哪一步？</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

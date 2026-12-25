@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="想把企業報表做得更即時，不一定要先換資料平台。從增量計算出發，釐清新增、刪改、時間推進與跨表異動的影響，再用同一資料切點對帳、故障重建與完整成本驗收，判斷哪些查詢值得持續維護結果。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="即時報表變慢時，我會先問為什麼每次都要重算">
+<meta property="og:url" content="https://maplecheng.com/page/2026092301/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="想把企業報表做得更即時，不一定要先換資料平台。從增量計算出發，釐清新增、刪改、時間推進與跨表異動的影響，再用同一資料切點對帳、故障重建與完整成本驗收，判斷哪些查詢值得持續維護結果。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-09-22T21:00:58.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.971Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="ERP">
+<meta property="article:tag" content="增量計算">
+<meta property="article:tag" content="系統架構">
+<meta property="article:tag" content="資料工程">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026092301/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>即時報表變慢時，我會先問為什麼每次都要重算 | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026092301/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          即時報表變慢時，我會先問為什麼每次都要重算
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-09-23 05:00:58" itemprop="dateCreated datePublished" datetime="2026-09-23T05:00:58+08:00">2026-09-23</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/develop/" itemprop="url" rel="index"><span itemprop="name">
+                      程式開發
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">想把企業報表做得更即時，不一定要先換資料平台。從增量計算出發，釐清新增、刪改、時間推進與跨表異動的影響，再用同一資料切點對帳、故障重建與完整成本驗收，判斷哪些查詢值得持續維護結果。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>看到報表慢，我的工程直覺也會先往索引、查詢計畫、機器規格跑。這些都值得查。但如果需求是「原本每天看一次，現在希望隨時看」，我會多停一下：我們是不是準備把同一份歷史資料，反覆算上更多次？</p>
+<p>最近讀到增量計算的技術資料，讓我想整理這個問題。以下是我站在技術主管角度會採用的評估方式，不是某次導入成功的案例；我還沒有拿這套方式跑出可宣稱的降本數字，也不想把產品展示直接當成採購理由。</p>
+<span id="more"></span>
+
+<h3 id="把更新頻率拉高，可能只是更勤勞地做白工"><a href="#把更新頻率拉高，可能只是更勤勞地做白工" class="headerlink" title="把更新頻率拉高，可能只是更勤勞地做白工"></a>把更新頻率拉高，可能只是更勤勞地做白工</h3><p>假設一份未交訂單報表，要整理訂單、出貨與取消紀錄。大部分舊單已經結案，真正持續變動的只是其中一部分。若每次刷新都重新讀取大量歷史資料，再做關聯與彙總，畫面更新越勤，後端就越忙。</p>
+<p>我會先查執行計畫。也許只是漏了索引、條件寫法不利於查詢，或根本不必掃到那麼久以前。這些問題用既有資料庫就能改善，沒必要直接搬出一套新平台。</p>
+<p>但如果查詢已合理，重複計算仍占掉大部分資源，就值得換個問題：能不能保留上次的結果，只處理這次異動造成的影響？</p>
+<p>這是增量維護查詢結果吸引我的地方。它把工作移到資料變動時做，而不是每個人打開畫面，都重新問資料庫同一個大問題。代價則是多了一份必須維護、解釋與重建的狀態。</p>
+<h3 id="只抓新增資料，離增量計算還很遠"><a href="#只抓新增資料，離增量計算還很遠" class="headerlink" title="只抓新增資料，離增量計算還很遠"></a>只抓新增資料，離增量計算還很遠</h3><p><a target="_blank" rel="noopener" href="https://www.feldera.com/docs">Feldera 的技術文件</a>描述以 SQL 的資料表與檢視組成管線，持續處理新增、更新和刪除，再增量更新檢視結果。我關心的是這個計算方式；文件裡的效能宣稱，不能代替自己的工作負載測試。</p>
+<p>企業資料很少只會往後新增。訂單可能取消，出貨可能沖回，客戶可能改分類。若報表只抓「上次執行後新建的資料」，這些更正就可能消失在統計之外。</p>
+<p>拿訂單改歸屬來說，原本算在甲部門的未交量，不能只加到乙部門，還得從甲部門扣掉。若變的是關聯表裡的分類，可能連訂單本身都沒更新，報表卻已經需要重算受影響的部分。</p>
+<p>所以我會要求團隊列出異動種類，以及每種異動會碰到哪些結果。這份清單比「有接 CDC」更能說明設計是否完整。CDC 負責把變更帶過來，後面如何正確反映到查詢結果，仍然是另一件事。</p>
+<h3 id="沒有人改資料，答案也可能改變"><a href="#沒有人改資料，答案也可能改變" class="headerlink" title="沒有人改資料，答案也可能改變"></a>沒有人改資料，答案也可能改變</h3><p>有個容易漏掉的案例是逾期應收。</p>
+<p>一張未收款的單據到了到期日之後，即使資料列完全沒動，也應該進入逾期清單。如果更新只由資料庫異動觸發，到了隔天早上，畫面可能還理直氣壯地說它沒有逾期。</p>
+<p>時間也是計算的輸入。依賴「今天」、「最近一段時間」或資料有效期限的查詢，都必須說明時間如何推進：由引擎支援相應的時間語意、排程產生時鐘事件，或在明確的時間邊界重新計算。不能假設換成增量引擎就自動補齊所有業務定義。</p>
+<p>另外，來源事件抵達的先後，也不一定等於交易發生的先後。我會問清楚遲到資料如何補入、已顯示的結果可否修正，以及使用者看到的「更新時間」到底指來源交易、接收時間，還是結果計算完成。</p>
+<p>否則一個綠色的即時標籤，反而比沒有標籤更容易讓人誤判。</p>
+<h3 id="我會先挑一張能對帳的報表"><a href="#我會先挑一張能對帳的報表" class="headerlink" title="我會先挑一張能對帳的報表"></a>我會先挑一張能對帳的報表</h3><p>如果要試，我會從範圍清楚的未交訂單彙總開始，先固定單據狀態、計量單位、取消與沖回規則。不要一口氣把全公司的即時分析一起搬進來，那樣很難知道到底是哪裡出錯。</p>
+<p>舊查詢先保留，作為對照。新管線從一份一致的快照開始，接續快照之後的異動；快照與變更串流的銜接必須有明確位置，避免中間漏資料，或把同一筆交易重算兩次。</p>
+<pre class="mermaid" style="text-align: center;">
+            
+            flowchart TD
+  A[一致快照與變更位置] --> B[建立初始結果]
+  B --> C[套用後續異動]
+  C --> D[在相同資料切點比對]
+  E[原查詢全量計算] --> D
+  D --> F{明細與彙總一致}
+  F -->|否| G[追查異動與業務規則]
+  F -->|是| H[觀察延遲與維運成本]
+          </pre>
+
+<p>我會把對帳拆成兩次，第二次故意不送任何交易。拿剛才那張應收單來試，假設它在 9 月 23 日到期，按台北時間從隔天開始算逾期，沒有寬限期。兩邊都停在同一筆來源異動，把業務日期指定為 23 日，逾期清單都不該有這張單。</p>
+<p>接著只把業務日期推到 24 日。全量查詢重跑一次，增量端走正式設計的換日機制。兩邊都要列出這張單，而且只能出現一次。如果得隨便改個備註，它才突然冒出來，我會先查是哪個環節漏掉換日通知。</p>
+<p>反過來，若舊查詢拿昨晚的結果、新管線已經算到今天，差一張反而可能兩邊都對。對帳紀錄得同時留下來源位置、業務日期、時區與規則版本。回到未交訂單，也別只比公司總量，甲部門少六件、乙部門多六件，總量可是漂亮得很。</p>
+<h3 id="我比較想看刪單與重啟，不是漂亮的平均延遲"><a href="#我比較想看刪單與重啟，不是漂亮的平均延遲" class="headerlink" title="我比較想看刪單與重啟，不是漂亮的平均延遲"></a>我比較想看刪單與重啟，不是漂亮的平均延遲</h3><p>正常新增資料的展示通常很順。我會把驗收時間留給不順的情況：取消舊單、沖回出貨、修改關聯分類，以及同一事件被重新送達。</p>
+<p>還要刻意中斷管線，確認恢復後能從可辨識的位置接續。若無法接續，能否從權威來源重新建立結果？重建時使用者會看到舊資料、明確的暫停提示，還是默默拿到半套結果？這些都該事先決定。</p>
+<p>增量計算也不保證每次異動都很便宜。一筆高關聯度的主資料變更，可能影響大量結果；保留中間狀態也需要記憶體或儲存空間。若只量平常的小量新增，就容易低估尖峰與重建成本。</p>
+<p>我會同時記錄結果延遲、差異筆數、來源系統負載、狀態大小，以及從故障到恢復可信結果的時間。對技術主管來說，最後一項往往比展示時少幾毫秒更有用。</p>
+<h3 id="有些報表，繼續批次就很好"><a href="#有些報表，繼續批次就很好" class="headerlink" title="有些報表，繼續批次就很好"></a>有些報表，繼續批次就很好</h3><p>我不會因為能做即時，就要求每張報表都改。一天才拿來做一次決策的資料，若批次已經夠快、夠便宜，再加一條長駐管線，可能只是替值班的人增加工作。</p>
+<p>適合先試的，是被頻繁讀取、來源持續變動、延遲確實影響工作，而且全量重算已經付出明顯代價的查詢。評估成本時，也要把初始化、補資料、狀態保存、對帳與維運人力算進去。</p>
+<p>我願意為即時性付錢，但希望先說清楚：提早知道這個結果，誰能因此做出什麼不同的決定？如果回答不出來，先把原本的報表做好就夠了。</p>
+<p>下一次討論報表效能，我會請團隊帶上執行計畫、異動分布和一份可重現的對帳案例。等這些資料擺到桌上，再來談需要更好的索引、增量維護，還是新的平台，決定會踏實得多。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/ERP/" rel="tag"># ERP</a>
+              <a href="/tags/%E8%B3%87%E6%96%99%E5%B7%A5%E7%A8%8B/" rel="tag"># 資料工程</a>
+              <a href="/tags/%E7%B3%BB%E7%B5%B1%E6%9E%B6%E6%A7%8B/" rel="tag"># 系統架構</a>
+              <a href="/tags/%E5%A2%9E%E9%87%8F%E8%A8%88%E7%AE%97/" rel="tag"># 增量計算</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026092201/" rel="prev" title="Agent 說「我不能做」時，先別急著加權限">
+      <i class="fa fa-chevron-left"></i> Agent 說「我不能做」時，先別急著加權限
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026092401/" rel="next" title="替系統加上 Agent 之前，先把按鈕裡的規則搬出來">
+      替系統加上 Agent 之前，先把按鈕裡的規則搬出來 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%8A%8A%E6%9B%B4%E6%96%B0%E9%A0%BB%E7%8E%87%E6%8B%89%E9%AB%98%EF%BC%8C%E5%8F%AF%E8%83%BD%E5%8F%AA%E6%98%AF%E6%9B%B4%E5%8B%A4%E5%8B%9E%E5%9C%B0%E5%81%9A%E7%99%BD%E5%B7%A5"><span class="nav-number">1.</span> <span class="nav-text">把更新頻率拉高，可能只是更勤勞地做白工</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8F%AA%E6%8A%93%E6%96%B0%E5%A2%9E%E8%B3%87%E6%96%99%EF%BC%8C%E9%9B%A2%E5%A2%9E%E9%87%8F%E8%A8%88%E7%AE%97%E9%82%84%E5%BE%88%E9%81%A0"><span class="nav-number">2.</span> <span class="nav-text">只抓新增資料，離增量計算還很遠</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%B2%92%E6%9C%89%E4%BA%BA%E6%94%B9%E8%B3%87%E6%96%99%EF%BC%8C%E7%AD%94%E6%A1%88%E4%B9%9F%E5%8F%AF%E8%83%BD%E6%94%B9%E8%AE%8A"><span class="nav-number">3.</span> <span class="nav-text">沒有人改資料，答案也可能改變</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%88%91%E6%9C%83%E5%85%88%E6%8C%91%E4%B8%80%E5%BC%B5%E8%83%BD%E5%B0%8D%E5%B8%B3%E7%9A%84%E5%A0%B1%E8%A1%A8"><span class="nav-number">4.</span> <span class="nav-text">我會先挑一張能對帳的報表</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%88%91%E6%AF%94%E8%BC%83%E6%83%B3%E7%9C%8B%E5%88%AA%E5%96%AE%E8%88%87%E9%87%8D%E5%95%9F%EF%BC%8C%E4%B8%8D%E6%98%AF%E6%BC%82%E4%BA%AE%E7%9A%84%E5%B9%B3%E5%9D%87%E5%BB%B6%E9%81%B2"><span class="nav-number">5.</span> <span class="nav-text">我比較想看刪單與重啟，不是漂亮的平均延遲</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9C%89%E4%BA%9B%E5%A0%B1%E8%A1%A8%EF%BC%8C%E7%B9%BC%E7%BA%8C%E6%89%B9%E6%AC%A1%E5%B0%B1%E5%BE%88%E5%A5%BD"><span class="nav-number">6.</span> <span class="nav-text">有些報表，繼續批次就很好</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

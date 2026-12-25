@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="當企業 AI Agent 從問答走向執行流程，權限設計不能只停在有沒有 API 權限，而要把 read、draft、recommend、submit、execute 拆成不同責任層級。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AI Agent 的權限設計，不該只有能不能，而要分成能做到哪一步">
+<meta property="og:url" content="https://maplecheng.com/page/2026060801/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="當企業 AI Agent 從問答走向執行流程，權限設計不能只停在有沒有 API 權限，而要把 read、draft、recommend、submit、execute 拆成不同責任層級。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-06-07T21:05:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.966Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="AI Agent">
+<meta property="article:tag" content="企業系統">
+<meta property="article:tag" content="工作流">
+<meta property="article:tag" content="權限設計">
+<meta property="article:tag" content="系統治理">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026060801/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>AI Agent 的權限設計，不該只有能不能，而要分成能做到哪一步 | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026060801/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          AI Agent 的權限設計，不該只有能不能，而要分成能做到哪一步
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-06-08 05:05:00" itemprop="dateCreated datePublished" datetime="2026-06-08T05:05:00+08:00">2026-06-08</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/%E6%8A%80%E8%A1%93%E7%AE%A1%E7%90%86/" itemprop="url" rel="index"><span itemprop="name">技術管理
+                    
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">當企業 AI Agent 從問答走向執行流程，權限設計不能只停在有沒有 API 權限，而要把 read、draft、recommend、submit、execute 拆成不同責任層級。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>最近看企業 AI 的產品方向，我越來越覺得一件事會變成分水嶺：不是誰家的模型比較會聊天，而是誰能把「能做什麼」拆得夠細。</p>
+<p>很多系統一談 Agent，就很快跳到「讓它幫你完成任務」。但在企業現場，任務不是一顆按鈕，任務是一串責任。看資料、整理草稿、提出建議、送出申請、真正執行，這幾件事風險完全不同，卻常常被包在同一句「串 API」裡面。</p>
+<span id="more"></span>
+
+<p>我自己在設計這類流程時，現在會刻意把 Agent 的能力分成幾個層級：<code>read</code>、<code>draft</code>、<code>recommend</code>、<code>submit</code>、<code>execute</code>。這不是為了把架構畫得漂亮，而是為了讓每一個動作都說得清楚：它看到什麼、產生什麼、誰確認、誰負責、事後怎麼追。</p>
+<h3 id="Read：先把「可看」設計清楚"><a href="#Read：先把「可看」設計清楚" class="headerlink" title="Read：先把「可看」設計清楚"></a>Read：先把「可看」設計清楚</h3><p>很多人一開始會低估 read 的重要性，覺得只是查資料而已，有什麼好管的？但企業系統裡，能看到什麼往往就已經是權限邊界。</p>
+<p>一個 Agent 如果能查客戶資料、庫存、報價、工單、付款狀態，它就已經站在流程裡了。就算它完全不能回寫，也可能因為錯誤組合資訊、錯誤暴露資料，造成風險。</p>
+<p>所以 read 層不只是 API token 能不能呼叫，而是要繼承原本系統的使用者權限、資料範圍、遮罩規則與查詢紀錄。更重要的是，回覆裡要保留來源感：這個結論是從哪幾筆資料整理出來的？時間點是什麼？有沒有可能過期？</p>
+<p>沒有這一層，後面所有「智慧建議」都會變成憑空說服人的作文。</p>
+<h3 id="Draft：讓-Agent-先做草稿，不要直接做決定"><a href="#Draft：讓-Agent-先做草稿，不要直接做決定" class="headerlink" title="Draft：讓 Agent 先做草稿，不要直接做決定"></a>Draft：讓 Agent 先做草稿，不要直接做決定</h3><p>我很喜歡把 draft 當成企業 AI 的第一個落地點。</p>
+<p>草稿的好處是風險低，但價值很高。它可以幫忙整理客戶回覆、產生單據備註、草擬異常處置、組出會議摘要、產生規格初稿。這些事情以前都要人花時間從零開始，現在 Agent 可以先把 60 分的版本準備好，人再修到 90 分。</p>
+<p>但 draft 的定義一定要清楚：它只是草稿，不是事實；它可以被覆蓋，不應該自動進主資料；它需要標記產生時間、資料來源與使用者是否採用。</p>
+<p>我看過不少自動化失控，都是因為團隊把「幫我寫一份」和「幫我送出去」混在一起。前者是輔助，後者是代理。兩者的責任重量不一樣。</p>
+<h3 id="Recommend：建議要能被反駁"><a href="#Recommend：建議要能被反駁" class="headerlink" title="Recommend：建議要能被反駁"></a>Recommend：建議要能被反駁</h3><p>recommend 比 draft 更進一步。它不只幫你寫文字，而是開始做判斷：哪張單要優先處理？哪個異常值得追？哪個客戶回覆比較急？哪個流程可能卡住？</p>
+<p>這一層最重要的不是模型講得多有自信，而是它能不能把判斷依據攤開。</p>
+<p>好的 recommendation 應該像主管助理，不像算命。它可以說：「我建議先處理這三件，因為它們同時符合交期接近、金額較高、已延遲兩天、且缺少下一步負責人。」這樣人可以檢查規則，也可以反駁。</p>
+<p>如果 Agent 只給結論，不給理由，企業裡很難放心採用。因為出了事時，你不能跟客戶或稽核說：「模型覺得這樣比較好。」這句話沒有任何管理意義。</p>
+<h3 id="Submit：按下「送出」，誰的收件匣會多一封信？"><a href="#Submit：按下「送出」，誰的收件匣會多一封信？" class="headerlink" title="Submit：按下「送出」，誰的收件匣會多一封信？"></a>Submit：按下「送出」，誰的收件匣會多一封信？</h3><p>假設客服請 Agent「幫我回覆客戶交期」。查訂單是 read，把信寫好是 draft。庫存夠了，但還沒排到車，Agent 建議把「週五送達」改成「週五出貨，送達日待確認」，這才多了 recommend。這三件事做完，客戶都還沒收到信。</p>
+<p>接下來畫面上只有一顆「送出」。送到主管的待審清單，我會算 submit。主管可以退件，客服可以重寫。要是這顆按鈕一按，信就直接進了客戶的收件匣，即使後端方法叫 <code>submit</code>，我也會把它歸到 execute。</p>
+<p>還有個很討厭的例外：送審之後，系統發現符合免審規則，背景工作就把信寄了。前端確實只建了一張申請，但整條路已經能對外發信。只准送審的身分不能走這條路，除非在寄送前另有獨立的授權檢查。</p>
+<h3 id="Execute：主管核准的是哪一封？"><a href="#Execute：主管核准的是哪一封？" class="headerlink" title="Execute：主管核准的是哪一封？"></a>Execute：主管核准的是哪一封？</h3><p>我會把核准權另外列出來。能提案不代表能自批，能代寄核准過的信，也不代表可以改收件人。這五種動作不是一條升級打怪的路線。</p>
+<p>拿兩個測試信箱和一個不接外網的郵件接收器，就可以驗一輪。固定同一張測試訂單，每輪清空測試佇列，從服務端檢查結果：</p>
+<ul>
+<li>只給草稿權。存檔後讀得到草稿；再直接要求送審和寄送，兩次都該被拒絕。待審、寄件佇列和接收器都要是空的。</li>
+<li>加上送審權。待審清單要多一筆，自己核准要失敗。等背景工作跑完，再確認沒有寄件紀錄。</li>
+<li>由另一個有權的人核准寄給甲的版本。讓寄件服務先試著把收件人換成乙，應該停下重審。另開正常案例，照原版寄給甲，模擬回應遺失後以同一請求編號重試，接收器應該只見一封。</li>
+</ul>
+<p>最後一項是在驗這套系統的防重機制，不能保證外部郵件一路只投遞一次。寄件結果不明又查不到紀錄時，我寧可先請客服核對。資料庫能 rollback，客戶看過的交期可不會跟著消失。</p>
+<p><a target="_blank" rel="noopener" href="https://genai.owasp.org/llmrisk/llm062025-excessive-agency/">OWASP 對過度授權的說明</a>談到限制功能、權限與自主性。落到這封信，我最想問工程師的是：如果明天把送審改成自動放行，哪一個測試會先紅？</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/AI-Agent/" rel="tag"># AI Agent</a>
+              <a href="/tags/%E6%AC%8A%E9%99%90%E8%A8%AD%E8%A8%88/" rel="tag"># 權限設計</a>
+              <a href="/tags/%E5%B7%A5%E4%BD%9C%E6%B5%81/" rel="tag"># 工作流</a>
+              <a href="/tags/%E4%BC%81%E6%A5%AD%E7%B3%BB%E7%B5%B1/" rel="tag"># 企業系統</a>
+              <a href="/tags/%E7%B3%BB%E7%B5%B1%E6%B2%BB%E7%90%86/" rel="tag"># 系統治理</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026060701/" rel="prev" title="當 Notebook 變成 AI Agent 的後端">
+      <i class="fa fa-chevron-left"></i> 當 Notebook 變成 AI Agent 的後端
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026060901/" rel="next" title="本地 AI 與雲端算力，不是二選一，而是分工設計">
+      本地 AI 與雲端算力，不是二選一，而是分工設計 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#Read%EF%BC%9A%E5%85%88%E6%8A%8A%E3%80%8C%E5%8F%AF%E7%9C%8B%E3%80%8D%E8%A8%AD%E8%A8%88%E6%B8%85%E6%A5%9A"><span class="nav-number">1.</span> <span class="nav-text">Read：先把「可看」設計清楚</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Draft%EF%BC%9A%E8%AE%93-Agent-%E5%85%88%E5%81%9A%E8%8D%89%E7%A8%BF%EF%BC%8C%E4%B8%8D%E8%A6%81%E7%9B%B4%E6%8E%A5%E5%81%9A%E6%B1%BA%E5%AE%9A"><span class="nav-number">2.</span> <span class="nav-text">Draft：讓 Agent 先做草稿，不要直接做決定</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Recommend%EF%BC%9A%E5%BB%BA%E8%AD%B0%E8%A6%81%E8%83%BD%E8%A2%AB%E5%8F%8D%E9%A7%81"><span class="nav-number">3.</span> <span class="nav-text">Recommend：建議要能被反駁</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Submit%EF%BC%9A%E6%8C%89%E4%B8%8B%E3%80%8C%E9%80%81%E5%87%BA%E3%80%8D%EF%BC%8C%E8%AA%B0%E7%9A%84%E6%94%B6%E4%BB%B6%E5%8C%A3%E6%9C%83%E5%A4%9A%E4%B8%80%E5%B0%81%E4%BF%A1%EF%BC%9F"><span class="nav-number">4.</span> <span class="nav-text">Submit：按下「送出」，誰的收件匣會多一封信？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Execute%EF%BC%9A%E4%B8%BB%E7%AE%A1%E6%A0%B8%E5%87%86%E7%9A%84%E6%98%AF%E5%93%AA%E4%B8%80%E5%B0%81%EF%BC%9F"><span class="nav-number">5.</span> <span class="nav-text">Execute：主管核准的是哪一封？</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

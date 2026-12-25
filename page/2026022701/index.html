@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="提案單被退回，重送後怎麼查當時的內容與退件理由？用 SQLite 重現同一單號兩次送審，分開送審版本、逐關動作與單據狀態，並阻止同時出現兩輪待審。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="退回重送不用換單號：ApprovalRecord 怎麼留下每一關的決定">
+<meta property="og:url" content="https://maplecheng.com/page/2026022701/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="提案單被退回，重送後怎麼查當時的內容與退件理由？用 SQLite 重現同一單號兩次送審，分開送審版本、逐關動作與單據狀態，並阻止同時出現兩輪待審。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-02-27T10:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.963Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="DataModel">
+<meta property="article:tag" content="ERP">
+<meta property="article:tag" content="實務經驗">
+<meta property="article:tag" content="架構設計">
+<meta property="article:tag" content="設計模式">
+<meta property="article:tag" content="軟體工程">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026022701/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>退回重送不用換單號：ApprovalRecord 怎麼留下每一關的決定 | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026022701/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          退回重送不用換單號：ApprovalRecord 怎麼留下每一關的決定
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-02-27 18:00:00" itemprop="dateCreated datePublished" datetime="2026-02-27T18:00:00+08:00">2026-02-27</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/develop/" itemprop="url" rel="index"><span itemprop="name">
+                      程式開發
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">提案單被退回，重送後怎麼查當時的內容與退件理由？用 SQLite 重現同一單號兩次送審，分開送審版本、逐關動作與單據狀態，並阻止同時出現兩輪待審。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>只是補個規格，為什麼又要開一張新單？</p>
+<p>這是把當時的麻煩濃縮成一句話。我們的提案單被退回，要先作廢、複製內容、換個單號再送。報表上多了一件提案，實際上大家還在忙同一件事。</p>
+<span id="more"></span>
+
+<h3 id="明明已經拆成兩個欄位了"><a href="#明明已經拆成兩個欄位了" class="headerlink" title="明明已經拆成兩個欄位了"></a>明明已經拆成兩個欄位了</h3><p>原先 <code>CurrentState</code> 管單據生命週期，<code>PermitState</code> 管審核進度。問題出在把「駁回」改回「待審」的那一刻。兩個欄位都沒填錯，可是查不到上一輪誰嫌規格不清楚，更別說拿出當時的規格給他看。</p>
+<p>我把每次送審抽成一筆 ApprovalRecord。後來整理這個設計，發現光把評語搬過去還不夠。假設第一關說可以，第二關退件，兩個人都寫同一個 Comment，最後還是只剩一個人的話。</p>
+<p>所以我會分三層查：單號找同一件事，版本找那次送出去的內容，動作序號找那一輪誰先做了什麼。以下是簡化的 SQLite 練習，不是正式庫的表結構。</p>
+<h3 id="把兩次送審放進空白資料庫"><a href="#把兩次送審放進空白資料庫" class="headerlink" title="把兩次送審放進空白資料庫"></a>把兩次送審放進空白資料庫</h3><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line">PRAGMA foreign_keys <span class="operator">=</span> <span class="keyword">ON</span>;</span><br><span class="line"><span class="keyword">CREATE</span> <span class="keyword">TABLE</span> ApprovalRecord (</span><br><span class="line">  doc TEXT <span class="keyword">NOT</span> <span class="keyword">NULL</span>, ver <span class="type">INTEGER</span> <span class="keyword">NOT</span> <span class="keyword">NULL</span>,</span><br><span class="line">  status TEXT <span class="keyword">NOT</span> <span class="keyword">NULL</span> <span class="keyword">CHECK</span>(status <span class="keyword">IN</span> (<span class="string">&#x27;Pending&#x27;</span>,<span class="string">&#x27;Rejected&#x27;</span>,<span class="string">&#x27;Approved&#x27;</span>,<span class="string">&#x27;Cancelled&#x27;</span>)),</span><br><span class="line">  spec TEXT <span class="keyword">NOT</span> <span class="keyword">NULL</span>, <span class="keyword">PRIMARY</span> KEY(doc,ver)</span><br><span class="line">);</span><br><span class="line"><span class="keyword">CREATE</span> <span class="keyword">UNIQUE</span> INDEX one_pending <span class="keyword">ON</span> ApprovalRecord(doc)</span><br><span class="line">  <span class="keyword">WHERE</span> status<span class="operator">=</span><span class="string">&#x27;Pending&#x27;</span>;</span><br><span class="line"><span class="keyword">CREATE</span> <span class="keyword">TABLE</span> Decision (</span><br><span class="line">  doc TEXT <span class="keyword">NOT</span> <span class="keyword">NULL</span>, ver <span class="type">INTEGER</span> <span class="keyword">NOT</span> <span class="keyword">NULL</span>, seq <span class="type">INTEGER</span> <span class="keyword">NOT</span> <span class="keyword">NULL</span>,</span><br><span class="line">  actor TEXT <span class="keyword">NOT</span> <span class="keyword">NULL</span>, action TEXT <span class="keyword">NOT</span> <span class="keyword">NULL</span>, note TEXT <span class="keyword">NOT</span> <span class="keyword">NULL</span>,</span><br><span class="line">  <span class="keyword">PRIMARY</span> KEY(doc,ver,seq),</span><br><span class="line">  <span class="keyword">FOREIGN</span> KEY(doc,ver) <span class="keyword">REFERENCES</span> ApprovalRecord(doc,ver)</span><br><span class="line">);</span><br><span class="line"><span class="keyword">INSERT</span> <span class="keyword">INTO</span> ApprovalRecord <span class="keyword">VALUES</span></span><br><span class="line">  (<span class="string">&#x27;P7&#x27;</span>,<span class="number">1</span>,<span class="string">&#x27;Rejected&#x27;</span>,<span class="string">&#x27;厚度 3&#x27;</span>),(<span class="string">&#x27;P7&#x27;</span>,<span class="number">2</span>,<span class="string">&#x27;Pending&#x27;</span>,<span class="string">&#x27;厚度 3 mm&#x27;</span>);</span><br><span class="line"><span class="keyword">INSERT</span> <span class="keyword">INTO</span> Decision <span class="keyword">VALUES</span></span><br><span class="line">  (<span class="string">&#x27;P7&#x27;</span>,<span class="number">1</span>,<span class="number">1</span>,<span class="string">&#x27;甲&#x27;</span>,<span class="string">&#x27;Approve&#x27;</span>,<span class="string">&#x27;數量無誤&#x27;</span>),</span><br><span class="line">  (<span class="string">&#x27;P7&#x27;</span>,<span class="number">1</span>,<span class="number">2</span>,<span class="string">&#x27;乙&#x27;</span>,<span class="string">&#x27;Reject&#x27;</span>,<span class="string">&#x27;厚度缺單位&#x27;</span>);</span><br><span class="line"><span class="keyword">SELECT</span> r.ver,r.status,r.spec,d.actor,d.action,d.note</span><br><span class="line"><span class="keyword">FROM</span> ApprovalRecord r <span class="keyword">LEFT</span> <span class="keyword">JOIN</span> Decision d</span><br><span class="line">  <span class="keyword">ON</span> r.doc<span class="operator">=</span>d.doc <span class="keyword">AND</span> r.ver<span class="operator">=</span>d.ver</span><br><span class="line"><span class="keyword">WHERE</span> r.doc<span class="operator">=</span><span class="string">&#x27;P7&#x27;</span> <span class="keyword">ORDER</span> <span class="keyword">BY</span> r.ver,d.seq;</span><br></pre></td></tr></table></figure>
+
+<p>結果是三列。前兩列都屬於第一版，甲同意、乙退回；第三列是第二版，規格已補上 mm，審核人還是空的。把 <code>LEFT JOIN</code> 換成 <code>INNER JOIN</code> 試試，剛送出、最需要人處理的那一版反而消失了。拿這三列去算提案件數也會算錯，單號只有 P7 一個。</p>
+<h3 id="第三版現在送得進去嗎？"><a href="#第三版現在送得進去嗎？" class="headerlink" title="第三版現在送得進去嗎？"></a>第三版現在送得進去嗎？</h3><p>在同一個連線另外跑這句：</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">INSERT</span> <span class="keyword">INTO</span> ApprovalRecord <span class="keyword">VALUES</span> (<span class="string">&#x27;P7&#x27;</span>,<span class="number">3</span>,<span class="string">&#x27;Pending&#x27;</span>,<span class="string">&#x27;厚度 4 mm&#x27;</span>);</span><br></pre></td></tr></table></figure>
+
+<p>我把規則訂成同一張單最多一輪待審，所以這句會撞上 <a target="_blank" rel="noopener" href="https://www.sqlite.org/partialindex.html">SQLite 的部分唯一索引</a>。把第二版撤回、狀態改為 <code>Cancelled</code> 後，索引才會放行。若不同部門可以各自開一輪，這條限制就太嚴了。</p>
+<p>索引也管不到誰有權撤回。實作時我會在同一筆交易核對單號、版本、待審狀態與目前關卡，確認操作者有權處理，條件更新剛好命中一筆才追加動作，任一步失敗就回滾。送審進第一關，中間關通過仍是待審，最後一關通過才核准。舊分頁送來的第一版核准不能落到第二版。</p>
+<h3 id="核准的是哪一份內容？"><a href="#核准的是哪一份內容？" class="headerlink" title="核准的是哪一份內容？"></a>核准的是哪一份內容？</h3><p>例子只留厚度。原來的做法是把整份 DTO 存成 <code>SnapshotJson</code>，顯示很方便，代價是連審核用不到的資料也可能跟著留存。我會改存必要欄位、單位、流程版本，另記每個動作的時間、關卡與身分，限制歷史資料的讀寫。上面的表只示範查詢，沒有替你鎖住快照。</p>
+<p>如果送審後仍能編輯草稿，我會讓核准指向送審那份快照。第二版核准的是 3 mm，草稿改成 4 mm，畫面就不能在 4 mm 旁邊掛個「已核准」。至於<a href="/page/2026070601/">按送出後沒收到回應</a>，得先查原請求有沒有受理，不能每按一次就多算一版。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/ERP/" rel="tag"># ERP</a>
+              <a href="/tags/%E6%9E%B6%E6%A7%8B%E8%A8%AD%E8%A8%88/" rel="tag"># 架構設計</a>
+              <a href="/tags/DataModel/" rel="tag"># DataModel</a>
+              <a href="/tags/%E8%BB%9F%E9%AB%94%E5%B7%A5%E7%A8%8B/" rel="tag"># 軟體工程</a>
+              <a href="/tags/%E5%AF%A6%E5%8B%99%E7%B6%93%E9%A9%97/" rel="tag"># 實務經驗</a>
+              <a href="/tags/%E8%A8%AD%E8%A8%88%E6%A8%A1%E5%BC%8F/" rel="tag"># 設計模式</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026022501/" rel="prev" title="民國年條碼解析：同一張標籤，隔天掃就變製造日？">
+      <i class="fa fa-chevron-left"></i> 民國年條碼解析：同一張標籤，隔天掃就變製造日？
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026022801/" rel="next" title="給 AI 寫的 Issue 要多詳細？那張近兩萬字的平板工單規格">
+      給 AI 寫的 Issue 要多詳細？那張近兩萬字的平板工單規格 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%98%8E%E6%98%8E%E5%B7%B2%E7%B6%93%E6%8B%86%E6%88%90%E5%85%A9%E5%80%8B%E6%AC%84%E4%BD%8D%E4%BA%86"><span class="nav-number">1.</span> <span class="nav-text">明明已經拆成兩個欄位了</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%8A%8A%E5%85%A9%E6%AC%A1%E9%80%81%E5%AF%A9%E6%94%BE%E9%80%B2%E7%A9%BA%E7%99%BD%E8%B3%87%E6%96%99%E5%BA%AB"><span class="nav-number">2.</span> <span class="nav-text">把兩次送審放進空白資料庫</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC%E4%B8%89%E7%89%88%E7%8F%BE%E5%9C%A8%E9%80%81%E5%BE%97%E9%80%B2%E5%8E%BB%E5%97%8E%EF%BC%9F"><span class="nav-number">3.</span> <span class="nav-text">第三版現在送得進去嗎？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A0%B8%E5%87%86%E7%9A%84%E6%98%AF%E5%93%AA%E4%B8%80%E4%BB%BD%E5%85%A7%E5%AE%B9%EF%BC%9F"><span class="nav-number">4.</span> <span class="nav-text">核准的是哪一份內容？</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

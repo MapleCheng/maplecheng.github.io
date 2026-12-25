@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="小小的介面需求，也可能藏著狀態責任的混淆。我從選單與導覽列的控制關係出發，談如何分開使用者偏好、暫時顯示模式與實際畫面，並用操作順序驗收解耦，避免為了未來功能先埋下互相覆寫的狀態。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="一顆選單按鈕，不該順便決定整個畫面的狀態">
+<meta property="og:url" content="https://maplecheng.com/page/2026093001/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="小小的介面需求，也可能藏著狀態責任的混淆。我從選單與導覽列的控制關係出發，談如何分開使用者偏好、暫時顯示模式與實際畫面，並用操作順序驗收解耦，避免為了未來功能先埋下互相覆寫的狀態。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-09-29T21:00:38.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.971Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="前端架構">
+<meta property="article:tag" content="技術管理">
+<meta property="article:tag" content="狀態管理">
+<meta property="article:tag" content="需求分析">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026093001/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>一顆選單按鈕，不該順便決定整個畫面的狀態 | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026093001/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          一顆選單按鈕，不該順便決定整個畫面的狀態
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-09-30 05:00:38" itemprop="dateCreated datePublished" datetime="2026-09-30T05:00:38+08:00">2026-09-30</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/develop/" itemprop="url" rel="index"><span itemprop="name">
+                      程式開發
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">小小的介面需求，也可能藏著狀態責任的混淆。我從選單與導覽列的控制關係出發，談如何分開使用者偏好、暫時顯示模式與實際畫面，並用操作順序驗收解耦，避免為了未來功能先埋下互相覆寫的狀態。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>「把選單收起來，但旁邊的導覽列不要跟著消失。」</p>
+<p>這種需求看起來只要改一個判斷式。我在整理介面需求時，卻會特別停下來看：兩個元件一起消失，究竟是產品刻意設計的連動，還是程式剛好共用了同一個開關？如果沒分清楚，下一次想做專注模式，這個判斷式大概又要多一個例外。</p>
+<span id="more"></span>
+
+<h3 id="「不受這顆按鈕影響」和「永遠顯示」差很多"><a href="#「不受這顆按鈕影響」和「永遠顯示」差很多" class="headerlink" title="「不受這顆按鈕影響」和「永遠顯示」差很多"></a>「不受這顆按鈕影響」和「永遠顯示」差很多</h3><p>以下用一個假設介面說明：左側有圖示導覽列，旁邊是可以展開、收合的選單，右邊則是主要內容。</p>
+<p>我希望選單按鈕只控制選單。導覽列仍然可以由其他明確機制隱藏，例如未來加入只顯示主內容的專注模式。這裡說的模式是應用程式自己的版面安排，不預設等同瀏覽器的全螢幕功能。</p>
+<p>如果規格寫成「選單按鈕不能隱藏導覽列，除非進入專注模式」，讀起來好像只是補充例外，卻把兩件事綁回去了。工程師可能合理地理解成：這顆按鈕到了另一種模式，就取得控制導覽列的資格。</p>
+<p>我會直接拆開寫：選單按鈕只改變選單展開狀態；導覽列保留獨立的顯示控制入口。至於專注模式要藏哪些區塊，另行定義。需求文字多了一句，責任反而清楚很多。</p>
+<h3 id="畫面一起動，不代表狀態應該一起存"><a href="#畫面一起動，不代表狀態應該一起存" class="headerlink" title="畫面一起動，不代表狀態應該一起存"></a>畫面一起動，不代表狀態應該一起存</h3><p>最容易出現的實作，是用一個 <code>isExpanded</code> 同時決定選單和導覽列的可見性。第一版需求若確實要求兩者同步，這樣寫並不奇怪。問題出在需求已經分家，狀態卻還住在一起。</p>
+<p>另一種修法也很誘人：點選單時改選單狀態，再透過副作用把導覽列設回顯示；進入專注模式時，又從另一處把它設成隱藏。每段程式單獨看都能解釋，放在一起卻變成誰最後執行誰說了算。</p>
+<p>我比較在意的是，每個狀態究竟在回答什麼問題。使用者想不想展開選單、使用者是否偏好顯示導覽列、目前是否處於專注模式，答案可以各自保存。至於畫面最後顯示什麼，可以由這些答案推導，不必再養一份任誰都能修改的結果。</p>
+<p>這不表示所有元件都要建立全域狀態。只屬於局部元件的互動，就留在局部。我要拆的是不同意圖，不是把每個布林值都搬進狀態管理套件。</p>
+<h3 id="暫時隱藏，不該改掉原本的偏好"><a href="#暫時隱藏，不該改掉原本的偏好" class="headerlink" title="暫時隱藏，不該改掉原本的偏好"></a>暫時隱藏，不該改掉原本的偏好</h3><p>假設使用者原本開著導覽列，進入專注模式時暫時隱藏，離開後應該恢復原樣。若進入模式的實作直接把「顯示導覽列」偏好寫成關閉，退出時就得猜使用者原本想要什麼。</p>
+<p>常見的補救是進入前先存一份快照，退出時還原。簡單情況可以成立，但如果模式期間另一個設定入口也修改了偏好，舊快照就可能把新的選擇蓋掉。這時候，保存和還原的規則開始比原本的需求還複雜。</p>
+<p>我會先考慮保留偏好，把模式當成暫時的顯示限制。概念上是這樣：</p>
+<pre class="mermaid" style="text-align: center;">
+            
+            flowchart LR
+  A[選單展開偏好] --> D[顯示規則]
+  B[導覽列顯示偏好] --> D
+  C[目前版面模式] --> D
+  D --> E[實際可見的區塊]
+          </pre>
+
+<p>普通模式依偏好呈現；專注模式暫時遮蔽指定區塊，退出時重新依目前偏好計算。如此一來，模式本身不必覆寫偏好。</p>
+<p>至於模式期間能不能修改設定，仍然是產品決策。可以禁止，也可以接受變更但延後呈現。兩者都能做，不能讓程式碰巧執行的順序替產品決定。</p>
+<h3 id="我會驗收操作順序，而不只看截圖"><a href="#我會驗收操作順序，而不只看截圖" class="headerlink" title="我會驗收操作順序，而不只看截圖"></a>我會驗收操作順序，而不只看截圖</h3><p>截圖只能證明某個瞬間長得對。這類問題最容易藏在切換過程，尤其是兩種操作交錯之後。</p>
+<p>假如我在審這個改動，會請團隊把下面幾段流程寫成驗收案例，而不是只勾選「按鈕正常」：</p>
+<ul>
+<li>普通模式先把導覽列藏起來，再展開、收合選單，每按一次都檢查導覽列仍隱藏、偏好仍是關閉。接著把導覽列打開，重跑一次，這回兩者都要維持開啟。</li>
+<li>進入專注模式，期間不動偏好，退出後應恢復原本選擇。原本顯示和原本隱藏都要測。</li>
+<li>若允許在專注模式修改偏好，從開改成關、從關改成開各跑一次。模式內導覽列都得藏著，退出後前者隱藏、後者顯示。若禁止修改，也要試另一個設定入口，確認它沒偷偷寫入。</li>
+<li>若系統會保存偏好，重新載入後的結果要符合保存規則，不能把暫時模式造成的隱藏誤存為永久設定。</li>
+</ul>
+<p>為什麼我把「先藏起來」排第一個？如果有人在選單按鈕裡順手把導覽列設成顯示，從預設開啟的畫面測一百次都會過。先把它關掉，按一下就露餡。</p>
+<p>還有一個容易漏掉的細節：導覽列隱藏後，使用者得有辦法退出模式。我會把滑鼠放一邊，從原本有焦點的導覽列進入專注模式，確認焦點移到看得見的地方，再只用鍵盤找到退出按鈕、離開模式。這是行為驗收，不是美術驗收。</p>
+<p>這些是我會要求的測試方向，不代表這個假設介面已經完成實作或通過測試。</p>
+<h3 id="預留能力，不等於提早做完整套框架"><a href="#預留能力，不等於提早做完整套框架" class="headerlink" title="預留能力，不等於提早做完整套框架"></a>預留能力，不等於提早做完整套框架</h3><p>談到未來模式，很容易一路擴張成通用版面引擎：區塊註冊、規則優先序、任意模式組合，再配上一份很漂亮的設定檔。我會踩煞車。</p>
+<p>眼前如果只是要讓兩個控制機制互不干擾，先把狀態意圖拆清楚，讓選單按鈕不再寫入導覽列狀態，並保留可呼叫的控制入口，就可能足夠。尚未確定的模式規格，不值得現在全部猜完。</p>
+<p>我作為技術主管，想保留的是之後修改時不用拆屋重蓋的空間。這和提前實作所有可能性，是兩種成本差很多的選擇。</p>
+<p>AI 可以很快替這種需求產生判斷式，甚至補上測試。但如果規格把獨立責任寫成例外條件，產出的程式也可能很有效率地把錯誤關係固定下來。此時多生成幾個版本，未必比先改好一句需求有用。</p>
+<p>下次看到「這顆按鈕不要影響那個區塊」，我會先在規格上標出：按鈕可以改哪個狀態、模式暫時限制什麼，以及退出後採用誰的選擇。把這幾件事說明白，再動那個看似只要一行的判斷式。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/%E6%8A%80%E8%A1%93%E7%AE%A1%E7%90%86/" rel="tag"># 技術管理</a>
+              <a href="/tags/%E9%9C%80%E6%B1%82%E5%88%86%E6%9E%90/" rel="tag"># 需求分析</a>
+              <a href="/tags/%E7%8B%80%E6%85%8B%E7%AE%A1%E7%90%86/" rel="tag"># 狀態管理</a>
+              <a href="/tags/%E5%89%8D%E7%AB%AF%E6%9E%B6%E6%A7%8B/" rel="tag"># 前端架構</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026092501/" rel="prev" title="重啟後恢復了，不代表事故可以結案">
+      <i class="fa fa-chevron-left"></i> 重啟後恢復了，不代表事故可以結案
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026100301/" rel="next" title="BOM 改好了，產線上那一批怎麼辦？">
+      BOM 改好了，產線上那一批怎麼辦？ <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E3%80%8C%E4%B8%8D%E5%8F%97%E9%80%99%E9%A1%86%E6%8C%89%E9%88%95%E5%BD%B1%E9%9F%BF%E3%80%8D%E5%92%8C%E3%80%8C%E6%B0%B8%E9%81%A0%E9%A1%AF%E7%A4%BA%E3%80%8D%E5%B7%AE%E5%BE%88%E5%A4%9A"><span class="nav-number">1.</span> <span class="nav-text">「不受這顆按鈕影響」和「永遠顯示」差很多</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%95%AB%E9%9D%A2%E4%B8%80%E8%B5%B7%E5%8B%95%EF%BC%8C%E4%B8%8D%E4%BB%A3%E8%A1%A8%E7%8B%80%E6%85%8B%E6%87%89%E8%A9%B2%E4%B8%80%E8%B5%B7%E5%AD%98"><span class="nav-number">2.</span> <span class="nav-text">畫面一起動，不代表狀態應該一起存</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9A%AB%E6%99%82%E9%9A%B1%E8%97%8F%EF%BC%8C%E4%B8%8D%E8%A9%B2%E6%94%B9%E6%8E%89%E5%8E%9F%E6%9C%AC%E7%9A%84%E5%81%8F%E5%A5%BD"><span class="nav-number">3.</span> <span class="nav-text">暫時隱藏，不該改掉原本的偏好</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%88%91%E6%9C%83%E9%A9%97%E6%94%B6%E6%93%8D%E4%BD%9C%E9%A0%86%E5%BA%8F%EF%BC%8C%E8%80%8C%E4%B8%8D%E5%8F%AA%E7%9C%8B%E6%88%AA%E5%9C%96"><span class="nav-number">4.</span> <span class="nav-text">我會驗收操作順序，而不只看截圖</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%A0%90%E7%95%99%E8%83%BD%E5%8A%9B%EF%BC%8C%E4%B8%8D%E7%AD%89%E6%96%BC%E6%8F%90%E6%97%A9%E5%81%9A%E5%AE%8C%E6%95%B4%E5%A5%97%E6%A1%86%E6%9E%B6"><span class="nav-number">5.</span> <span class="nav-text">預留能力，不等於提早做完整套框架</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="雲端同步、網路磁碟與延遲載入讓「檔案存在」不再等於「內容可讀」。自動化寫入前，必須把來源可用性當成正式前置條件，避免用空白或舊資料覆蓋真正內容。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="檔案看得見，不代表自動化有資格覆寫它">
+<meta property="og:url" content="https://maplecheng.com/page/2026090301/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="雲端同步、網路磁碟與延遲載入讓「檔案存在」不再等於「內容可讀」。自動化寫入前，必須把來源可用性當成正式前置條件，避免用空白或舊資料覆蓋真正內容。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-09-02T21:01:28.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.970Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="Fail Closed">
+<meta property="article:tag" content="自動化">
+<meta property="article:tag" content="資料治理">
+<meta property="article:tag" content="雲端同步">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026090301/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>檔案看得見，不代表自動化有資格覆寫它 | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026090301/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          檔案看得見，不代表自動化有資格覆寫它
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-09-03 05:01:28" itemprop="dateCreated datePublished" datetime="2026-09-03T05:01:28+08:00">2026-09-03</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/develop/" itemprop="url" rel="index"><span itemprop="name">
+                      程式開發
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">雲端同步、網路磁碟與延遲載入讓「檔案存在」不再等於「內容可讀」。自動化寫入前，必須把來源可用性當成正式前置條件，避免用空白或舊資料覆蓋真正內容。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>最近處理一個自動整理流程時，我又碰到一種很容易讓人誤判的狀態：檔名存在、路徑也正確，但內容其實還不在本機。對人來說，打開檔案、多等幾秒就好；對自動化來說，這幾秒可能決定它是安全地停下，還是把一份真正的資料覆蓋成空白。</p>
+<p>這讓我重新確認一件事：<strong>檔案存在，只能證明目錄裡有這個名稱，不能證明自動化已經取得可寫入的真實內容。</strong></p>
+<span id="more"></span>
+
+<h2 id="「存在」早就不是二元狀態"><a href="#「存在」早就不是二元狀態" class="headerlink" title="「存在」早就不是二元狀態"></a>「存在」早就不是二元狀態</h2><p>過去寫腳本時，我們習慣用很直覺的判斷：檔案不存在就建立，存在就讀取、修改、寫回。對本機磁碟上的普通檔案，這套邏輯通常夠用。</p>
+<p>例如 Apple 的 <a target="_blank" rel="noopener" href="https://developer.apple.com/documentation/fileprovider/synchronizing-the-file-provider-extension">File Provider 文件</a>就區分了只有中繼資料的檔案和已經有內容的檔案。連大小都看得到，內容卻還得等下載。這跟成功讀完一份零位元組的檔案是兩回事。真讀到空檔，也得看格式：空白便條可以成立，空白的 JSON 設定檔就不行。</p>
+<p>最危險的不是讀取失敗，而是程式把失敗解釋成「原檔本來就是空的」。接著它建立預設模板、填入這次的新資料，再寫回相同路徑。從執行紀錄來看，每一步都可能顯示成功；實際上，它只是用不完整的本機視圖覆蓋了雲端的完整版本。</p>
+<p>這類錯誤很像資料庫更新時忽略版本衝突。問題不在寫入 API，而在我們沒有證明「目前看到的狀態，就是有資格修改的狀態」。</p>
+<h2 id="最安全的-fallback，有時是什麼都不寫"><a href="#最安全的-fallback，有時是什麼都不寫" class="headerlink" title="最安全的 fallback，有時是什麼都不寫"></a>最安全的 fallback，有時是什麼都不寫</h2><p>做自動化時，團隊常把「不中斷」當成韌性。讀不到設定，就使用預設值；找不到檔案，就建立新檔；某個來源失敗，就先用快取結果補上。這些策略在可重建的暫存資料上很好用，但套到權威資料就可能非常危險。</p>
+<p>我現在會先區分兩種失敗：</p>
+<ul>
+<li><strong>確定不存在</strong>：系統已確認這是第一次建立，可以依規格產生新內容。</li>
+<li><strong>目前無法取得</strong>：可能是尚未下載、權限不足、網路中斷、同步鎖定或來源逾時，不能推論內容不存在。</li>
+</ul>
+<p>兩者在使用者眼中都可能是「沒讀到」，寫入政策卻應完全相反。前者可以建立，後者應 fail closed：保留待處理資料、記錄原因、稍後重試，但不碰目標檔案。</p>
+<p>這不是消極，而是承認自動化的證據不足。對會修改健康紀錄、財務資料、專案文件或設定檔的流程來說，少寫一次通常比錯誤覆寫更容易恢復。</p>
+<h2 id="把來源可用性做成正式前置條件"><a href="#把來源可用性做成正式前置條件" class="headerlink" title="把來源可用性做成正式前置條件"></a>把來源可用性做成正式前置條件</h2><p>只在程式裡補一個 <code>try/catch</code> 還不夠。我更傾向把寫入前置條件明確化，至少檢查以下幾層：</p>
+<ol>
+<li><strong>路徑身份正確</strong>：解析後的真實路徑仍在允許範圍內，沒有被捷徑或連結帶到其他位置。</li>
+<li><strong>內容已可讀</strong>：讀取完整結束，不是逾時、部分內容或雲端佔位狀態。</li>
+<li><strong>格式可解析</strong>：Markdown front matter、JSON、YAML 或其他結構符合預期；解析失敗不能當成空檔。</li>
+<li><strong>提交有條件</strong>：讓儲存端在更新時一併核對讀取時的版本，不能只靠腳本事先比對修改時間。</li>
+<li><strong>寫後可以驗證</strong>：寫入後重新讀取，確認目標內容與預期一致，而不是只相信系統呼叫沒有報錯。</li>
+</ol>
+<h3 id="寫完讀回，明明完全一樣，怎麼還是掉了一行？"><a href="#寫完讀回，明明完全一樣，怎麼還是掉了一行？" class="headerlink" title="寫完讀回，明明完全一樣，怎麼還是掉了一行？"></a>寫完讀回，明明完全一樣，怎麼還是掉了一行？</h3><p>拿測試副本就能重現。讓腳本讀完「待辦：報價」，做好暫存檔，在最後一次比對原檔之後暫停。這時手動加一行「先別寄，折扣有改」，存檔，再放腳本繼續用暫存檔取代原檔。</p>
+<p>如果腳本只拿讀回的結果跟暫存內容比，測試會過。那句最重要的「先別寄」卻不見了。原子替換能避免讀者看到半份檔案，不能防止你拿一份完整的舊稿蓋掉新稿。</p>
+<p>假設服務支援 <a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.1">HTTP 條件請求</a>，讀取時拿到強 ETag <code>&quot;v7&quot;</code>，更新就帶 <code>If-Match: &quot;v7&quot;</code>。沒人改時應能存入；同事已存成 v8，這次不同內容的更新應被拒絕。收到 412 就重讀、比較差異，別只換上 v8 的標籤重送舊稿。</p>
+<p>一般同步資料夾未必提供這種介面。沒有所有寫入者都遵守的協調機制，我就另存待合併稿。原本只授權更新的工作，即使確認原檔已刪，也不能擅自把它生回來。</p>
+<p>關鍵不是把每個腳本都做成大型交易系統，而是讓風險與資料責任匹配。產生快取可以重跑；覆寫唯一一份人工維護的紀錄，門檻本來就應該更高。</p>
+<h2 id="不要讓重試變成另一種破壞"><a href="#不要讓重試變成另一種破壞" class="headerlink" title="不要讓重試變成另一種破壞"></a>不要讓重試變成另一種破壞</h2><p>遇到暫時性錯誤，重試很合理，但重試也需要邊界。無限重試可能持續占用資源；固定短間隔可能在同步服務尚未恢復時製造更多競爭；每次重試若都夾帶寫入，更可能放大損害。</p>
+<p>我會把流程拆成「取得來源」與「提交變更」。下載逾時可以拉長間隔、限次重試；送出更新後才逾時就麻煩了，可能只是回覆掉了。這時先查版本歷史和本次操作編號。確認已寫入就結案，查不清楚就保留待核對，尤其別再把同一筆明細附加一次。</p>
+<p>監控也不該只記錄成功或失敗。至少要分辨來源不存在、來源暫時不可用、格式異常、版本衝突與寫後驗證失敗。否則營運人員看到的只是一串紅燈，無法判斷應該重試、修資料、處理權限，還是介入合併衝突。</p>
+<h2 id="自動化的成熟，表現在它知道何時沒有資格繼續"><a href="#自動化的成熟，表現在它知道何時沒有資格繼續" class="headerlink" title="自動化的成熟，表現在它知道何時沒有資格繼續"></a>自動化的成熟，表現在它知道何時沒有資格繼續</h2><p>很多自動化事故不是因為系統不會做，而是它太急著證明自己做完了。看到空值就補、遇到錯誤就降級、發現目標存在就直接覆寫，表面上提高完成率，實際上卻把不確定性藏進資料裡。</p>
+<p>站在技術主管的角度，我更在意的是：這個流程能不能清楚說明，它根據哪一版來源做了什麼變更；證據不足時是否會停止；停止後是否保留足夠資訊讓人安全接手。</p>
+<p>檔案看得見，不代表內容已經抵達；內容讀得到，也不代表它仍是最新版本。當自動化要跨出「讀取」走向「寫入」，真正需要的不是更積極的 fallback，而是一套能證明自己有資格動手的前置條件。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/%E8%87%AA%E5%8B%95%E5%8C%96/" rel="tag"># 自動化</a>
+              <a href="/tags/%E8%B3%87%E6%96%99%E6%B2%BB%E7%90%86/" rel="tag"># 資料治理</a>
+              <a href="/tags/Fail-Closed/" rel="tag"># Fail Closed</a>
+              <a href="/tags/%E9%9B%B2%E7%AB%AF%E5%90%8C%E6%AD%A5/" rel="tag"># 雲端同步</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026090101/" rel="prev" title="企業 Agent 的知識不能只問有沒有，還要問是哪一版">
+      <i class="fa fa-chevron-left"></i> 企業 Agent 的知識不能只問有沒有，還要問是哪一版
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026090501/" rel="next" title="企業 Agent 平台只是半成品，落地能力也要被產品化">
+      企業 Agent 平台只是半成品，落地能力也要被產品化 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E3%80%8C%E5%AD%98%E5%9C%A8%E3%80%8D%E6%97%A9%E5%B0%B1%E4%B8%8D%E6%98%AF%E4%BA%8C%E5%85%83%E7%8B%80%E6%85%8B"><span class="nav-number">1.</span> <span class="nav-text">「存在」早就不是二元狀態</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%9C%80%E5%AE%89%E5%85%A8%E7%9A%84-fallback%EF%BC%8C%E6%9C%89%E6%99%82%E6%98%AF%E4%BB%80%E9%BA%BC%E9%83%BD%E4%B8%8D%E5%AF%AB"><span class="nav-number">2.</span> <span class="nav-text">最安全的 fallback，有時是什麼都不寫</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%8A%8A%E4%BE%86%E6%BA%90%E5%8F%AF%E7%94%A8%E6%80%A7%E5%81%9A%E6%88%90%E6%AD%A3%E5%BC%8F%E5%89%8D%E7%BD%AE%E6%A2%9D%E4%BB%B6"><span class="nav-number">3.</span> <span class="nav-text">把來源可用性做成正式前置條件</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AF%AB%E5%AE%8C%E8%AE%80%E5%9B%9E%EF%BC%8C%E6%98%8E%E6%98%8E%E5%AE%8C%E5%85%A8%E4%B8%80%E6%A8%A3%EF%BC%8C%E6%80%8E%E9%BA%BC%E9%82%84%E6%98%AF%E6%8E%89%E4%BA%86%E4%B8%80%E8%A1%8C%EF%BC%9F"><span class="nav-number">3.1.</span> <span class="nav-text">寫完讀回，明明完全一樣，怎麼還是掉了一行？</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%8D%E8%A6%81%E8%AE%93%E9%87%8D%E8%A9%A6%E8%AE%8A%E6%88%90%E5%8F%A6%E4%B8%80%E7%A8%AE%E7%A0%B4%E5%A3%9E"><span class="nav-number">4.</span> <span class="nav-text">不要讓重試變成另一種破壞</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%87%AA%E5%8B%95%E5%8C%96%E7%9A%84%E6%88%90%E7%86%9F%EF%BC%8C%E8%A1%A8%E7%8F%BE%E5%9C%A8%E5%AE%83%E7%9F%A5%E9%81%93%E4%BD%95%E6%99%82%E6%B2%92%E6%9C%89%E8%B3%87%E6%A0%BC%E7%B9%BC%E7%BA%8C"><span class="nav-number">5.</span> <span class="nav-text">自動化的成熟，表現在它知道何時沒有資格繼續</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

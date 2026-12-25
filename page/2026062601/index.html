@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="當 AI Agent 開始承接長時間工作流，真正的成熟度不只是能背景執行、能呼叫工具，而是能被暫停、取消、回復與追蹤。從 CTO 視角談長任務 Agent 的狀態管理、停止語意與生產環境治理。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AI Agent 的長任務成熟指標：不是會跑，而是停得下來">
+<meta property="og:url" content="https://maplecheng.com/page/2026062601/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="當 AI Agent 開始承接長時間工作流，真正的成熟度不只是能背景執行、能呼叫工具，而是能被暫停、取消、回復與追蹤。從 CTO 視角談長任務 Agent 的狀態管理、停止語意與生產環境治理。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-06-25T21:05:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.967Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="AI Agent">
+<meta property="article:tag" content="工作流設計">
+<meta property="article:tag" content="技術管理">
+<meta property="article:tag" content="系統治理">
+<meta property="article:tag" content="自動化">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026062601/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>AI Agent 的長任務成熟指標：不是會跑，而是停得下來 | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026062601/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          AI Agent 的長任務成熟指標：不是會跑，而是停得下來
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-06-26 05:05:00" itemprop="dateCreated datePublished" datetime="2026-06-26T05:05:00+08:00">2026-06-26</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/ai/" itemprop="url" rel="index"><span itemprop="name">
+                      人工智慧
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">當 AI Agent 開始承接長時間工作流，真正的成熟度不只是能背景執行、能呼叫工具，而是能被暫停、取消、回復與追蹤。從 CTO 視角談長任務 Agent 的狀態管理、停止語意與生產環境治理。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>最近看幾個 AI coding tool 和企業 Agent 平台的演進，我越來越有一個感覺：Agent 的長任務能力已經不只是「能不能丟到背景跑」了。真正的分水嶺，是它能不能在跑到一半時，被安全地停下來、倒回去、接著做，或者乾脆承認這個任務不該再繼續。</p>
+<span id="more"></span>
+
+<p>這聽起來很像系統工程裡的老問題，沒錯，確實是老問題。只是以前我們把它放在 batch job、workflow engine、message queue、CI pipeline 裡談；現在輪到 AI Agent 進來面對同一件事。</p>
+<p>很多展示影片裡的 Agent 都很順：你給它一個目標，它開檔案、查資料、跑測試、改程式、寫報告，最後交付一個漂亮結果。這種 demo 看起來很有未來感，但從技術主管角度，我其實會先問另一組比較掃興的問題：如果它做到一半方向錯了怎麼辦？如果上游資料後來被修正怎麼辦？如果它停了又自己復活怎麼辦？如果使用者按下取消，它到底取消了什麼？</p>
+<p>這些問題沒有 demo 友善，卻決定 Agent 能不能進正式流程。</p>
+<h3 id="背景執行不是成熟，只是第一步"><a href="#背景執行不是成熟，只是第一步" class="headerlink" title="背景執行不是成熟，只是第一步"></a>背景執行不是成熟，只是第一步</h3><p>早期我們談長任務 Agent，常常把焦點放在「不要阻塞主對話」。這當然重要。使用者丟一個要跑二十分鐘的分析、重構或報表任務，不可能要求他盯著同一個 session 等。把任務交給背景 worker、sub-agent 或 queue，是很自然的架構。</p>
+<p>但背景執行只解決了互動體驗，沒有解決任務治理。</p>
+<p>一個任務跑在前景或背景，對系統來說只是 execution placement 的差異；真正麻煩的是它有沒有清楚的狀態。它現在是 queued、running、waiting approval、blocked、cancelling、cancelled、failed、completed，還是「看起來還活著但其實沒在做事」？如果狀態講不清楚，背景執行反而會讓問題更難發現，因為使用者看不到中間過程，只能等最後結果。</p>
+<p>我現在會把長任務 Agent 當成一個狀態型服務看，而不是一段比較長的 prompt。它需要任務 ID、執行紀錄、輸入快照、工具呼叫歷史、成本紀錄、可重試邊界，以及最重要的：停止語意。</p>
+<h3 id="停止語意比開始語意更難"><a href="#停止語意比開始語意更難" class="headerlink" title="停止語意比開始語意更難"></a>停止語意比開始語意更難</h3><p>「開始一個任務」通常很簡單。收到需求、建立 task、分配 worker、開始執行。真正難的是「停止一個任務」。</p>
+<p>停止不是把 process kill 掉就好。Agent 可能已經改了檔案、送出 API 請求、建立草稿、寫入資料庫、排了下一個子任務，甚至正在等待某個外部工具回應。這時候使用者按下取消，系統要回答幾個問題：哪些動作已經完成？哪些動作尚未開始？哪些動作可以 rollback？哪些需要人工確認？哪些只是停止後續，不回復既有變更？</p>
+<p>如果這些沒有定義清楚，「取消」就只是一種心理安慰。畫面上顯示任務停了，底層可能還有 worker 在跑；主任務標成 cancelled，子任務卻繼續寫檔；甚至更糟，系統把停止當成失敗，自動重試，結果使用者明明按了停，Agent 過幾分鐘又從某個角落醒來繼續動手。</p>
+<p>這種狀況在人類工作裡也很荒謬。你叫同事先不要寄那封信，他點頭說好，結果五分鐘後因為「待辦事項還在」又把信寄出去了。你不會說這個同事很自動化，你會覺得他很可怕。</p>
+<h3 id="先別急著把按鈕變灰"><a href="#先別急著把按鈕變灰" class="headerlink" title="先別急著把按鈕變灰"></a>先別急著把按鈕變灰</h3><p>假設有一批通知，第一封還在本機排隊，第二封已經交給郵件服務卻一直沒收到回覆，第三封則有服務受理的紀錄。這時我按取消。若畫面只寫「已取消三封」，我大概會很放心地把修正版三封再寄一次。然後收件人就來問我到底要看哪一版。</p>
+<p>我會把這個畫面拆成兩行，分開記錄任務和信件：</p>
+<blockquote>
+<p>任務：正在停止，還有一個子任務未回報。</p>
+<p>通知：一封已撤出佇列，一封受理結果待查，一封已受理。受理不代表送達。</p>
+</blockquote>
+<p>這裡的 <code>cancelling</code> 表示停止要求已經存下來，停止派工、封住後續寫入，並通知子任務收尾。等受控的工作都停了、舊的執行權也不能再用，才改成 <code>cancelled</code>。第二行仍然保留。查不到外部結果，就把操作編號交給值班的人查，不能拿「取消成功」把它蓋掉。</p>
+<p>連協議也要看清楚。以 <a target="_blank" rel="noopener" href="https://modelcontextprotocol.io/specification/2025-11-25/basic/utilities/cancellation">MCP 2025-11-25 的取消規格</a> 為例，一般執行中的請求收到取消通知時，對方可能早已做完而忽略通知；採用 task 機制的請求另走 <code>tasks/cancel</code>。上面那兩行是我對工作系統的要求，單靠發通知做不到。</p>
+<h3 id="故意讓一個-worker-慢半拍"><a href="#故意讓一個-worker-慢半拍" class="headerlink" title="故意讓一個 worker 慢半拍"></a>故意讓一個 worker 慢半拍</h3><p>我最想測的時間點，是 worker 已經領到工作、還沒提交的那一刻。假設它領到的任務版本是 7，取消時把版本推到 8。拿下面這個 Python 小例子，分別試試誰先到。這裡的提交只代表放進本地發送佇列，沒有真的寄信。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">simulate</span>(<span class="params">events</span>):</span><br><span class="line">    state, version, ticket = <span class="string">&#x27;running&#x27;</span>, <span class="number">7</span>, <span class="number">7</span></span><br><span class="line">    accepted = []</span><br><span class="line">    <span class="keyword">for</span> event <span class="keyword">in</span> events:</span><br><span class="line">        <span class="keyword">if</span> event == <span class="string">&#x27;cancel&#x27;</span>:</span><br><span class="line">            state, version = <span class="string">&#x27;cancelling&#x27;</span>, version + <span class="number">1</span></span><br><span class="line">        <span class="keyword">elif</span> event == <span class="string">&#x27;submit&#x27;</span> <span class="keyword">and</span> state == <span class="string">&#x27;running&#x27;</span> <span class="keyword">and</span> ticket == version:</span><br><span class="line">            accepted.append(<span class="string">&#x27;mail-A&#x27;</span>)</span><br><span class="line">    <span class="keyword">return</span> accepted</span><br><span class="line"></span><br><span class="line"><span class="keyword">assert</span> simulate([<span class="string">&#x27;cancel&#x27;</span>, <span class="string">&#x27;submit&#x27;</span>]) == []</span><br><span class="line"><span class="keyword">assert</span> simulate([<span class="string">&#x27;submit&#x27;</span>, <span class="string">&#x27;cancel&#x27;</span>]) == [<span class="string">&#x27;mail-A&#x27;</span>]</span><br></pre></td></tr></table></figure>
+
+<p>第二個測試留下的是曾經入列的紀錄。能不能撤回，要再看寄送端有沒有取走。這段程式只把兩種先後順序攤開，沒有處理併發或去重。實作時，檢查任務狀態、版本和寫入本地佇列要在同一個不能被取消操作插隊的步驟完成，例如雙方都先鎖同一筆任務，在交易裡更新。寄送端取件時也得再核對。最後一次檢查和外部受理之間仍有空檔，不能保證來得及攔下來。</p>
+<h3 id="重開之後，再看一次寄送紀錄"><a href="#重開之後，再看一次寄送紀錄" class="headerlink" title="重開之後，再看一次寄送紀錄"></a>重開之後，再看一次寄送紀錄</h3><p>我會讓測試用的郵件服務記下操作編號，刻意不回傳結果，然後取消任務、重啟 worker。重啟後要能讀回停止狀態，舊工作不能重新派發。用原編號查到已受理，就補上受理紀錄；沒辦法查，就繼續標待查。兩種情況都不該多送一封。</p>
+<p>暫停則不同，我可能還想從草稿繼續。恢復前先比對收件清單版本、內容、授權期限，任何一項變了就重新確認。已取消的任務如果要重做，我會另開一筆，沿用舊的查證紀錄，先排除已受理和結果不明的信。</p>
+<p>把工作區倒回昨天很方便，可惜收件人的信箱不在我的檢查點裡。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/%E8%87%AA%E5%8B%95%E5%8C%96/" rel="tag"># 自動化</a>
+              <a href="/tags/AI-Agent/" rel="tag"># AI Agent</a>
+              <a href="/tags/%E5%B7%A5%E4%BD%9C%E6%B5%81%E8%A8%AD%E8%A8%88/" rel="tag"># 工作流設計</a>
+              <a href="/tags/%E6%8A%80%E8%A1%93%E7%AE%A1%E7%90%86/" rel="tag"># 技術管理</a>
+              <a href="/tags/%E7%B3%BB%E7%B5%B1%E6%B2%BB%E7%90%86/" rel="tag"># 系統治理</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026062501/" rel="prev" title="品質不是報表，是流程裡的閘門">
+      <i class="fa fa-chevron-left"></i> 品質不是報表，是流程裡的閘門
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026062801/" rel="next" title="當 AI Agent 開始按結果收費，先問什麼叫完成">
+      當 AI Agent 開始按結果收費，先問什麼叫完成 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%83%8C%E6%99%AF%E5%9F%B7%E8%A1%8C%E4%B8%8D%E6%98%AF%E6%88%90%E7%86%9F%EF%BC%8C%E5%8F%AA%E6%98%AF%E7%AC%AC%E4%B8%80%E6%AD%A5"><span class="nav-number">1.</span> <span class="nav-text">背景執行不是成熟，只是第一步</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%81%9C%E6%AD%A2%E8%AA%9E%E6%84%8F%E6%AF%94%E9%96%8B%E5%A7%8B%E8%AA%9E%E6%84%8F%E6%9B%B4%E9%9B%A3"><span class="nav-number">2.</span> <span class="nav-text">停止語意比開始語意更難</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%88%E5%88%A5%E6%80%A5%E8%91%97%E6%8A%8A%E6%8C%89%E9%88%95%E8%AE%8A%E7%81%B0"><span class="nav-number">3.</span> <span class="nav-text">先別急著把按鈕變灰</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%95%85%E6%84%8F%E8%AE%93%E4%B8%80%E5%80%8B-worker-%E6%85%A2%E5%8D%8A%E6%8B%8D"><span class="nav-number">4.</span> <span class="nav-text">故意讓一個 worker 慢半拍</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%87%8D%E9%96%8B%E4%B9%8B%E5%BE%8C%EF%BC%8C%E5%86%8D%E7%9C%8B%E4%B8%80%E6%AC%A1%E5%AF%84%E9%80%81%E7%B4%80%E9%8C%84"><span class="nav-number">5.</span> <span class="nav-text">重開之後，再看一次寄送紀錄</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

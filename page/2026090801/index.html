@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="指標計算方式改版時，真正困難的不是重跑公式，而是決定新舊口徑如何共存、何時生效，以及如何保留可比較、可追溯的決策脈絡。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="換了指標算法，別讓歷史資料跟著偷偷改口">
+<meta property="og:url" content="https://maplecheng.com/page/2026090801/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="指標計算方式改版時，真正困難的不是重跑公式，而是決定新舊口徑如何共存、何時生效，以及如何保留可比較、可追溯的決策脈絡。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-09-07T21:01:46.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.970Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="可觀測性">
+<meta property="article:tag" content="技術決策">
+<meta property="article:tag" content="指標管理">
+<meta property="article:tag" content="系統設計">
+<meta property="article:tag" content="資料治理">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026090801/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>換了指標算法，別讓歷史資料跟著偷偷改口 | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026090801/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          換了指標算法，別讓歷史資料跟著偷偷改口
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-09-08 05:01:46" itemprop="dateCreated datePublished" datetime="2026-09-08T05:01:46+08:00">2026-09-08</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/%E6%8A%80%E8%A1%93%E7%AE%A1%E7%90%86/" itemprop="url" rel="index"><span itemprop="name">技術管理
+                    
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">指標計算方式改版時，真正困難的不是重跑公式，而是決定新舊口徑如何共存、何時生效，以及如何保留可比較、可追溯的決策脈絡。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>最近調整一套持續運作的分析流程時，我再次碰到一個很常見、也很容易被低估的問題：原始資料沒有變，但判讀它的算法變了。新方法確實更符合目前需求，工程上也只要換掉公式、重新計算，看起來很單純。</p>
+<p>真正麻煩的是接下來那句：「那以前的資料要不要全部重算？」這不是一個純技術問題，而是資料語意、決策責任與歷史可信度的問題。站在技術主管的位置，我的原則愈來愈明確：<strong>可以改進算法，但不能讓歷史資料在沒有留下痕跡的情況下改口。</strong></p>
+<span id="more"></span>
+
+<h2 id="原始事實沒變，解讀方式可能已經換代"><a href="#原始事實沒變，解讀方式可能已經換代" class="headerlink" title="原始事實沒變，解讀方式可能已經換代"></a>原始事實沒變，解讀方式可能已經換代</h2><p>企業系統裡有很多看似客觀的數字，其實都是計算結果。訂單風險分數、客戶健康度、設備效率、需求預測、異常等級，甚至一張管理報表裡的紅黃綠燈，都依賴某一套規則、門檻與資料窗口。</p>
+<p>當公式升級，昨天的 72 分可能變成 65 分；原本被標成「正常」的事件，重算後可能落到「注意」。這不一定代表舊算法錯了，也不表示新算法在任何時間點都更接近真相。它只代表我們改變了觀察世界的尺。</p>
+<p>問題在於，許多系統只保存最後算出的值，沒有保存使用哪一把尺。團隊看到同一張歷史圖表，以為每個時間點都能直接比較，實際上中間可能換過資料來源、門檻、權重或缺值處理。數字畫在同一條線上，語意卻已經不是同一件事。</p>
+<p>我認為這類衝突最危險的地方，不是報表突然不好看，而是它會破壞決策脈絡。當主管回頭問「當時為什麼沒有處理」，系統若只呈現今天重算後的高風險，卻拿不出當時實際看見的結果，就會用現在的知識審判過去的決策。</p>
+<h2 id="先分清楚三種資料"><a href="#先分清楚三種資料" class="headerlink" title="先分清楚三種資料"></a>先分清楚三種資料</h2><p>面對算法變更，我會先把資料拆成三層。</p>
+<p>第一層是<strong>原始觀測</strong>。例如事件時間、數量、狀態、感測值或交易紀錄。這一層應盡量保持不可變，並保留來源與品質資訊。算法更新不該改寫原始事實。</p>
+<p>第二層是<strong>計算結果</strong>。它必須帶著算法版本、參數版本、計算時間與輸入範圍。只有結果、沒有版本，就像一份報價只有總價、沒有幣別與日期，看似完整，其實無法負責。</p>
+<p>第三層是<strong>當時採取的決策</strong>。是否告警、是否核准、是否調整排程，以及由誰確認，都應保存當下所依據的結果版本。未來可以重新評估，但不能假裝當年的人已經看過今天才出現的判讀。</p>
+<p>這三層分開後，重算就不再等於覆寫。新模型可以對舊原始資料重新產生一套結果，用來研究、比較或校準；原始紀錄與當時決策則保持原貌。如此一來，歷史既能被重新理解，也不會被重新編造。</p>
+<h3 id="昨天的交易，今天才進來"><a href="#昨天的交易，今天才進來" class="headerlink" title="昨天的交易，今天才進來"></a>昨天的交易，今天才進來</h3><p>拿前面的 72 分試算。假設每天早上十點看逾期件數，從 100 分往下扣，低於 70 分才通知主管。舊版每件扣 4 分，新版扣 5 分。昨天十點系統看得到七件，今天才補登一件昨天九點就逾期的單。這下有四個答案：</p>
+<ul>
+<li>用昨天封存的七件算：舊版 72 分，新版 65 分。</li>
+<li>把補登那件也算進去：舊版 68 分，新版 60 分。</li>
+</ul>
+<p>如果只把 72 和 60 擺在一起，改公式的人大概會被問，怎麼一改就掉了十二分。可是一行程式都不改，光補登就足以讓舊版跌破門檻。要查昨天為什麼沒通知，得回到當時正式採用的 72 分，另外三格都不該補發通知。</p>
+<p>我會替每次計算存一個能取回輸入快照的編號。沒有快照而想靠明細重建，就得能分辨事件何時發生、系統何時收到，連後來改過的欄位也得找得回舊值。只剩現在這八件和昨天的分數？那我會註明「原分數有留，輸入無法完整重現」。</p>
+<h2 id="不是所有資料都該用同一種回算策略"><a href="#不是所有資料都該用同一種回算策略" class="headerlink" title="不是所有資料都該用同一種回算策略"></a>不是所有資料都該用同一種回算策略</h2><p>實務上，我通常會在三種策略中選擇。</p>
+<p><strong>只從生效日使用新算法</strong>，適合日常營運、告警與需要保留當時判讀的流程。優點是責任清楚，缺點是趨勢圖在切換點前後不能假設完全同口徑，因此介面必須明確標出版本分界。</p>
+<p><strong>保留舊結果，另外建立新版回算資料集</strong>，適合分析、模型驗證與管理報表改版。團隊可以比較新舊算法對相同原始資料的差異，但新版回算不能冒充當時正式結果。名稱、欄位與查詢入口都要說清楚，避免使用者誤用。</p>
+<p><strong>全面回算並取代舊結果</strong>，只適合舊值本來就被定義為可重建的衍生快取，而且沒有被拿來形成不可逆決策的情境。即便如此，也應保留版本、變更紀錄與可復現方式，而不是跑完批次就把舊世界抹掉。</p>
+<p>判斷關鍵不在資料量，而在用途。若數字曾被拿來觸發付款、停機、核准、考核或對外承諾，它就不只是分析素材，而是業務證據。這類資料的改寫門檻應該比一般 dashboard 高得多。</p>
+<h2 id="切換算法，也需要一次正式上線"><a href="#切換算法，也需要一次正式上線" class="headerlink" title="切換算法，也需要一次正式上線"></a>切換算法，也需要一次正式上線</h2><p>很多團隊會替 API、資料庫 schema 與應用程式版本做發布管理，卻把指標公式當成報表裡的一段小邏輯。這是我認為最需要改掉的習慣。</p>
+<p>一個會影響排序、告警或決策的指標，至少應有以下資訊：</p>
+<ul>
+<li>穩定的指標定義與業務用途</li>
+<li>算法及參數版本</li>
+<li>生效時間與適用範圍</li>
+<li>原始輸入與缺值處理規則</li>
+<li>新舊版本的差異測試</li>
+<li>是否回算、回算資料放在哪裡</li>
+<li>對下游報表、流程與自動化的影響</li>
+<li>出現異常時的回復方式</li>
+</ul>
+<p>正式切換前，我也偏好先做一段時間的 shadow run：新舊算法同時運算，但只有舊版驅動正式流程。這段期間不是只比較平均分數，而要看分類翻轉了多少、哪些族群受影響、告警量是否暴增、人工覆判是否改善，以及下游系統能不能正確辨識版本。</p>
+<p>如果差異大到連業務人員都無法解釋，就不應急著切換。更準的模型若讓現場失去理解與信任，落地效果未必比較好。</p>
+<h2 id="好的歷史資料，應該容許我們改變看法"><a href="#好的歷史資料，應該容許我們改變看法" class="headerlink" title="好的歷史資料，應該容許我們改變看法"></a>好的歷史資料，應該容許我們改變看法</h2><p>資料治理不是要求算法永遠不變。相反地，算法會進步、門檻會調整、業務定義也會成熟。真正重要的是，系統能不能同時回答兩個問題：<strong>我們現在怎麼看這筆資料，以及我們當時是怎麼看的。</strong></p>
+<p>前者讓組織持續改善，後者讓決策可以被追溯。兩者都保留，團隊才有辦法誠實比較新方法是否真的更好，而不是靠覆寫歷史製造一條看似平滑的進步曲線。</p>
+<p>我現在遇到指標改版時，不會先問「重算要跑多久」，而會先問：「這個數字過去被誰拿來做過什麼決定？」答案決定了它是一份可以重建的分析產物，還是一段必須保留原貌的業務證據。</p>
+<p>公式改掉很容易。讓新舊世界交接得清楚，才是系統真正成熟的地方。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/%E7%B3%BB%E7%B5%B1%E8%A8%AD%E8%A8%88/" rel="tag"># 系統設計</a>
+              <a href="/tags/%E8%B3%87%E6%96%99%E6%B2%BB%E7%90%86/" rel="tag"># 資料治理</a>
+              <a href="/tags/%E5%8F%AF%E8%A7%80%E6%B8%AC%E6%80%A7/" rel="tag"># 可觀測性</a>
+              <a href="/tags/%E6%8C%87%E6%A8%99%E7%AE%A1%E7%90%86/" rel="tag"># 指標管理</a>
+              <a href="/tags/%E6%8A%80%E8%A1%93%E6%B1%BA%E7%AD%96/" rel="tag"># 技術決策</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026090701/" rel="prev" title="AI 可以理解現場指令，但不能直接接管控制迴路">
+      <i class="fa fa-chevron-left"></i> AI 可以理解現場指令，但不能直接接管控制迴路
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026090901/" rel="next" title="開啟陌生專案時，Git 背景程序比信任提示更早嗎？">
+      開啟陌生專案時，Git 背景程序比信任提示更早嗎？ <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8E%9F%E5%A7%8B%E4%BA%8B%E5%AF%A6%E6%B2%92%E8%AE%8A%EF%BC%8C%E8%A7%A3%E8%AE%80%E6%96%B9%E5%BC%8F%E5%8F%AF%E8%83%BD%E5%B7%B2%E7%B6%93%E6%8F%9B%E4%BB%A3"><span class="nav-number">1.</span> <span class="nav-text">原始事實沒變，解讀方式可能已經換代</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%88%E5%88%86%E6%B8%85%E6%A5%9A%E4%B8%89%E7%A8%AE%E8%B3%87%E6%96%99"><span class="nav-number">2.</span> <span class="nav-text">先分清楚三種資料</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%98%A8%E5%A4%A9%E7%9A%84%E4%BA%A4%E6%98%93%EF%BC%8C%E4%BB%8A%E5%A4%A9%E6%89%8D%E9%80%B2%E4%BE%86"><span class="nav-number">2.1.</span> <span class="nav-text">昨天的交易，今天才進來</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%8D%E6%98%AF%E6%89%80%E6%9C%89%E8%B3%87%E6%96%99%E9%83%BD%E8%A9%B2%E7%94%A8%E5%90%8C%E4%B8%80%E7%A8%AE%E5%9B%9E%E7%AE%97%E7%AD%96%E7%95%A5"><span class="nav-number">3.</span> <span class="nav-text">不是所有資料都該用同一種回算策略</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%88%87%E6%8F%9B%E7%AE%97%E6%B3%95%EF%BC%8C%E4%B9%9F%E9%9C%80%E8%A6%81%E4%B8%80%E6%AC%A1%E6%AD%A3%E5%BC%8F%E4%B8%8A%E7%B7%9A"><span class="nav-number">4.</span> <span class="nav-text">切換算法，也需要一次正式上線</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%A5%BD%E7%9A%84%E6%AD%B7%E5%8F%B2%E8%B3%87%E6%96%99%EF%BC%8C%E6%87%89%E8%A9%B2%E5%AE%B9%E8%A8%B1%E6%88%91%E5%80%91%E6%94%B9%E8%AE%8A%E7%9C%8B%E6%B3%95"><span class="nav-number">5.</span> <span class="nav-text">好的歷史資料，應該容許我們改變看法</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

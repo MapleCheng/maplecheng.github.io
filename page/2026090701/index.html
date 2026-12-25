@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="當自然語言開始驅動機器人與現場設備，真正的架構重點不是模型聽不聽得懂，而是如何把意圖轉成受驗證、可模擬、可核准、可追溯的確定性控制。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AI 可以理解現場指令，但不能直接接管控制迴路">
+<meta property="og:url" content="https://maplecheng.com/page/2026090701/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="當自然語言開始驅動機器人與現場設備，真正的架構重點不是模型聽不聽得懂，而是如何把意圖轉成受驗證、可模擬、可核准、可追溯的確定性控制。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-09-06T21:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.970Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="AI Agent">
+<meta property="article:tag" content="OT 安全">
+<meta property="article:tag" content="工業 AI">
+<meta property="article:tag" content="智慧製造">
+<meta property="article:tag" content="系統架構">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026090701/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>AI 可以理解現場指令，但不能直接接管控制迴路 | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026090701/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          AI 可以理解現場指令，但不能直接接管控制迴路
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-09-07 05:00:00" itemprop="dateCreated datePublished" datetime="2026-09-07T05:00:00+08:00">2026-09-07</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/%E6%8A%80%E8%A1%93%E7%AE%A1%E7%90%86/" itemprop="url" rel="index"><span itemprop="name">技術管理
+                    
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">當自然語言開始驅動機器人與現場設備，真正的架構重點不是模型聽不聽得懂，而是如何把意圖轉成受驗證、可模擬、可核准、可追溯的確定性控制。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>最近看到愈來愈多工業 AI 展示：人只要寫一句話、說一段需求，Agent 就能理解意圖，安排機器人備料、調整作業順序，甚至串起視覺檢測與品質系統。這些展示很有吸引力，也確實指出了現場操作介面的下一步。</p>
+<p>但站在技術主管的角度，我第一個想到的不是「模型終於能控制設備」，而是：<strong>我們必須更清楚地把理解意圖與控制設備分成兩件事。AI 可以站在控制流程前面，卻不該直接變成控制迴路。</strong></p>
+<span id="more"></span>
+
+<h2 id="自然語言適合表達意圖，不適合直接驅動動作"><a href="#自然語言適合表達意圖，不適合直接驅動動作" class="headerlink" title="自然語言適合表達意圖，不適合直接驅動動作"></a>自然語言適合表達意圖，不適合直接驅動動作</h2><p>現場工作本來就充滿自然語言。領班會說「先補這批急單的料」、「這個瑕疵先隔離，不要往下一站送」，維修人員也會用照片、手寫註記或口頭描述交代狀況。要求每一個人都先學會複雜操作介面，才有辦法把意圖交給系統，確實是一種摩擦。</p>
+<p>AI 很適合消除這段摩擦。它能把口語裡省略的主詞補出來，辨識工單、物料、站點與優先順序，也能在資訊不足時追問。問題在於，自然語言天生允許模糊，控制系統卻不能。</p>
+<p>「先處理急的」在人類對話裡很自然，但系統仍要知道急是依交期、停線風險，還是客戶等級；「把這批移過去」也必須確認是哪一批、移到哪裡、目前是否允許移轉。模型若把一句話直接翻成設備命令，等於把語意推測當成已核准的操作參數。</p>
+<p>聊天回答猜錯，通常只是答非所問；設備動作猜錯，可能造成碰撞、混料、品質失控或人員風險。兩者不能用同一套容錯觀念。</p>
+<h2 id="中間需要一份可驗證的結構化任務"><a href="#中間需要一份可驗證的結構化任務" class="headerlink" title="中間需要一份可驗證的結構化任務"></a>中間需要一份可驗證的結構化任務</h2><p>我認為比較穩健的做法，是讓 AI 的交付物停在「結構化任務」，而不是停在自由文字，也不是直接下控制命令。</p>
+<p>我會讓模型填候選任務的對象、動作、數量、來源與目的位置，缺資料就留待確認。至於有效時間、前置條件、禁止條件、完成定義和核准層級，則由後端依工單、身分與現行規則決定。模型就算多填了一欄「主管已同意」，也不能拿來當核准紀錄。</p>
+<p>例如，任務說要搬運某批物料，驗證層應自行確認物料身分、庫位狀態、設備能力、路徑是否可用、安全區域是否有人、上游品質狀態是否允許放行。任何必要欄位不完整，任務就不能靠模型「合理補完」後繼續執行。</p>
+<p>這個分層很像編譯器。自然語言是高階意圖，結構化任務是中間表示，設備命令則是目標碼。高階語言不會跳過型別檢查與編譯，直接以猜測出的機器碼執行；工業 Agent 更不應該。</p>
+<h2 id="執行前先證明這個動作可以發生"><a href="#執行前先證明這個動作可以發生" class="headerlink" title="執行前先證明這個動作可以發生"></a>執行前先證明這個動作可以發生</h2><p>只有 schema 正確仍不夠。現場狀態會變，五分鐘前可行的路徑，現在可能已被占用；原本正常的物料，也可能剛被品質系統鎖定。因此安全驗證不能只在 Agent 產生計畫時做一次，而要在真正執行前重新確認。</p>
+<p>我會把流程拆成幾個清楚階段：</p>
+<ol>
+<li><strong>語意解析</strong>：把文字、語音或影像中的意圖轉成候選任務。</li>
+<li><strong>資料補全</strong>：從工單、物料、設備與權限資料中取得可驗證事實。</li>
+<li><strong>規則驗證</strong>：檢查安全條件、狀態轉移、職責分離與操作範圍。</li>
+<li><strong>模擬或預演</strong>：確認路徑、資源衝突與預期結果，產生人看得懂的預覽。</li>
+<li><strong>核准判定</strong>：由授權系統依規則決定是否需要人工覆核，核准紀錄綁定本次任務版本。</li>
+<li><strong>確定性執行</strong>：由既有控制層依明確參數執行，不讓模型在途中臨時改寫安全邏輯。</li>
+<li><strong>結果回讀</strong>：確認設備狀態、品質結果與業務系統紀錄一致，失敗時進入可控的復原流程。</li>
+</ol>
+<p>我會先拿不接設備的測試環境，問一句：「主管核准的是哪一趟？」假設這批料從 A 庫送到 B 站，第一版已核准，品質也放行，預期能進入待派工清單。現在只把目的地換成 C 站，工單號碼不變。第二版要重新驗證、重新送核，待派工清單裡不能多出一趟去 C 站的任務，已被取代的第一版也不能再派。</p>
+<p>再試一次，這回目的地沒改，但品管在核准後鎖住了這批料。派工前即使查到原核准紀錄，仍得擋下來，並留下「品質鎖定」而非「未核准」。兩種情況都沒派車，該找的人可完全不同。</p>
+<p>這只能驗到派工軟體的判斷。現場的安全功能要另外做風險評估與驗證，不能拿這份測試代替。關於 OT 系統特有的安全、可靠性與效能需求，可以參考 <a target="_blank" rel="noopener" href="https://csrc.nist.gov/pubs/sp/800/82/r3/final">NIST SP 800-82 Rev. 3</a>。</p>
+<h2 id="AI-推論與確定性控制必須隔離"><a href="#AI-推論與確定性控制必須隔離" class="headerlink" title="AI 推論與確定性控制必須隔離"></a>AI 推論與確定性控制必須隔離</h2><p>工業現場裡，生成式 AI 與 PLC、機器人控制器、即時 MCU 承擔的是不同責任。前者擅長處理模糊意圖、非結構化資料與例外說明；後者擅長在明確時序與安全限制下重複執行。</p>
+<p>我不會要求模型保證毫秒級反應，也不會讓控制器理解充滿省略的口語。比較合理的架構，是讓 AI inference 處在非即時的協調層，產生候選計畫與參數；安全聯鎖、速度限制、急停、碰撞避免與最終狀態轉移，仍由可驗證的確定性系統掌握。</p>
+<p>即使模型服務中斷、回應延遲或產生不合法輸出，現場控制也應維持安全狀態。這就是故障隔離：AI 可以讓流程更聰明，但不能讓原本穩定的控制層跟著模型一起變得不可預測。</p>
+<h2 id="稽核不能只保存一句「使用者要求」"><a href="#稽核不能只保存一句「使用者要求」" class="headerlink" title="稽核不能只保存一句「使用者要求」"></a>稽核不能只保存一句「使用者要求」</h2><p>當自然語言進入執行流程，事後追查不能只留下原始句子。因為真正造成動作的，是系統如何理解那句話、補了哪些資料、套用了哪一版規則，以及誰核准了最後參數。</p>
+<p>每次執行至少應保留原始輸入、模型與提示版本、結構化任務、資料來源、驗證結果、模擬摘要、核准身分、實際下發命令與設備回報。若人工修正了 Agent 的解析，也應把差異留下來，作為後續評測資料，而不是偷偷改完就算了。</p>
+<p>這些紀錄不只是出事後究責。它們能回答更有價值的問題：哪些語句最常被誤解？哪些欄位總要人工補？哪類任務雖然通過規則，卻經常在現場被否決？有了這些資料，團隊才知道下一步該改模型、介面、主資料，還是作業流程。</p>
+<h2 id="好的工業-Agent，是翻譯與協調層"><a href="#好的工業-Agent，是翻譯與協調層" class="headerlink" title="好的工業 Agent，是翻譯與協調層"></a>好的工業 Agent，是翻譯與協調層</h2><p>我很看好自然語言成為工業系統的新入口。它能降低訓練成本，讓現場更快表達例外，也能把分散在工單、影像、品質與設備資料裡的脈絡整理成可行動的任務。</p>
+<p>但入口愈自然，底層就愈需要嚴謹。AI 的角色應該是把人的意圖翻譯成可驗證的結構，協調跨系統資訊，並在執行前把風險與影響說清楚；它不需要，也不應該取代最後那層確定性控制。</p>
+<p>真正成熟的工業 Agent，不是讓一句模糊指令神奇地變成機器動作，而是讓這句話經過解析、補全、驗證、模擬、核准與回讀後，成為一個現場敢執行、出了問題查得到、必要時停得下來的任務。</p>
+<p>模型負責理解世界，控制系統負責守住現實。這條線畫得愈清楚，AI 才愈有機會真正走進工廠，而不是只停在展示影片裡。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/AI-Agent/" rel="tag"># AI Agent</a>
+              <a href="/tags/%E6%99%BA%E6%85%A7%E8%A3%BD%E9%80%A0/" rel="tag"># 智慧製造</a>
+              <a href="/tags/%E7%B3%BB%E7%B5%B1%E6%9E%B6%E6%A7%8B/" rel="tag"># 系統架構</a>
+              <a href="/tags/%E5%B7%A5%E6%A5%AD-AI/" rel="tag"># 工業 AI</a>
+              <a href="/tags/OT-%E5%AE%89%E5%85%A8/" rel="tag"># OT 安全</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026090601/" rel="prev" title="AI 助理不要只當一個會說話的儀表板">
+      <i class="fa fa-chevron-left"></i> AI 助理不要只當一個會說話的儀表板
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026090801/" rel="next" title="換了指標算法，別讓歷史資料跟著偷偷改口">
+      換了指標算法，別讓歷史資料跟著偷偷改口 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%87%AA%E7%84%B6%E8%AA%9E%E8%A8%80%E9%81%A9%E5%90%88%E8%A1%A8%E9%81%94%E6%84%8F%E5%9C%96%EF%BC%8C%E4%B8%8D%E9%81%A9%E5%90%88%E7%9B%B4%E6%8E%A5%E9%A9%85%E5%8B%95%E5%8B%95%E4%BD%9C"><span class="nav-number">1.</span> <span class="nav-text">自然語言適合表達意圖，不適合直接驅動動作</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%AD%E9%96%93%E9%9C%80%E8%A6%81%E4%B8%80%E4%BB%BD%E5%8F%AF%E9%A9%97%E8%AD%89%E7%9A%84%E7%B5%90%E6%A7%8B%E5%8C%96%E4%BB%BB%E5%8B%99"><span class="nav-number">2.</span> <span class="nav-text">中間需要一份可驗證的結構化任務</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9F%B7%E8%A1%8C%E5%89%8D%E5%85%88%E8%AD%89%E6%98%8E%E9%80%99%E5%80%8B%E5%8B%95%E4%BD%9C%E5%8F%AF%E4%BB%A5%E7%99%BC%E7%94%9F"><span class="nav-number">3.</span> <span class="nav-text">執行前先證明這個動作可以發生</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#AI-%E6%8E%A8%E8%AB%96%E8%88%87%E7%A2%BA%E5%AE%9A%E6%80%A7%E6%8E%A7%E5%88%B6%E5%BF%85%E9%A0%88%E9%9A%94%E9%9B%A2"><span class="nav-number">4.</span> <span class="nav-text">AI 推論與確定性控制必須隔離</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%A8%BD%E6%A0%B8%E4%B8%8D%E8%83%BD%E5%8F%AA%E4%BF%9D%E5%AD%98%E4%B8%80%E5%8F%A5%E3%80%8C%E4%BD%BF%E7%94%A8%E8%80%85%E8%A6%81%E6%B1%82%E3%80%8D"><span class="nav-number">5.</span> <span class="nav-text">稽核不能只保存一句「使用者要求」</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%A5%BD%E7%9A%84%E5%B7%A5%E6%A5%AD-Agent%EF%BC%8C%E6%98%AF%E7%BF%BB%E8%AD%AF%E8%88%87%E5%8D%94%E8%AA%BF%E5%B1%A4"><span class="nav-number">6.</span> <span class="nav-text">好的工業 Agent，是翻譯與協調層</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

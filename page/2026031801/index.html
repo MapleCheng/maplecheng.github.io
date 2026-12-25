@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="我以為刪掉 .gitmodules 裡的一段就能停止追蹤，結果卡在 Git index 的 160000。用一次上下游合併的經驗，分清本機停用、移除 gitlink 和整個專案移除子模組。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Git Submodule 踩坑血淚史：當 .claude 目錄開始鬧彆扭">
+<meta property="og:url" content="https://maplecheng.com/page/2026031801/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="我以為刪掉 .gitmodules 裡的一段就能停止追蹤，結果卡在 Git index 的 160000。用一次上下游合併的經驗，分清本機停用、移除 gitlink 和整個專案移除子模組。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-03-18T01:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.964Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="git">
+<meta property="article:tag" content="submodule">
+<meta property="article:tag" content="踩坑經驗">
+<meta property="article:tag" content="開發流程">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026031801/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>Git Submodule 踩坑血淚史：當 .claude 目錄開始鬧彆扭 | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026031801/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Git Submodule 踩坑血淚史：當 .claude 目錄開始鬧彆扭
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-03-18 09:00:00" itemprop="dateCreated datePublished" datetime="2026-03-18T09:00:00+08:00">2026-03-18</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/develop/" itemprop="url" rel="index"><span itemprop="name">
+                      程式開發
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">我以為刪掉 .gitmodules 裡的一段就能停止追蹤，結果卡在 Git index 的 160000。用一次上下游合併的經驗，分清本機停用、移除 gitlink 和整個專案移除子模組。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>事情是這樣的。昨天我花了一整天跟 Git submodule 搏鬥，只因為一個看似無害的 <code>.claude</code> 目錄。</p>
+<p>聽起來很簡單對吧？不就是個目錄嘛，刪掉就好。結果一動就炸了，整個 merge 過程讓我懷疑人生。</p>
+<span id="more"></span>
+
+<h3 id="我刪了設定，怎麼還看得到-160000？"><a href="#我刪了設定，怎麼還看得到-160000？" class="headerlink" title="我刪了設定，怎麼還看得到 160000？"></a>我刪了設定，怎麼還看得到 160000？</h3><p>當時上游把 <code>.claude</code> 做成 submodule，下游專案卻不想跟著指定它的版本。每次合併看到這個路徑，我就想把它從 <code>.gitmodules</code> 裡拿掉。好，真的拿掉了，結果 Git 還是認得它。</p>
+<p>我試過 <code>git rm</code>、<code>git submodule deinit</code>，甚至去動 index，愈弄愈亂。回頭看，最蠢的是我一直在換指令，卻沒先問一句：到底是我這台電腦不要這個目錄，還是所有拿到下游分支的人都不該再拿到這個版本指標？</p>
+<p>現在碰到一樣的狀況，我會先在主專案根目錄看三個地方：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">git ls-tree HEAD -- .claude</span><br><span class="line">git ls-files --stage -- .claude</span><br><span class="line">git diff --cached -- .gitmodules .claude</span><br></pre></td></tr></table></figure>
+
+<p>第一行看目前的提交，第二行看準備提交的 index，第三行把差異攤開。正常未衝突的子模組在第二行會看到 <code>160000</code>、一串物件 ID、階段 <code>0</code> 和路徑。那一筆叫 gitlink，記的是子專案的 commit，主專案並沒有把裡面的檔案逐一收進來。</p>
+<p><code>.gitmodules</code> 則把名稱對到路徑和來源。只刪設定，版本指標還在。反過來，只留設定，也沒告訴 Git 該取哪一版。難怪我一直改錯地方。</p>
+<h3 id="三種「不要」，代價差很多"><a href="#三種「不要」，代價差很多" class="headerlink" title="三種「不要」，代價差很多"></a>三種「不要」，代價差很多</h3><ul>
+<li>只有我暫時不用：新的工作副本可以不初始化它。已經初始化的話，先保存子模組裡的變更與本機檔案，再評估 <code>git submodule deinit -- .claude</code>。它會清空子模組工作目錄，不是單純關掉提示。</li>
+<li>整個專案都不用：先確認其他人和建置流程沒有依賴，在乾淨副本用 <code>git rm -- .claude</code>，檢查對應設定和 gitlink 是否一起移除，再決定要不要提交。被忽略的檔案也要另外備份。</li>
+<li>我們當時的下游：想留本機檔案，也刻意保留上游設定，只拿掉版本指標。這是特殊取捨，會留下一段沒有配對的設定，不能當成標準移除流程。</li>
+</ul>
+<p>第三種情況，在沒有未解衝突、子模組乾淨且指向預期版本的測試副本，可以這樣看：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">git <span class="built_in">rm</span> --cached -- .claude</span><br><span class="line">git diff --cached --summary</span><br><span class="line">git ls-files --stage -- .claude</span><br></pre></td></tr></table></figure>
+
+<p>預期摘要有 <code>delete mode 160000 .claude</code>，最後一行沒有輸出，本機目錄仍在。這時候只是暫存刪除，還沒改到 HEAD。若要避免把本機目錄加回去，可以再評估忽略規則；光改 <code>.gitignore</code> 對原本已追蹤的 gitlink 沒用。</p>
+<h3 id="最會騙我的，就是自己那台還能-build"><a href="#最會騙我的，就是自己那台還能-build" class="headerlink" title="最會騙我的，就是自己那台還能 build"></a>最會騙我的，就是自己那台還能 build</h3><p>當時合併後建置過了，我總算能收工。可是原來的工作目錄還在啊！如果建置偷偷用到裡面的檔案，換一台乾淨的機器才會知道。</p>
+<p>用兩個空白測試 repo 就能重現差別：主專案先加入子模組，從這個共同版本分岔。一邊提交剛才的暫存刪除，重新 clone 這一邊，跑 <code>git submodule update --init</code>，光靠留下的設定不會取回那個目錄。接著應該在這份乾淨副本跑自己的建置。</p>
+<p>另一邊讓子模組多一個 commit，主專案也提交新的指標。兩邊再合併，這個例子就會碰到 <code>modify/delete</code>。先用 <code>git ls-files -u -- .claude</code> 看衝突，再確認上游有沒有新增依賴。保留設定可沒買到一張免衝突保證書。😂</p>
+<p>想核對這幾個動作的差別，可以對照 Git 的 <a target="_blank" rel="noopener" href="https://git-scm.com/docs/gitsubmodules">submodule 狀態說明</a>和 <a target="_blank" rel="noopener" href="https://git-scm.com/docs/git-rm">git rm 對子模組的處理</a>。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/git/" rel="tag"># git</a>
+              <a href="/tags/%E8%B8%A9%E5%9D%91%E7%B6%93%E9%A9%97/" rel="tag"># 踩坑經驗</a>
+              <a href="/tags/%E9%96%8B%E7%99%BC%E6%B5%81%E7%A8%8B/" rel="tag"># 開發流程</a>
+              <a href="/tags/submodule/" rel="tag"># submodule</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026031501/" rel="prev" title="多 Agent 開發怎麼交接？建立 PR 後斷線，下一個人先查什麼">
+      <i class="fa fa-chevron-left"></i> 多 Agent 開發怎麼交接？建立 PR 後斷線，下一個人先查什麼
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026031802/" rel="next" title="用 Python 自動產出 Notion 工時報表：告別手動複製貼上">
+      用 Python 自動產出 Notion 工時報表：告別手動複製貼上 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%88%91%E5%88%AA%E4%BA%86%E8%A8%AD%E5%AE%9A%EF%BC%8C%E6%80%8E%E9%BA%BC%E9%82%84%E7%9C%8B%E5%BE%97%E5%88%B0-160000%EF%BC%9F"><span class="nav-number">1.</span> <span class="nav-text">我刪了設定，怎麼還看得到 160000？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E7%A8%AE%E3%80%8C%E4%B8%8D%E8%A6%81%E3%80%8D%EF%BC%8C%E4%BB%A3%E5%83%B9%E5%B7%AE%E5%BE%88%E5%A4%9A"><span class="nav-number">2.</span> <span class="nav-text">三種「不要」，代價差很多</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9C%80%E6%9C%83%E9%A8%99%E6%88%91%E7%9A%84%EF%BC%8C%E5%B0%B1%E6%98%AF%E8%87%AA%E5%B7%B1%E9%82%A3%E5%8F%B0%E9%82%84%E8%83%BD-build"><span class="nav-number">3.</span> <span class="nav-text">最會騙我的，就是自己那台還能 build</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

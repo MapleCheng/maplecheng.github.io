@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="讓 AI 依問題組合企業系統畫面很有吸引力，但金額與單據狀態不必經過模型重新生成。我會把視圖選擇、資料查詢與元件呈現分開，保留資料版本及操作授權，讓動態介面仍然能被查核。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AI 可以選畫面，但帳上的金額別讓它重寫">
+<meta property="og:url" content="https://maplecheng.com/page/2026110401/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="讓 AI 依問題組合企業系統畫面很有吸引力，但金額與單據狀態不必經過模型重新生成。我會把視圖選擇、資料查詢與元件呈現分開，保留資料版本及操作授權，讓動態介面仍然能被查核。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-11-03T21:01:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.971Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="AI Agent">
+<meta property="article:tag" content="ERP">
+<meta property="article:tag" content="介面設計">
+<meta property="article:tag" content="系統架構">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026110401/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>AI 可以選畫面，但帳上的金額別讓它重寫 | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026110401/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          AI 可以選畫面，但帳上的金額別讓它重寫
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-11-04 05:01:00" itemprop="dateCreated datePublished" datetime="2026-11-04T05:01:00+08:00">2026-11-04</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/ai/" itemprop="url" rel="index"><span itemprop="name">
+                      人工智慧
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">讓 AI 依問題組合企業系統畫面很有吸引力，但金額與單據狀態不必經過模型重新生成。我會把視圖選擇、資料查詢與元件呈現分開，保留資料版本及操作授權，讓動態介面仍然能被查核。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>最近整理 AI 介面的設計方向，我對一種分工很有興趣：使用者說出想看的問題，模型替他選合適的畫面，正式資料則由系統直接呈現。省掉找選單、設篩選條件的時間，又不必把整套企業系統改成聊天視窗。</p>
+<p>但站在技術主管的位置，我會先劃一條線。模型可以建議看哪些訂單、用什麼方式比較；帳上的金額、幣別與核准狀態，我不希望它讀過一遍之後，再憑生成能力抄回畫面。以下是我會採用的架構取捨，不是已上線的成果報告。</p>
+<span id="more"></span>
+
+<h3 id="看起來像系統欄位，就會被當成系統資料"><a href="#看起來像系統欄位，就會被當成系統資料" class="headerlink" title="看起來像系統欄位，就會被當成系統資料"></a>看起來像系統欄位，就會被當成系統資料</h3><p>假設使用者問：「把還沒處理完的採購單整理給我，順便標出需要注意的項目。」最直覺的實作，是查出資料後全部交給模型，請它回傳一張漂亮的卡片。</p>
+<p>這樣做的麻煩不只在算錯。模型可能省略幣別，把未核准寫成處理中，或將部分收貨簡化為已收貨。每句話單看都像合理摘要，放進有框線、有圖示的欄位後，使用者卻很容易把它當成正式狀態。</p>
+<p>純文字回答通常還會讓人保留一點懷疑。長得像原系統的介面，反而容易借到原系統的可信度。我在意的是這個落差：畫面越像正式功能，資料來源就越不能含糊。</p>
+<p>因此，同一張卡片裡，我會把「系統紀錄」與「AI 提醒」明確分開。前者直接綁定資料，後者可以解釋或提出疑點，但不能悄悄取代原欄位。</p>
+<h3 id="讓模型交出視圖意圖，不要交出一整張帳單"><a href="#讓模型交出視圖意圖，不要交出一整張帳單" class="headerlink" title="讓模型交出視圖意圖，不要交出一整張帳單"></a>讓模型交出視圖意圖，不要交出一整張帳單</h3><p>我偏好的做法，是讓模型選擇受支援的視圖類型，以及有限的查詢條件。例如採購待辦清單、交期比較或異常明細，而不是讓它自由產生 HTML，再把所有數值填進去。</p>
+<p>這份視圖要求仍然是不可信輸入。後端要檢查篩選條件是否合法，依登入身分決定可讀範圍，限制筆數與查詢成本。模型填了一個公司代碼，不表示它就有資格查那家公司。</p>
+<p>通過驗證後，資料服務取得正式紀錄，交給預先定義的元件顯示。金額格式、幣別、小數位與狀態標籤，由可測試的程式處理；涉及業務計算時，也由有明確口徑的服務負責。</p>
+<pre class="mermaid" style="text-align: center;">
+            
+            flowchart TD
+  A[使用者問題] --> B[模型提出視圖與條件]
+  B --> C[後端驗證條件與資料權限]
+  C --> D[資料服務查詢正式紀錄]
+  D --> E[固定元件呈現欄位]
+  D --> F[必要摘錄供 AI 分析]
+  F --> G[獨立標示的建議區]
+          </pre>
+
+<p>這裡的固定元件，指的是行為和資料契約受控，不是版面永遠不能變。排列方式可以有彈性，資料該怎麼解讀不能跟著模型心情變。</p>
+<h3 id="數字沒有抄錯，也可能回答錯問題"><a href="#數字沒有抄錯，也可能回答錯問題" class="headerlink" title="數字沒有抄錯，也可能回答錯問題"></a>數字沒有抄錯，也可能回答錯問題</h3><p>把數字直接綁定後端，還不算做完。假如使用者問的是全部逾期待辦，模型卻只選了某個部門，畫面上的每一筆都正確，整體答案依然有誤導性。</p>
+<p>所以我會讓查詢範圍留在畫面上：公司別、日期條件、狀態，以及是否只顯示部分結果。資料載入失敗、沒有查詢權限、查到零筆，也要有不同的呈現，不能全部變成「目前沒有待辦」。</p>
+<p>這也會影響摘要的用字。資料只取回第一頁，AI 就不能說「所有單據都正常」。需要總數或合計時，應由後端在相同條件下計算，並說清楚統計範圍。</p>
+<h3 id="拿三張採購單，試著把卡片問倒"><a href="#拿三張採購單，試著把卡片問倒" class="headerlink" title="拿三張採購單，試著把卡片問倒"></a>拿三張採購單，試著把卡片問倒</h3><p>「還沒處理完」是等我核准，還是等廠商把貨送齊？如果產品沒約定，我會讓使用者選。假設這張卡片只看未結案的單，沒有退貨或取消，下面金額都是整張單的原幣金額：</p>
+<ul>
+<li>A：待核准，訂 10 件，收 0 件，TWD 300。</li>
+<li>B：已核准，訂 10 件，收 6 件，USD 100。</li>
+<li>C：已核准，訂 5 件，收 0 件，TWD 100。</li>
+</ul>
+<p>選「待核准」只該看到 A。切到「已核准、尚未收齊」，第一頁只放一筆，假設顯示 B。這時候我會看兩個地方：翻到下一頁有沒有 C？第一頁的全查詢小計能不能同時看到 USD 100 和 TWD 100？沒有約定匯率來源、日期和換算幣別，就別冒出一個合計 200。</p>
+<p>再追問一句：「B 還有多少錢的貨沒到？」差四件沒錯，但這十件可能有不同單價。只拿得到單頭金額，就算程式精準地算出 USD 40，我也會退件。要回答這題，得再取得各明細的未收量、單價和計價規則。</p>
+<h3 id="畫面上的「現在」，要有可查的時間點"><a href="#畫面上的「現在」，要有可查的時間點" class="headerlink" title="畫面上的「現在」，要有可查的時間點"></a>畫面上的「現在」，要有可查的時間點</h3><p>企業資料會變。使用者開著卡片去接電話，回來時單據可能已被另一個人核准。就算畫面最初完全正確，也不能假定它一直正確。</p>
+<p>我會讓資料回應帶上取得時間及必要的版本資訊。AI 建議若依某個資料快照產生，也要能對回那份快照；更新了正式欄位，舊建議就應重新評估或標示過期，不能讓新金額搭配舊結論繼續留著。</p>
+<p>尤其同一個畫面若同時取用訂單、收貨和庫存服務，各區塊未必來自同一時間點。拿不到一致快照時，應坦白交代更新差異，避免用一個籠統的「即時資料」掩蓋限制。</p>
+<p>不必每個欄位旁邊都塞滿技術資訊。一般畫面可以簡潔，但使用者需要查核時，應找得到來源紀錄、查詢條件與資料時間。</p>
+<h3 id="看得到按鈕，不代表可以直接執行"><a href="#看得到按鈕，不代表可以直接執行" class="headerlink" title="看得到按鈕，不代表可以直接執行"></a>看得到按鈕，不代表可以直接執行</h3><p>動態介面很容易順手加上「核准」「通知」「結案」。我會把這件事另外處理，不讓模型產生的按鈕名稱變成執行授權。</p>
+<p>元件只能引用已登錄的業務動作。點擊之後，後端仍要重新確認操作者權限、單據版本與當下狀態；不能因為卡片生成時符合條件，就跳過提交時的檢查。模型也不應自行指定任意 URL 或程式碼作為按鈕行為。</p>
+<p>遇到版本衝突，我寧願讓畫面請使用者重新檢視，也不要替他默默套用最新資料後繼續核准。人剛才同意的內容，可能已經不是現在準備執行的內容。</p>
+<p>這些規則看起來很傳統。對，因為換成 AI 介面之後，交易本身並沒有變得比較不需要負責。</p>
+<h3 id="第一版，我會先做一張唯讀卡片"><a href="#第一版，我會先做一張唯讀卡片" class="headerlink" title="第一版，我會先做一張唯讀卡片"></a>第一版，我會先做一張唯讀卡片</h3><p>如果要開始試作，我會選一個查詢範圍小、欄位語意清楚的唯讀場景。先不追求模型能自由排出所有畫面，只讓它在少數視圖中選擇，再觀察使用者是否真的少花時間找資料。</p>
+<p>驗收時，我想看到的不只是截圖。要能逐欄比對後端資料，測試空值、不同幣別、未知狀態、分頁與權限不足，也要刻意給模型一個不支援的視圖要求，確認系統會拒絕或退回安全的既有畫面。</p>
+<p>AI 建議則另外檢查：有沒有超出資料範圍，有沒有把推測寫成已確認的異常，來源更新後是否還引用舊值。這些都比卡片顏色是否討喜更早影響信任。</p>
+<p>我願意讓 AI 替使用者挑選看資料的方式，也期待它把埋在多層選單裡的功能帶到眼前。但正式欄位既然已經在系統裡，就讓程式忠實呈現。把生成能力留給需要理解與解釋的地方，我覺得比較划算，也比較睡得著。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/ERP/" rel="tag"># ERP</a>
+              <a href="/tags/AI-Agent/" rel="tag"># AI Agent</a>
+              <a href="/tags/%E7%B3%BB%E7%B5%B1%E6%9E%B6%E6%A7%8B/" rel="tag"># 系統架構</a>
+              <a href="/tags/%E4%BB%8B%E9%9D%A2%E8%A8%AD%E8%A8%88/" rel="tag"># 介面設計</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026110301/" rel="prev" title="驗收企業 Agent，我想先準備一家假的公司">
+      <i class="fa fa-chevron-left"></i> 驗收企業 Agent，我想先準備一家假的公司
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026112501/" rel="next" title="驗收 MES，我想抽一件重測過的產品">
+      驗收 MES，我想抽一件重測過的產品 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%9C%8B%E8%B5%B7%E4%BE%86%E5%83%8F%E7%B3%BB%E7%B5%B1%E6%AC%84%E4%BD%8D%EF%BC%8C%E5%B0%B1%E6%9C%83%E8%A2%AB%E7%95%B6%E6%88%90%E7%B3%BB%E7%B5%B1%E8%B3%87%E6%96%99"><span class="nav-number">1.</span> <span class="nav-text">看起來像系統欄位，就會被當成系統資料</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%AE%93%E6%A8%A1%E5%9E%8B%E4%BA%A4%E5%87%BA%E8%A6%96%E5%9C%96%E6%84%8F%E5%9C%96%EF%BC%8C%E4%B8%8D%E8%A6%81%E4%BA%A4%E5%87%BA%E4%B8%80%E6%95%B4%E5%BC%B5%E5%B8%B3%E5%96%AE"><span class="nav-number">2.</span> <span class="nav-text">讓模型交出視圖意圖，不要交出一整張帳單</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%95%B8%E5%AD%97%E6%B2%92%E6%9C%89%E6%8A%84%E9%8C%AF%EF%BC%8C%E4%B9%9F%E5%8F%AF%E8%83%BD%E5%9B%9E%E7%AD%94%E9%8C%AF%E5%95%8F%E9%A1%8C"><span class="nav-number">3.</span> <span class="nav-text">數字沒有抄錯，也可能回答錯問題</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%8B%BF%E4%B8%89%E5%BC%B5%E6%8E%A1%E8%B3%BC%E5%96%AE%EF%BC%8C%E8%A9%A6%E8%91%97%E6%8A%8A%E5%8D%A1%E7%89%87%E5%95%8F%E5%80%92"><span class="nav-number">4.</span> <span class="nav-text">拿三張採購單，試著把卡片問倒</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%95%AB%E9%9D%A2%E4%B8%8A%E7%9A%84%E3%80%8C%E7%8F%BE%E5%9C%A8%E3%80%8D%EF%BC%8C%E8%A6%81%E6%9C%89%E5%8F%AF%E6%9F%A5%E7%9A%84%E6%99%82%E9%96%93%E9%BB%9E"><span class="nav-number">5.</span> <span class="nav-text">畫面上的「現在」，要有可查的時間點</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%9C%8B%E5%BE%97%E5%88%B0%E6%8C%89%E9%88%95%EF%BC%8C%E4%B8%8D%E4%BB%A3%E8%A1%A8%E5%8F%AF%E4%BB%A5%E7%9B%B4%E6%8E%A5%E5%9F%B7%E8%A1%8C"><span class="nav-number">6.</span> <span class="nav-text">看得到按鈕，不代表可以直接執行</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC%E4%B8%80%E7%89%88%EF%BC%8C%E6%88%91%E6%9C%83%E5%85%88%E5%81%9A%E4%B8%80%E5%BC%B5%E5%94%AF%E8%AE%80%E5%8D%A1%E7%89%87"><span class="nav-number">7.</span> <span class="nav-text">第一版，我會先做一張唯讀卡片</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

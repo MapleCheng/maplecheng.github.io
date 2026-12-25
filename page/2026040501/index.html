@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="兩次讀取失敗讓我的 AI 助手多等了將近五秒。我用 Node.js 拆開缺檔、權限與逾時，再用重置後立即追問的情境，檢查背景載入有沒有讓助手答錯。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AI 助手的 &#x2F;new 怎麼這麼慢？我把招呼和能接事分開計時">
+<meta property="og:url" content="https://maplecheng.com/page/2026040501/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="兩次讀取失敗讓我的 AI 助手多等了將近五秒。我用 Node.js 拆開缺檔、權限與逾時，再用重置後立即追問的情境，檢查背景載入有沒有讓助手答錯。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-04-04T21:30:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.964Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="AI">
+<meta property="article:tag" content="OpenClaw">
+<meta property="article:tag" content="效能優化">
+<meta property="article:tag" content="系統設計">
+<meta property="article:tag" content="踩坑">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026040501/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>AI 助手的 /new 怎麼這麼慢？我把招呼和能接事分開計時 | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026040501/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          AI 助手的 /new 怎麼這麼慢？我把招呼和能接事分開計時
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-04-05 05:30:00" itemprop="dateCreated datePublished" datetime="2026-04-05T05:30:00+08:00">2026-04-05</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/ai/" itemprop="url" rel="index"><span itemprop="name">
+                      人工智慧
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">兩次讀取失敗讓我的 AI 助手多等了將近五秒。我用 Node.js 拆開缺檔、權限與逾時，再用重置後立即追問的情境，檢查背景載入有沒有讓助手答錯。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>我嫌 <code>/new</code> 慢的時候，腦中第一個解法是先讓助手打聲招呼，其他東西慢慢讀。好，假設它真的秒回，我下一句就問：「昨天說要停的那件事，後來怎麼決定？」</p>
+<p>它要是還沒讀到昨天的紀錄，這聲「我準備好了」就很尷尬了。</p>
+<span id="more"></span>
+
+<h3 id="那將近五秒，到底花在哪裡？"><a href="#那將近五秒，到底花在哪裡？" class="headerlink" title="那將近五秒，到底花在哪裡？"></a>那將近五秒，到底花在哪裡？</h3><p>我當時替自己的 OpenClaw 啟動流程加了紀錄。那次依序找了四月四日、三日、二日的三份日誌。第一份花了 80 毫秒，另外兩份沒找到，讀取流程分別等了 2,500 和 2,400 毫秒才結束。光後兩段串起來就等了 4.9 秒。</p>
+<p>我原本把這筆帳全算在「檔案不存在」上，還寫了先查存在再讀的解法。回頭看，紀錄是從呼叫工具到工具回來，連中間試了幾次都沒拆開。要說作業系統花兩秒多才知道檔案不在，證據還差得遠。</p>
+<p>如果重查，我會用同一個請求編號，分別記下進入佇列、開始讀檔、每次失敗的錯誤碼和下一次重試的時間。第一次早就回報找不到，兩秒後才又試一次，那我該去改的是重試條件，換 SSD 也救不了。</p>
+<h3 id="少寫一次存在檢查"><a href="#少寫一次存在檢查" class="headerlink" title="少寫一次存在檢查"></a>少寫一次存在檢查</h3><p><a target="_blank" rel="noopener" href="https://nodejs.org/api/fs.html#fspromisesaccesspath-mode">Node.js 的檔案文件</a>提醒，先檢查再開檔，兩次操作中間檔案仍可能改變。我把本機讀取縮成下面這段，存成 <code>probe.mjs</code>，用 <code>node probe.mjs daily.md</code> 就能試。這是把問題拆開的範例，不是 OpenClaw 原始碼。</p>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; readFile &#125; <span class="keyword">from</span> <span class="string">&#x27;node:fs/promises&#x27;</span>;</span><br><span class="line"><span class="keyword">import</span> &#123; performance &#125; <span class="keyword">from</span> <span class="string">&#x27;node:perf_hooks&#x27;</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">async</span> <span class="keyword">function</span> <span class="title function_">daily</span>(<span class="params">path, read = readFile</span>) &#123;</span><br><span class="line">  <span class="keyword">const</span> start = performance.<span class="title function_">now</span>();</span><br><span class="line">  <span class="keyword">let</span> state = <span class="string">&#x27;error&#x27;</span>;</span><br><span class="line">  <span class="keyword">try</span> &#123;</span><br><span class="line">    <span class="keyword">const</span> text = <span class="keyword">await</span> <span class="title function_">read</span>(path, <span class="string">&#x27;utf8&#x27;</span>);</span><br><span class="line">    state = text.<span class="title function_">trim</span>() ? <span class="string">&#x27;loaded&#x27;</span> : <span class="string">&#x27;empty&#x27;</span>;</span><br><span class="line">    <span class="keyword">return</span> &#123; state, text &#125;;</span><br><span class="line">  &#125; <span class="keyword">catch</span> (err) &#123;</span><br><span class="line">    state = err.<span class="property">code</span> ?? <span class="string">&#x27;unknown&#x27;</span>;</span><br><span class="line">    <span class="keyword">if</span> (state === <span class="string">&#x27;ENOENT&#x27;</span>) <span class="keyword">return</span> &#123; <span class="attr">state</span>: <span class="string">&#x27;missing&#x27;</span> &#125;;</span><br><span class="line">    <span class="keyword">throw</span> err;</span><br><span class="line">  &#125; <span class="keyword">finally</span> &#123;</span><br><span class="line">    <span class="variable language_">console</span>.<span class="title function_">error</span>(state, (performance.<span class="title function_">now</span>() - start).<span class="title function_">toFixed</span>(<span class="number">1</span>), <span class="string">&#x27;ms&#x27;</span>);</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>((<span class="keyword">await</span> <span class="title function_">daily</span>(process.<span class="property">argv</span>[<span class="number">2</span>])).<span class="property">state</span>);</span><br></pre></td></tr></table></figure>
+
+<p>拿一份有字的檔案、空檔和不存在的檔名各跑一次，應該分別看到 <code>loaded</code>、<code>empty</code>、<code>missing</code>。如果讀取端回報 <code>EACCES</code> 或 <code>ETIMEDOUT</code>，錯誤要往上丟。這段只量一次呼叫，不會自己設逾時，也不把檔案內容印出來。</p>
+<p><code>ENOENT</code> 也可能是上層目錄不見了。假如一整週都顯示缺檔，我會先核對掛載位置和日誌產生紀錄。允許某一天沒有日誌，不等於整個資料夾搬走也沒關係。</p>
+<h3 id="群組裡，連背景都別偷讀"><a href="#群組裡，連背景都別偷讀" class="headerlink" title="群組裡，連背景都別偷讀"></a>群組裡，連背景都別偷讀</h3><p>我在<a href="/page/2026020507/">長期記憶那篇</a>就把私人記憶跟群組分開。這次要驗的是，改成背景讀取之後，那條限制還在不在。特別是每日摘要，一樣可能記著私人對話。只略過一個叫 MEMORY.md 的檔案並不夠。</p>
+<pre class="mermaid" style="text-align: center;">
+            
+            flowchart TD
+ A[收到重置要求] --> B{身分與對話範圍已確認嗎}
+ B -->|否| C[停止並回報]
+ B -->|是| D[載入必要規則並建立新會話]
+ D --> E[通知重置完成]
+ D --> F[只讀取此會話允許的補充資料]
+ F --> G{仍是原本的會話嗎}
+ G -->|否| H[丟棄舊結果]
+ G -->|是| I[記下可用與缺失的資料]
+          </pre>
+
+<p>我會刻意讓私聊讀取慢一點，接著再按一次重置。舊請求最後才回來，也不能寫進新會話。換成群組測時，直接查讀取紀錄，私人路徑應該一次都沒被呼叫。只看回覆沒提到私事，我可不敢算過關。</p>
+<h3 id="碼表要停兩次"><a href="#碼表要停兩次" class="headerlink" title="碼表要停兩次"></a>碼表要停兩次</h3><p>同一批測試我會記兩個數字，都從送出指令開始。第一個停在收到重置確認，第二個停在能根據昨天的紀錄回答那句追問。拿一份寫著「取消寄送」的測試日誌，故意延後交給助手，趁它還沒拿到先問一次。</p>
+<p>載入中可以說還在查；確實缺檔就得說無法確認，不能擅自恢復寄送。後一種我會記成「未取得依據」，不拿它算成功回覆的平均速度。只有第一個數字變好，我就只敢說招呼變快了。至於昨天喊停的事，最好連一封信都沒寄出去。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/AI/" rel="tag"># AI</a>
+              <a href="/tags/OpenClaw/" rel="tag"># OpenClaw</a>
+              <a href="/tags/%E8%B8%A9%E5%9D%91/" rel="tag"># 踩坑</a>
+              <a href="/tags/%E6%95%88%E8%83%BD%E5%84%AA%E5%8C%96/" rel="tag"># 效能優化</a>
+              <a href="/tags/%E7%B3%BB%E7%B5%B1%E8%A8%AD%E8%A8%88/" rel="tag"># 系統設計</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026040401/" rel="prev" title="Upstream Merge 後介面變英文：怎麼查翻譯是漏補還是被刪？">
+      <i class="fa fa-chevron-left"></i> Upstream Merge 後介面變英文：怎麼查翻譯是漏補還是被刪？
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026040502/" rel="next" title="AI 助手的三層記憶：出差結束了，怎麼還在寄附件？">
+      AI 助手的三層記憶：出差結束了，怎麼還在寄附件？ <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%82%A3%E5%B0%87%E8%BF%91%E4%BA%94%E7%A7%92%EF%BC%8C%E5%88%B0%E5%BA%95%E8%8A%B1%E5%9C%A8%E5%93%AA%E8%A3%A1%EF%BC%9F"><span class="nav-number">1.</span> <span class="nav-text">那將近五秒，到底花在哪裡？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%91%E5%AF%AB%E4%B8%80%E6%AC%A1%E5%AD%98%E5%9C%A8%E6%AA%A2%E6%9F%A5"><span class="nav-number">2.</span> <span class="nav-text">少寫一次存在檢查</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%BE%A4%E7%B5%84%E8%A3%A1%EF%BC%8C%E9%80%A3%E8%83%8C%E6%99%AF%E9%83%BD%E5%88%A5%E5%81%B7%E8%AE%80"><span class="nav-number">3.</span> <span class="nav-text">群組裡，連背景都別偷讀</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%A2%BC%E8%A1%A8%E8%A6%81%E5%81%9C%E5%85%A9%E6%AC%A1"><span class="nav-number">4.</span> <span class="nav-text">碼表要停兩次</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

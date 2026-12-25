@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="從我用 OpenClaw 處理技術來信的經驗，區分 Gmail 與 Graph 的通知、單封郵件和對話串。用兩封信測重複通知、越權查詢與寄送結果不明時的人工接手。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="用 OpenClaw 接 Gmail 和 Microsoft 365：同一封信怎麼避免回兩次？">
+<meta property="og:url" content="https://maplecheng.com/page/2026022101/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="從我用 OpenClaw 處理技術來信的經驗，區分 Gmail 與 Graph 的通知、單封郵件和對話串。用兩封信測重複通知、越權查詢與寄送結果不明時的人工接手。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-02-21T02:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.963Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="AI Agent">
+<meta property="article:tag" content="Email Automation">
+<meta property="article:tag" content="Gmail">
+<meta property="article:tag" content="Microsoft Graph API">
+<meta property="article:tag" content="OpenClaw">
+<meta property="article:tag" content="Webhook">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026022101/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>用 OpenClaw 接 Gmail 和 Microsoft 365：同一封信怎麼避免回兩次？ | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026022101/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          用 OpenClaw 接 Gmail 和 Microsoft 365：同一封信怎麼避免回兩次？
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-02-21 10:00:00" itemprop="dateCreated datePublished" datetime="2026-02-21T10:00:00+08:00">2026-02-21</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/ai/" itemprop="url" rel="index"><span itemprop="name">
+                      人工智慧
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">從我用 OpenClaw 處理技術來信的經驗，區分 Gmail 與 Graph 的通知、單封郵件和對話串。用兩封信測重複通知、越權查詢與寄送結果不明時的人工接手。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>我把 Gmail 和 Microsoft 365 接進 OpenClaw，最想省掉的其實是回信前那段時間。人家問「料單匯入做好了嗎？」我得先弄清楚他用哪一版、程式寫到哪裡、現場到底更新了沒。回信本身可能只有兩行。</p>
+<p>當時我讓部分來信查完資料直接回覆，也有查不到、得交給我處理的信。原文把整條流程寫成「零人工介入」，還把我希望 Agent 遵守的規則當成安全保證。後來發生的事，剛好證明這兩句都得改。</p>
+<span id="more"></span>
+
+<h3 id="通知進來，信還沒讀到"><a href="#通知進來，信還沒讀到" class="headerlink" title="通知進來，信還沒讀到"></a>通知進來，信還沒讀到</h3><p>我最早的例子直接取 <code>messages[0]</code>。那得假設前面有人把信整理好了，而且那包資料只有一封。讀者要是直接拿信箱服務送來的通知套進去，第一步就對不上。</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://developers.google.com/workspace/gmail/api/guides/push">Gmail 的推送通知</a>經由 Pub&#x2F;Sub 送達。解開資料會看到信箱和 historyId。拿上次成功保存的進度查 history.list，逐頁取出新增的郵件 ID，再讀信。不要先拿新通知的進度蓋掉舊值，否則中間那段還沒處理就被跳過了。進度過期時要重新同步，不能把整個舊信箱當新信回。</li>
+<li><a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/graph/change-notifications-delivery-webhooks">Microsoft Graph 的基本通知</a>可能一包有多筆。先驗訂閱和 clientState，逐筆核對資源屬於預期信箱，再依識別碼取信。訂閱驗證請求另行處理，不能拿去寫回覆。</li>
+</ul>
+<p>我會在這裡先把待處理項目可靠地存下來，才確認收到通知。接下來才用 <a target="_blank" rel="noopener" href="https://docs.openclaw.ai/automation/webhook">OpenClaw Webhooks</a> 觸發分析。以下是我回頭修訂的設計，不是當年就有的保障。</p>
+<pre class="mermaid" style="text-align: center;">
+            
+            flowchart TD
+    A[驗證通知並逐封取信] --> B{處理紀錄是新建還是既有}
+    B -->|已存在| C[讀取原狀態]
+    B -->|新信| D{身分和專案授權明確嗎}
+    D -->|否| E[交人工確認]
+    D -->|是| F[唯讀查詢並準備草稿]
+    F --> G{核准收件人和內容了嗎}
+    G -->|否| E
+    G -->|是| H[獨立寄送]
+    H -->|結果不明| E
+    H -->|服務已接受| I[登記已受理]
+          </pre>
+
+<h3 id="同一個主旨，應該回幾次？"><a href="#同一個主旨，應該回幾次？" class="headerlink" title="同一個主旨，應該回幾次？"></a>同一個主旨，應該回幾次？</h3><p>同一封信來了兩次，跟同一個人又寫了一封信，差別只在幾個字，程式卻得做相反的事。我會用這組假資料測：</p>
+<ol>
+<li>信箱 A 收到對話 T 的第一封 M1，通知重送一次。用「服務、信箱、穩定的單封郵件 ID」做唯一鍵，兩個工作同時新增，也只能一個成功。另一個只能讀進度，不能再寄。寫入失敗則保留工作重試，不得當成已處理。</li>
+<li>對話 T 又來一封 M2，內文只有「那舊版呢？」。這是新工作，不能因為 T 已回覆就丟掉。新 session 未必有前文，得在允許的範圍內讀回原問題。版本對不上就問清楚。</li>
+<li>M1 送出時連線中斷。寄送前先以條件更新把已核准改為寄送中，只有改成功的工作能送。卡在寄送中也要列入待查，核對寄件備份與服務紀錄，不能因為沒收到成功訊息就再送一次。</li>
+</ol>
+<p>這套做法寧可暫停，也不保證一定送達。Graph 還要注意<a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/graph/outlook-immutable-id">移動郵件時的 ID 變化</a>，同一信箱內可讓訂閱和取信一致使用 Immutable ID。自動回覆和自己寄出的信也要排除，避免兩邊互相道謝到天荒地老。</p>
+<h3 id="我把「不准做」誤當成「做不到」"><a href="#我把「不准做」誤當成「做不到」" class="headerlink" title="我把「不准做」誤當成「做不到」"></a>我把「不准做」誤當成「做不到」</h3><p>後來真的有封信請 Agent 開 Issue，<a href="/page/2026032801/">它不只開了，還指派了人</a>。我在 Skill 裡寫只准查詢，執行時卻給了能寫入的憑證。把信件標成資料、開啟查詢模式，都沒收回那個權限。</p>
+<p>現在要驗這條線，我會讓甲的測試身分詢問乙的專案。除了看草稿有沒有洩漏內容，還要查乙的讀取紀錄，預期連查詢都沒發生。寄件網域只能幫忙分類，授權要由系統依核實身分和專案對應決定。查詢端只給限定範圍的唯讀資料，不給派工或寄信工具。</p>
+<p>回到料單匯入。只查到程式碼，我可以準備「已找到實作，尚未確認您使用的版本」這份草稿。要說「您現在就能用」，還差現場版本的證據。這才是我希望接手時一眼看到的東西。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/OpenClaw/" rel="tag"># OpenClaw</a>
+              <a href="/tags/AI-Agent/" rel="tag"># AI Agent</a>
+              <a href="/tags/Email-Automation/" rel="tag"># Email Automation</a>
+              <a href="/tags/Microsoft-Graph-API/" rel="tag"># Microsoft Graph API</a>
+              <a href="/tags/Gmail/" rel="tag"># Gmail</a>
+              <a href="/tags/Webhook/" rel="tag"># Webhook</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026022001/" rel="prev" title="用 Git Submodule 管理 AI Coding Agent 的設定檔，跨專案共用不再複製貼上">
+      <i class="fa fa-chevron-left"></i> 用 Git Submodule 管理 AI Coding Agent 的設定檔，跨專案共用不再複製貼上
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026022201/" rel="next" title="拿到三條還是輸了：我用德州撲克回看股票交易的幾個盲點">
+      拿到三條還是輸了：我用德州撲克回看股票交易的幾個盲點 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%80%9A%E7%9F%A5%E9%80%B2%E4%BE%86%EF%BC%8C%E4%BF%A1%E9%82%84%E6%B2%92%E8%AE%80%E5%88%B0"><span class="nav-number">1.</span> <span class="nav-text">通知進來，信還沒讀到</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%90%8C%E4%B8%80%E5%80%8B%E4%B8%BB%E6%97%A8%EF%BC%8C%E6%87%89%E8%A9%B2%E5%9B%9E%E5%B9%BE%E6%AC%A1%EF%BC%9F"><span class="nav-number">2.</span> <span class="nav-text">同一個主旨，應該回幾次？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%88%91%E6%8A%8A%E3%80%8C%E4%B8%8D%E5%87%86%E5%81%9A%E3%80%8D%E8%AA%A4%E7%95%B6%E6%88%90%E3%80%8C%E5%81%9A%E4%B8%8D%E5%88%B0%E3%80%8D"><span class="nav-number">3.</span> <span class="nav-text">我把「不准做」誤當成「做不到」</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="當企業裡的 Agent 愈做愈多，成熟度不該用數量衡量。從技術主管視角，談如何用業務結果、能力重疊、例外責任與治理成本管理 Agent 工作組合。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="企業不缺更多 Agent，缺的是一張能做取捨的工作組合">
+<meta property="og:url" content="https://maplecheng.com/page/2026091101/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="當企業裡的 Agent 愈做愈多，成熟度不該用數量衡量。從技術主管視角，談如何用業務結果、能力重疊、例外責任與治理成本管理 Agent 工作組合。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-09-10T21:00:33.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.970Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="AI Agent">
+<meta property="article:tag" content="企業 AI">
+<meta property="article:tag" content="成本治理">
+<meta property="article:tag" content="技術管理">
+<meta property="article:tag" content="產品組合">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026091101/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>企業不缺更多 Agent，缺的是一張能做取捨的工作組合 | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026091101/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          企業不缺更多 Agent，缺的是一張能做取捨的工作組合
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-09-11 05:00:33" itemprop="dateCreated datePublished" datetime="2026-09-11T05:00:33+08:00">2026-09-11</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/AI-%E8%88%87%E4%BC%81%E6%A5%AD%E7%B3%BB%E7%B5%B1/" itemprop="url" rel="index"><span itemprop="name">AI 與企業系統
+                    
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">當企業裡的 Agent 愈做愈多，成熟度不該用數量衡量。從技術主管視角，談如何用業務結果、能力重疊、例外責任與治理成本管理 Agent 工作組合。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>假設客服、營運跟主管各有一個 Agent。月底三份報表都寫著「處理了一張延誤訂單」。我想先把三張單號攤開來看。萬一是同一張呢？</p>
+<p>從技術主管的角度，我現在更在意的問題不是公司有幾個 Agent，而是這一組 Agent 是否共同改善了一個可驗證的業務結果。數量是盤點資料，不是成熟度指標。</p>
+<span id="more"></span>
+
+<h3 id="一個需求一個-Agent，很快就會長成新的系統孤島"><a href="#一個需求一個-Agent，很快就會長成新的系統孤島" class="headerlink" title="一個需求一個 Agent，很快就會長成新的系統孤島"></a>一個需求一個 Agent，很快就會長成新的系統孤島</h3><p>Agent 原型很容易開始。某個部門想整理文件，就做一個文件助理；另一個團隊想查詢流程狀態，再做一個營運助理；有人需要每日摘要，就加上一個排程型 Agent。每一個需求單獨看都合理，而且小範圍展示通常也很快。</p>
+<p>問題是，企業工作從來不是照組織圖整齊切開的。同一份客戶、訂單、庫存或品質資料，可能同時被多個 Agent 使用；同一個異常，也可能在客服、營運與管理報表裡各自判斷一次。當各團隊自行擴充，企業很快會得到一群功能看似不同、底層能力卻高度重疊的 Agent。</p>
+<p>這時候，每新增一個 Agent，增加的就不只是模型費用。還包括一套提示與規則、一份知識上下文、一組工具權限、一條監控路徑、一個責任歸屬，以及另一種失敗時的人工接手方式。原型成本很低，長期持有成本卻會慢慢浮出來。</p>
+<p>如果沒有組合管理，Agent 最後也會走上微服務曾走過的老路：每一個服務都很小、很獨立，整體卻沒有人說得清楚。</p>
+<h3 id="先畫業務能力，再決定需要幾個-Agent"><a href="#先畫業務能力，再決定需要幾個-Agent" class="headerlink" title="先畫業務能力，再決定需要幾個 Agent"></a>先畫業務能力，再決定需要幾個 Agent</h3><p>我比較傾向先把問題從「要做哪一個 Agent」改成「這段流程需要哪些能力」。例如，取得可信資料、理解案件上下文、依規則判斷、產生草稿、送出審批、執行變更，以及回讀結果。這些能力不一定要各自包成一個聊天角色，也不一定由同一個 Agent 全部承擔。</p>
+<p>這張能力圖至少能看出三件事。</p>
+<p>第一，哪些能力其實可以共用。身分驗證、資料查詢、政策檢查、稽核紀錄與通知，通常不該由每個 Agent 各做一套。它們比較像平台能力，應該有一致契約與控制面。</p>
+<p>第二，哪些情境需要保留獨立邊界。高風險寫入、敏感資料或責任歸屬不同的流程，不應為了「整合」而塞進一個萬能 Agent。收斂不是把所有功能揉成一顆大球，而是共用底層能力，同時保留必要的權限與責任隔離。</p>
+<p>第三，哪些 Agent 只是入口不同。聊天、表單、排程與事件觸發可能面向不同使用情境，但背後未必需要四套判斷邏輯。入口可以多元，核心政策與業務語意最好不要分叉。</p>
+<h3 id="KPI-應該跟著工作走，不要跟著-Agent-走"><a href="#KPI-應該跟著工作走，不要跟著-Agent-走" class="headerlink" title="KPI 應該跟著工作走，不要跟著 Agent 走"></a>KPI 應該跟著工作走，不要跟著 Agent 走</h3><p>如果每個 Agent 都有自己的使用次數、對話量與成功率，儀表板會很熱鬧，管理決策卻未必更清楚。某個 Agent 使用率很高，可能是它真的有價值，也可能是答案不穩，使用者得反覆追問。另一個 Agent 幾乎沒有人直接開啟，卻可能在背景流程中攔下高風險錯誤。</p>
+<p>所以我會把主要 KPI 掛在工作成果上：一件事情從進件到完成要多久、一次完成率有沒有提高、轉人工與返工去了哪裡、例外是否更早被發現，以及每個可驗證成果的總成本是多少。Agent 層的延遲、呼叫次數與錯誤率仍然重要，但它們是診斷指標，不是投資理由。</p>
+<h3 id="我會帶這張工作清單去開會"><a href="#我會帶這張工作清單去開會" class="headerlink" title="我會帶這張工作清單去開會"></a>我會帶這張工作清單去開會</h3><p>以剛才的延誤訂單為例。這裡把一次延誤事件當成一件工作，從確認逾期，到客服告知客戶下一步、有人接手追蹤，才算完成。同一張訂單若後來又錯過第二次承諾，就另開事件編號，免得連真的返工都被去重了。</p>
+<ul>
+<li>客服助理：讀往返信件，草擬回覆。客戶要求改地址或取消，由客服主管接手。先留著，另外查草稿被退回的理由。</li>
+<li>營運助理：比較承諾時間和出貨時間。兩個欄位齊全、時區一致的部分，抽成共用規則。缺承諾時間就交排程人員確認，不能當成準時。</li>
+<li>主管摘要助理：每天列出還沒人接的案件。先用固定報表平行產生名單，請值班主管比對兩邊的差集，再決定能不能停。</li>
+</ul>
+<p>每一列都要有一個人回答「如果它不做了，誰會先發現？」尤其是最後那張報表。少了一封信，主管沒抱怨，可能只是他自己默默開了試算表。我省了模型費，換他每天早上多做一次工，這筆帳怎麼算都怪怪的。</p>
+<h3 id="拿掉一個角色，別順便拿掉它看得到的例外"><a href="#拿掉一個角色，別順便拿掉它看得到的例外" class="headerlink" title="拿掉一個角色，別順便拿掉它看得到的例外"></a>拿掉一個角色，別順便拿掉它看得到的例外</h3><p>做個紙上測試。延誤事件 A、B、C 都已經回覆，A 和 B 有接手人，C 沒人接。三個助理各讀過三件，活動紀錄有九筆，符合結案定義的只有兩件。這時候主管那份清單應該只剩 C。</p>
+<p>假設新報表只列有負責人的案件，再按負責人分組。跑出來乾乾淨淨，偏偏唯一要找的 C 就被篩掉了。這種報表就算一毛錢都不用付，我也不會換。</p>
+<p>實際比對時，我會固定同一個截點的資料，在不寄信、不改單的環境重跑。先讓主管核對漏列和誤列，再把值班補查時間、維護工時跟模型費一起算。沒碰到過無人接手的樣本，就補一件測試案例，不拿兩張空白清單當作退場證據。</p>
+<p>如果兩邊都能抓到 C，但只有舊助理能從來信讀出「原窗口已離職」，下一輪就留下讀信這一步，把列清單交回報表。這才是我想從工作組合看出來的事：哪一段值得留，哪一段其實早就可以少養一套。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/AI-Agent/" rel="tag"># AI Agent</a>
+              <a href="/tags/%E6%8A%80%E8%A1%93%E7%AE%A1%E7%90%86/" rel="tag"># 技術管理</a>
+              <a href="/tags/%E4%BC%81%E6%A5%AD-AI/" rel="tag"># 企業 AI</a>
+              <a href="/tags/%E6%88%90%E6%9C%AC%E6%B2%BB%E7%90%86/" rel="tag"># 成本治理</a>
+              <a href="/tags/%E7%94%A2%E5%93%81%E7%B5%84%E5%90%88/" rel="tag"># 產品組合</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026091001/" rel="prev" title="排程有準時啟動，不代表資料管線真的完成">
+      <i class="fa fa-chevron-left"></i> 排程有準時啟動，不代表資料管線真的完成
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026091501/" rel="next" title="一個確認按鈕背後，可能藏著好幾筆不能重來的交易">
+      一個確認按鈕背後，可能藏著好幾筆不能重來的交易 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E5%80%8B%E9%9C%80%E6%B1%82%E4%B8%80%E5%80%8B-Agent%EF%BC%8C%E5%BE%88%E5%BF%AB%E5%B0%B1%E6%9C%83%E9%95%B7%E6%88%90%E6%96%B0%E7%9A%84%E7%B3%BB%E7%B5%B1%E5%AD%A4%E5%B3%B6"><span class="nav-number">1.</span> <span class="nav-text">一個需求一個 Agent，很快就會長成新的系統孤島</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%88%E7%95%AB%E6%A5%AD%E5%8B%99%E8%83%BD%E5%8A%9B%EF%BC%8C%E5%86%8D%E6%B1%BA%E5%AE%9A%E9%9C%80%E8%A6%81%E5%B9%BE%E5%80%8B-Agent"><span class="nav-number">2.</span> <span class="nav-text">先畫業務能力，再決定需要幾個 Agent</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#KPI-%E6%87%89%E8%A9%B2%E8%B7%9F%E8%91%97%E5%B7%A5%E4%BD%9C%E8%B5%B0%EF%BC%8C%E4%B8%8D%E8%A6%81%E8%B7%9F%E8%91%97-Agent-%E8%B5%B0"><span class="nav-number">3.</span> <span class="nav-text">KPI 應該跟著工作走，不要跟著 Agent 走</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%88%91%E6%9C%83%E5%B8%B6%E9%80%99%E5%BC%B5%E5%B7%A5%E4%BD%9C%E6%B8%85%E5%96%AE%E5%8E%BB%E9%96%8B%E6%9C%83"><span class="nav-number">4.</span> <span class="nav-text">我會帶這張工作清單去開會</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%8B%BF%E6%8E%89%E4%B8%80%E5%80%8B%E8%A7%92%E8%89%B2%EF%BC%8C%E5%88%A5%E9%A0%86%E4%BE%BF%E6%8B%BF%E6%8E%89%E5%AE%83%E7%9C%8B%E5%BE%97%E5%88%B0%E7%9A%84%E4%BE%8B%E5%A4%96"><span class="nav-number">5.</span> <span class="nav-text">拿掉一個角色，別順便拿掉它看得到的例外</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

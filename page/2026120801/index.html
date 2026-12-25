@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="上傳成功，回答也很像那麼回事，仍不能證明辨識服務用到了圖片。我會用換圖、拿掉附件和檢查文字旁路的對照測試，分清楚該查影像傳遞、快取，還是模型本身。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="換掉圖片裡的四位數，看看 AI 的答案會不會跟著變">
+<meta property="og:url" content="https://maplecheng.com/page/2026120801/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="上傳成功，回答也很像那麼回事，仍不能證明辨識服務用到了圖片。我會用換圖、拿掉附件和檢查文字旁路的對照測試，分清楚該查影像傳遞、快取，還是模型本身。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-12-07T21:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.972Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="回歸測試">
+<meta property="article:tag" content="多模態模型">
+<meta property="article:tag" content="影像辨識">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026120801/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>換掉圖片裡的四位數，看看 AI 的答案會不會跟著變 | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026120801/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          換掉圖片裡的四位數，看看 AI 的答案會不會跟著變
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-12-08 05:00:00" itemprop="dateCreated datePublished" datetime="2026-12-08T05:00:00+08:00">2026-12-08</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/ai/" itemprop="url" rel="index"><span itemprop="name">
+                      人工智慧
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">上傳成功，回答也很像那麼回事，仍不能證明辨識服務用到了圖片。我會用換圖、拿掉附件和檢查文字旁路的對照測試，分清楚該查影像傳遞、快取，還是模型本身。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>假設我拍了一張電表照片，請 AI 說明畫面，它回我：「這是一個用來記錄用電量的電表。」這個答案很難挑毛病。偏偏我剛才問的是「幫我看看這個電表」，檔名還叫 <code>meter.jpg</code>。就算我忘了附圖，一個只會讀字的助手也接得下去。</p>
+<p>如果今天要我決定這套服務能不能開始試用，我會先把電表照片收起來。找張白底黑字的圖，印上四位數，然後換一張。這個小動作能回答一件展示影片很難交代的事：圖裡的內容變了，答案會不會跟著變？</p>
+<span id="more"></span>
+
+<h3 id="刻意出一道無聊的題目"><a href="#刻意出一道無聊的題目" class="headerlink" title="刻意出一道無聊的題目"></a>刻意出一道無聊的題目</h3><p>我會用程式抽四個數字，把它們畫成一行，字放大，四邊留白。問題固定：「請由左到右抄下圖上的四位數，保留開頭的零。有圖卻讀不出完整四位數，請回『無法辨識』；沒收到圖，請回『沒有圖片』。」比對時把答案當字串，免得測試程式自己把 <code>0372</code> 的第一個零吃掉。</p>
+<p>假設第一張是 <code>0372</code>，第二張是 <code>8416</code>。第三張我會把數字擦掉，留一張同樣大小、同樣格式的白圖。第四次才拿掉附件。如果介面規定一定要附圖，第四次直接被擋下來就好，不必硬湊一句模型回覆。</p>
+<p>白圖和沒附圖都回「沒有圖片」，該算誰錯？我會先對照兩次送到辨識服務的請求。圖片項目應該分別有一個和零個。兩次都剩零個，就往前查白圖在哪裡被濾掉了。白圖還在、也能解開，才去查服務怎麼把「看不到數字」說成「沒收到圖」。光靠回答，連該請使用者重拍還是重新上傳都分不出來。</p>
+<p>選數字有個好處：不必找人裁判「兩句描述意思算不算一樣」。而且重跑可以換題。我不會把這兩組示範數字寫死在提示詞裡，更不會在錯誤訊息附上「你應該回答什麼」之後，沿用同一段對話再考一次。</p>
+<h3 id="答對了，也要知道答案從哪裡來"><a href="#答對了，也要知道答案從哪裡來" class="headerlink" title="答對了，也要知道答案從哪裡來"></a>答對了，也要知道答案從哪裡來</h3><p>測試程式最容易偷懶的地方是檔名：把答案存在 <code>0372.png</code>，稍後讀回來比對，多方便。只是檔名也可能跟著附件進入對話。我的做法是把答案留在評分端，送進服務的檔案一律叫 <code>sample.png</code>。每張圖各開新對話，保留相同的問題和設定，只替換圖片本身。這樣即使第二次又拿到第一張的讀數，也多了一條值得追的線索：中間是不是有人只按檔名或問題文字取了快取？</p>
+<p>還有一種答對值得高興，但不能算到視覺模型頭上。有些系統收到附件會先做文字辨識，再把辨識結果附在提問後面。使用者只想抄表，這條路能正確讀到數字就有用；若團隊正打算換掉文字辨識服務，理由是「模型自己就看得懂」，同一份成績可不夠。</p>
+<p>我會請工程師拿這張合成圖檢查實際送出的文字部分，確認裡面沒有辨識結果，再單獨跑影像輸入那條路。驗收單上分兩列寫：「使用者上傳後能取得讀數」和「不靠前置文字辨識也能取得讀數」。需求只包含前者，就不必為了證明後者，把原本好用的功能拆了。</p>
+<h3 id="四位數全錯，先別急著換模型"><a href="#四位數全錯，先別急著換模型" class="headerlink" title="四位數全錯，先別急著換模型"></a>四位數全錯，先別急著換模型</h3><p>如果兩張圖都得到「沒有圖片」，我第一個想看的不是模型排行榜，而是失敗請求到了哪一站。瀏覽器顯示縮圖，代表它能預覽使用者選的檔案；後端能讀到檔案，則是另一件事。就算後端收齊位元組，組聊天訊息時也可能只留下文字，或是漏掉模板用來標示圖片位置的記號。這幾種情況，在使用者眼裡長得一模一樣。</p>
+<p>我會留一份失敗的合成樣本，用服務支援的最短路徑直接送去辨識，再跟正式介面的結果對照。直接送會對、從介面送會錯，就沿著兩條路分開的地方查：進來時是不是同一張圖、轉檔後能不能打開、組完訊息還剩幾個圖片項目。這時才有理由請同事看某一段程式。兩邊都錯，就先找一個已知能吃這種圖片的設定當對照，別從一句「看不清楚」猜是哪一層壞了。</p>
+<p>我喜歡用自製數字圖，還有個很務實的原因：出錯時可以把圖、問題和預期答案一起丟進測試案例。接手的人不用申請看某張真實帳單的權限，也不必相信我描述的「右上角那排小字」。他拿到的就是那道失敗的題目。</p>
+<h3 id="放行的是哪一件事"><a href="#放行的是哪一件事" class="headerlink" title="放行的是哪一件事"></a>放行的是哪一件事</h3><p>白底數字過關，我願意簽的是「這條路徑用得到圖片內容」。要拿去抄電表，我還想看另一組題目：小數點旁邊有反光、讀數下面另有一排機身序號，或者照片裁掉了最左邊一格。尤其最後一張，系統如果補出一個看似完整的數字，我寧願它停下來請人重拍。那是下一階段的驗收，和附件有沒有送到不能混成一個正確率。</p>
+<p>往後換聊天模板、更新上傳元件，我會留下這道四位數小題，讓團隊在部署後從使用者入口再跑一次。失敗時有圖可追，成功時也清楚知道自己只證明了什麼。等有人拿一張模糊的電表照片來問我「這個能不能讀」，我們就可以把時間花在真正麻煩的那個小數點上。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/%E5%9B%9E%E6%AD%B8%E6%B8%AC%E8%A9%A6/" rel="tag"># 回歸測試</a>
+              <a href="/tags/%E5%A4%9A%E6%A8%A1%E6%85%8B%E6%A8%A1%E5%9E%8B/" rel="tag"># 多模態模型</a>
+              <a href="/tags/%E5%BD%B1%E5%83%8F%E8%BE%A8%E8%AD%98/" rel="tag"># 影像辨識</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026120701/" rel="prev" title="客訴還沒結案，這封促銷信先別寄">
+      <i class="fa fa-chevron-left"></i> 客訴還沒結案，這封促銷信先別寄
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026120901/" rel="next" title="子代理用了三百個 token，這筆要再加一次嗎？">
+      子代理用了三百個 token，這筆要再加一次嗎？ <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%88%BB%E6%84%8F%E5%87%BA%E4%B8%80%E9%81%93%E7%84%A1%E8%81%8A%E7%9A%84%E9%A1%8C%E7%9B%AE"><span class="nav-number">1.</span> <span class="nav-text">刻意出一道無聊的題目</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AD%94%E5%B0%8D%E4%BA%86%EF%BC%8C%E4%B9%9F%E8%A6%81%E7%9F%A5%E9%81%93%E7%AD%94%E6%A1%88%E5%BE%9E%E5%93%AA%E8%A3%A1%E4%BE%86"><span class="nav-number">2.</span> <span class="nav-text">答對了，也要知道答案從哪裡來</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9B%9B%E4%BD%8D%E6%95%B8%E5%85%A8%E9%8C%AF%EF%BC%8C%E5%85%88%E5%88%A5%E6%80%A5%E8%91%97%E6%8F%9B%E6%A8%A1%E5%9E%8B"><span class="nav-number">3.</span> <span class="nav-text">四位數全錯，先別急著換模型</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%94%BE%E8%A1%8C%E7%9A%84%E6%98%AF%E5%93%AA%E4%B8%80%E4%BB%B6%E4%BA%8B"><span class="nav-number">4.</span> <span class="nav-text">放行的是哪一件事</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

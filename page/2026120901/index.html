@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="多代理工作流多了一欄用量，報表也可能從此多算一筆。用一張假想的摘要工單，拆開整件任務的總量、各步驟的明細，以及真正能拿來對帳的模型請求。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="子代理用了三百個 token，這筆要再加一次嗎？">
+<meta property="og:url" content="https://maplecheng.com/page/2026120901/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="多代理工作流多了一欄用量，報表也可能從此多算一筆。用一張假想的摘要工單，拆開整件任務的總量、各步驟的明細，以及真正能拿來對帳的模型請求。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-12-08T21:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.972Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="AI Agent">
+<meta property="article:tag" content="成本管理">
+<meta property="article:tag" content="用量報表">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026120901/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>子代理用了三百個 token，這筆要再加一次嗎？ | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026120901/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          子代理用了三百個 token，這筆要再加一次嗎？
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-12-09 05:00:00" itemprop="dateCreated datePublished" datetime="2026-12-09T05:00:00+08:00">2026-12-09</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/ai/" itemprop="url" rel="index"><span itemprop="name">
+                      人工智慧
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">多代理工作流多了一欄用量，報表也可能從此多算一筆。用一張假想的摘要工單，拆開整件任務的總量、各步驟的明細，以及真正能拿來對帳的模型請求。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>假設我收到一張 AI 用量報表：整理一份文件，主代理那列寫了一千個 token；點開看，負責查資料的子代理用了三百個。我準備把多少填進這個月的預算試算表？老實說，光看這兩列，我不敢填。一千跟一千三都有可能，差別只在那個叫做「主代理」的欄位究竟裝了什麼。</p>
+<p>如果報表改版，終於能把子代理的用量單獨列出來，我最想看的反而是舊報表的加總公式。以前看不到的三百，可能一直都在那一千裡面。要是因為終於看得見它，就跑去砍掉查資料這一步，省下的也許是報表上的數字，失去的卻是摘要裡的出處。</p>
+<span id="more"></span>
+
+<h3 id="把「主代理」那一列改個名字"><a href="#把「主代理」那一列改個名字" class="headerlink" title="把「主代理」那一列改個名字"></a>把「主代理」那一列改個名字</h3><p>我會先拿紙把剛才那筆假帳攤開。為了好算，以下數字都只計輸入 token，模型相同，不談單價。主代理讀題、收回資料、整理答案，這幾次請求自己用了七百；子代理查資料，用了三百。整件任務就是一千。如果畫面第一列寫「文件摘要（含查資料）」，第二列縮排寫「其中：查資料」，大概沒人會拿計算機把它們相加。</p>
+<p>麻煩往往出在匯出之後。試算表沒了縮排，兩列都有工作名稱、日期跟用量，拉個樞紐分析就變成一千三。每一格都沒抄錯，連回頭抽查那個三百都對。反過來，如果來源的第一列只記主代理本身的請求，拿它當整件任務的帳，又漏了真正花在查資料上的部分。「主代理」是在說誰負責這件事，沒有告訴讀報表的人這個數字能不能跟下一列相加。</p>
+<p>我會把任務表跟請求明細分開。任務表一件事一列，欄名就叫「整件任務用量」。明細用任務編號連回去，這次就給三筆請求各取個編號：主代理讀題 A 用四百，子代理查資料 B 用三百，主代理收尾 C 用三百。</p>
+<p>好，現在把兩張表接起來，試算表裡就有三列一千。要是順手把「整件任務用量」往下加，這份摘要突然值三千個 token。我的月報會從任務表加總，另外把明細按任務各自算完，才拿兩邊的答案來比。</p>
+<h3 id="我會請工程師留下哪張收據"><a href="#我會請工程師留下哪張收據" class="headerlink" title="我會請工程師留下哪張收據"></a>我會請工程師留下哪張收據</h3><p>驗收時，我想用一小段虛構的商品說明當材料。第一輪讓主代理自己寫摘要，第二輪明確指定一個子代理，只負責從原文找出保固條件，再交回主代理。先確認第二輪真的發生委派；答案寫著「經查證」可不算證據。我要看的是同一輪裡，每次模型請求各自回來的用量、請求識別碼，以及那次呼叫是誰發的。這不需要留下商品說明或模型的回答。</p>
+<p>只有主代理的第一輪，是為了確認連最簡單的情況都對得起來。到了第二輪，拿這一輪的請求明細分堆，把主代理的數字加一次，再把子代理的數字加一次。兩堆合起來若正好等於任務總量，就拿同一包資料跑正式的匯出流程，看月報最後採用了哪個數字。我不會拿兩輪總量相減來推估子代理用了多少。主代理讀過子代理交回來的文字，自己的輸入就已經不同了，兩輪的差額沒辦法當收據。</p>
+<p>我還會故意把匯出檔改成 A、B、B。三筆，一千個 token，連筆數都對。可是照這份明細看，查資料花了六百，主代理根本沒收尾。拿原始紀錄逐筆勾，才會發現 B 多了一次，C 不見了。只把重複的 B 刪掉，剩下七百，還得把 C 找回來才能結帳。</p>
+<p>這道題假設同一帳戶裡每個請求編號只對應一筆最終用量。若來源分段回報累計值，得先按它的規則還原每次請求，不能把每段都當新請求。只有任務彙總時，我會註明明細無法核對，不把子代理那一格補成零。</p>
+<h3 id="一張工單可以只有一個結果，卻付了兩次錢"><a href="#一張工單可以只有一個結果，卻付了兩次錢" class="headerlink" title="一張工單可以只有一個結果，卻付了兩次錢"></a>一張工單可以只有一個結果，卻付了兩次錢</h3><p>我還會加一道容易搞混的測試：拿同一份請求紀錄匯入兩遍。第二次匯入不該增加用量，因為模型沒有再做一次事。接著換另一種情況，讓工單真的重新執行查資料。假如兩次都留下不同的請求識別碼，也都有可核對的計費用量，即使最後只採用第二份答案，兩筆都要留。拿工單編號去除重複，看似把帳洗乾淨了，其實連失敗重做的成本都一起洗掉了。</p>
+<p>這個差別對主管很實用。假如查資料的第二次呼叫經常出現，我可以去弄清楚第一份資料為什麼不能用；假如只是同一筆紀錄匯入兩次，要修的是報表。兩種問題在月報上都可能長得像「最近查資料變貴了」，處理的人卻完全不同。</p>
+<h3 id="月底我會帶哪個數字去開會"><a href="#月底我會帶哪個數字去開會" class="headerlink" title="月底我會帶哪個數字去開會"></a>月底我會帶哪個數字去開會</h3><p>前面的七百加三百，只解決了數量怎麼算。我不會拿一千直接乘上一個通用單價就說這是帳單。實際估價得把輸入和輸出分開，依各次請求用的模型、適用費率與快取計價方式換算；若要跟供應商對帳，還得先對齊帳期和範圍。對不到的差額我會另外留著，不把它按比例硬塞回每個子代理，裝成已經知道錢花在哪裡。</p>
+<p>如果目的是決定下個月還要不要保留查資料這一步，我會把同一批文件的兩種摘要放在一起，遮掉產生方式，請審閱的人圈出保固條件寫錯或欠缺出處的地方，再看修到可用各要花多久。有了品質跟補件工時，才值得討論那三百個 token 買到了什麼。至於原本那張試算表，我希望自己下次打開時，看到的就是「整件一千，其中查資料三百」。這一行寫清楚，開會時大家就有時間好好讀那兩份摘要了。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/AI-Agent/" rel="tag"># AI Agent</a>
+              <a href="/tags/%E6%88%90%E6%9C%AC%E7%AE%A1%E7%90%86/" rel="tag"># 成本管理</a>
+              <a href="/tags/%E7%94%A8%E9%87%8F%E5%A0%B1%E8%A1%A8/" rel="tag"># 用量報表</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026120801/" rel="prev" title="換掉圖片裡的四位數，看看 AI 的答案會不會跟著變">
+      <i class="fa fa-chevron-left"></i> 換掉圖片裡的四位數，看看 AI 的答案會不會跟著變
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026121001/" rel="next" title="訂了一百件，只到六十件，供應商明天該補多少？">
+      訂了一百件，只到六十件，供應商明天該補多少？ <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%8A%8A%E3%80%8C%E4%B8%BB%E4%BB%A3%E7%90%86%E3%80%8D%E9%82%A3%E4%B8%80%E5%88%97%E6%94%B9%E5%80%8B%E5%90%8D%E5%AD%97"><span class="nav-number">1.</span> <span class="nav-text">把「主代理」那一列改個名字</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%88%91%E6%9C%83%E8%AB%8B%E5%B7%A5%E7%A8%8B%E5%B8%AB%E7%95%99%E4%B8%8B%E5%93%AA%E5%BC%B5%E6%94%B6%E6%93%9A"><span class="nav-number">2.</span> <span class="nav-text">我會請工程師留下哪張收據</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E5%BC%B5%E5%B7%A5%E5%96%AE%E5%8F%AF%E4%BB%A5%E5%8F%AA%E6%9C%89%E4%B8%80%E5%80%8B%E7%B5%90%E6%9E%9C%EF%BC%8C%E5%8D%BB%E4%BB%98%E4%BA%86%E5%85%A9%E6%AC%A1%E9%8C%A2"><span class="nav-number">3.</span> <span class="nav-text">一張工單可以只有一個結果，卻付了兩次錢</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9C%88%E5%BA%95%E6%88%91%E6%9C%83%E5%B8%B6%E5%93%AA%E5%80%8B%E6%95%B8%E5%AD%97%E5%8E%BB%E9%96%8B%E6%9C%83"><span class="nav-number">4.</span> <span class="nav-text">月底我會帶哪個數字去開會</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

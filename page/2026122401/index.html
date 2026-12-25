@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="用一個空白 Git 專案重現日報多算兩筆提交的原因，試試為什麼加了 --no-merges 還剩一筆，再用同一組資料驗收主分支的查詢。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="只做了一次 git stash，日報怎麼多了兩筆 commit？">
+<meta property="og:url" content="https://maplecheng.com/page/2026122401/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="用一個空白 Git 專案重現日報多算兩筆提交的原因，試試為什麼加了 --no-merges 還剩一筆，再用同一組資料驗收主分支的查詢。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-12-23T23:01:18.000Z">
+<meta property="article:modified_time" content="2026-12-25T19:16:02.973Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="Git">
+<meta property="article:tag" content="工作日報">
+<meta property="article:tag" content="自動化">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026122401/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>只做了一次 git stash，日報怎麼多了兩筆 commit？ | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026122401/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          只做了一次 git stash，日報怎麼多了兩筆 commit？
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-12-24 07:01:18" itemprop="dateCreated datePublished" datetime="2026-12-24T07:01:18+08:00">2026-12-24</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/develop/" itemprop="url" rel="index"><span itemprop="name">
+                      程式開發
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">用一個空白 Git 專案重現日報多算兩筆提交的原因，試試為什麼加了 --no-merges 還剩一筆，再用同一組資料驗收主分支的查詢。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>假設日報有一欄叫「上次交班後，main 新增了幾筆提交？」工程師改到一半，先用 <code>git stash</code> 把手上的東西收起來。報表跑出 2。把合併提交濾掉，變成 1。</p>
+<p>我想看到的是 0。這個差距在日報交給 AI 寫之前，用幾行 Git 指令就能查清楚。</p>
+<span id="more"></span>
+
+<h2 id="把同一份修改分兩次處理"><a href="#把同一份修改分兩次處理" class="headerlink" title="把同一份修改分兩次處理"></a>把同一份修改分兩次處理</h2><p>請把下面四段依序存進同一支腳本，用 Bash 執行，避免 <code>set -e</code> 影響平常操作的終端機。實驗用 Git 2.54.0 和 <code>mktemp</code>，會建立新的暫存目錄，不用連遠端。先建一個有空白檔案的版本，把這一刻當成交班時間。為了讓實驗好重跑，用標籤 <code>handoff</code> 記住當時的 main。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">set</span> -e</span><br><span class="line">lab=$(<span class="built_in">mktemp</span> -d)</span><br><span class="line"><span class="built_in">cd</span> <span class="string">&quot;<span class="variable">$lab</span>&quot;</span></span><br><span class="line">git init -q -b main</span><br><span class="line">git config user.name Demo</span><br><span class="line">git config user.email demo@example.invalid</span><br><span class="line"><span class="built_in">touch</span> order.txt</span><br><span class="line">git add order.txt</span><br><span class="line">git commit -qm baseline</span><br><span class="line">git tag handoff</span><br></pre></td></tr></table></figure>
+
+<p>現在寫兩行，第一行放進暫存區，第二行留在工作目錄，再把兩者一起收起來。以下指令接著在同一個 Bash 工作階段執行。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">printf</span> <span class="string">&#x27;A\n&#x27;</span> &gt;&gt; order.txt</span><br><span class="line">git add order.txt</span><br><span class="line"><span class="built_in">printf</span> <span class="string">&#x27;B\n&#x27;</span> &gt;&gt; order.txt</span><br><span class="line">git stash push -m draft</span><br><span class="line">git rev-list --count --all ^handoff</span><br><span class="line">git rev-list --count --all --no-merges ^handoff</span><br><span class="line">git rev-list --count handoff..refs/heads/main</span><br></pre></td></tr></table></figure>
+
+<p>三次計數依序是 <strong>2、1、0</strong>。前兩行計數都用 <code>^handoff</code> 排除交班那筆和它的祖先。問題出在另一端：<code>--all</code> 讓 Git 從所有參照和 HEAD 往回找，連指向最新一筆 stash 的 <code>refs/stash</code> 也在裡面。</p>
+<h2 id="那筆濾不掉的-commit-裝了什麼？"><a href="#那筆濾不掉的-commit-裝了什麼？" class="headerlink" title="那筆濾不掉的 commit 裝了什麼？"></a>那筆濾不掉的 commit 裝了什麼？</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">git show <span class="string">&#x27;refs/stash:order.txt&#x27;</span></span><br><span class="line">git show <span class="string">&#x27;refs/stash^2:order.txt&#x27;</span></span><br></pre></td></tr></table></figure>
+
+<p>第一個指令印出 A、B 兩行。第二個只印出 A。這就是剛才刻意只把第一行放進暫存區的原因：不用猜提交訊息的意思，直接看檔案，就知道 Git 替你留了哪兩份內容。</p>
+<p>這次 stash 的工作目錄快照有兩個父提交，一個是原本的 HEAD，另一個是記錄暫存區的提交。<code>--no-merges</code> 會略過有多個父提交的那一筆，卻仍會走訪它的父提交。暫存區那筆只有一個父提交，於是留在報表裡。</p>
+<p>如果改成排除標題含有 <code>draft</code> 的提交，還會碰到另一個麻煩：同事真的在 main 提交了一份規格草稿，日報反而漏掉它。</p>
+<h2 id="讓-main-真的往前走一次"><a href="#讓-main-真的往前走一次" class="headerlink" title="讓 main 真的往前走一次"></a>讓 main 真的往前走一次</h2><p>我會把這筆故意取名叫 <code>draft</code>，而且保留剛才的 stash，確認兩者同時存在時也分得開。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">touch</span> spec.txt</span><br><span class="line">git add spec.txt</span><br><span class="line">git commit -qm draft</span><br><span class="line">git rev-list --count handoff..refs/heads/main</span><br><span class="line">git <span class="built_in">log</span> --oneline handoff..refs/heads/main</span><br></pre></td></tr></table></figure>
+
+<p>這次應該得到 <strong>1</strong>，清單裡只剩新增 <code>spec.txt</code> 的那筆 <code>draft</code>。拿這組案例驗收日報時，我會要求兩次結果一起交：只做 stash 時是 0，真的提交後是 1。只測後半段，連剛才那個錯誤查詢在某些乾淨的工作目錄裡也能過關。</p>
+<p>實際接日報，我會在交班時保存指定分支的完整提交 ID，下次取到新 ID 後，用 <code>舊ID..新ID</code> 查新版本能追溯到、舊版本追溯不到的提交。若要報共用主線，就得兩次都從同一個遠端分支取值，不能拿這個實驗的本機 main 代替。取不到資料、缺上次的 ID，或舊提交已不是新提交的祖先，都先標成待查，不填 0。</p>
+<p>這個數字也有個很實際的限制：今天合進來的分支，可能包含上週就寫好的提交。它們今天才進入主線，算在這一欄很合理。拿同一欄去回答「工程師今天寫了多少」，就問錯人了。</p>
+<p>Git 官方文件：<a target="_blank" rel="noopener" href="https://git-scm.com/docs/git-stash">stash 如何保存工作目錄與暫存區</a>、<a target="_blank" rel="noopener" href="https://git-scm.com/docs/git-rev-list">rev-list 如何選取提交範圍與過濾父提交數量</a>。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/%E8%87%AA%E5%8B%95%E5%8C%96/" rel="tag"># 自動化</a>
+              <a href="/tags/Git/" rel="tag"># Git</a>
+              <a href="/tags/%E5%B7%A5%E4%BD%9C%E6%97%A5%E5%A0%B1/" rel="tag"># 工作日報</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026122301/" rel="prev" title="配料機器人每次卡住都有人幫，這班到底要排幾個人？">
+      <i class="fa fa-chevron-left"></i> 配料機器人每次卡住都有人幫，這班到底要排幾個人？
+    </a></div>
+      <div class="post-nav-item"></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%8A%8A%E5%90%8C%E4%B8%80%E4%BB%BD%E4%BF%AE%E6%94%B9%E5%88%86%E5%85%A9%E6%AC%A1%E8%99%95%E7%90%86"><span class="nav-number">1.</span> <span class="nav-text">把同一份修改分兩次處理</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E9%82%A3%E7%AD%86%E6%BF%BE%E4%B8%8D%E6%8E%89%E7%9A%84-commit-%E8%A3%9D%E4%BA%86%E4%BB%80%E9%BA%BC%EF%BC%9F"><span class="nav-number">2.</span> <span class="nav-text">那筆濾不掉的 commit 裝了什麼？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%AE%93-main-%E7%9C%9F%E7%9A%84%E5%BE%80%E5%89%8D%E8%B5%B0%E4%B8%80%E6%AC%A1"><span class="nav-number">3.</span> <span class="nav-text">讓 main 真的往前走一次</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">218</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">370</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>
