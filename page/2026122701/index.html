@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="用四筆累積讀值算出一小時產量的上下限。即使整點漏抄，也能分出確定達標、確定未達和必須回查明細的班次。附六組報表驗收資料。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="漏抄兩次表，還能判斷這一小時有沒有做滿 50 件嗎？">
+<meta property="og:url" content="https://maplecheng.com/page/2026122701/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="用四筆累積讀值算出一小時產量的上下限。即使整點漏抄，也能分出確定達標、確定未達和必須回查明細的班次。附六組報表驗收資料。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-12-26T23:01:43.000Z">
+<meta property="article:modified_time" content="2026-12-30T23:37:07.684Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="報表設計">
+<meta property="article:tag" content="製造業">
+<meta property="article:tag" content="資料品質">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026122701/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>漏抄兩次表，還能判斷這一小時有沒有做滿 50 件嗎？ | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026122701/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          漏抄兩次表，還能判斷這一小時有沒有做滿 50 件嗎？
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-12-27 07:01:43" itemprop="dateCreated datePublished" datetime="2026-12-27T07:01:43+08:00">2026-12-27</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/develop/" itemprop="url" rel="index"><span itemprop="name">
+                      程式開發
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">用四筆累積讀值算出一小時產量的上下限。即使整點漏抄，也能分出確定達標、確定未達和必須回查明細的班次。附六組報表驗收資料。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>班長想知道早上八點到九點有沒有做滿 50 件。偏偏八點和九點的讀值都漏了。工程師說算不出來，班長說：「我又沒問你到底做了幾件。」</p>
+<p>這是我會拿來考報表的一道假想題。兩個人問的其實是不同的問題。產量填不出來，達標那一欄倒是有機會打勾。</p>
+<span id="more"></span>
+
+<h3 id="先把最吃虧的情況算一次"><a href="#先把最吃虧的情況算一次" class="headerlink" title="先把最吃虧的情況算一次"></a>先把最吃虧的情況算一次</h3><p>假設出口有個累積計數器，每件成品通過只加一，跨班也繼續累加。這裡只算通過出口的件數，不扣後來退回的瑕疵品。翻出整點前後的紀錄，剩下這四筆：</p>
+<table>
+<thead>
+<tr>
+<th>讀表時間</th>
+<th align="right">累積件數</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>07:58</td>
+<td align="right">100</td>
+</tr>
+<tr>
+<td>08:02</td>
+<td align="right">104</td>
+</tr>
+<tr>
+<td>08:58</td>
+<td align="right">154</td>
+</tr>
+<tr>
+<td>09:02</td>
+<td align="right">159</td>
+</tr>
+</tbody></table>
+<p>拿最後一筆減第一筆，得到 59 件。班長要是拿這個數字去交班，隔壁班恐怕有意見。七點五十八分到八點之間，算誰的？</p>
+<p>我會先把兩頭有爭議的時間都讓給別班。光是 08:02 到 08:58，計數器就從 104 走到 154，這 50 件怎麼分都在這一小時裡。反過來，就算兩頭增加的件數全部算給這班，也只有 59 件。</p>
+<p>所以我會在報表寫「50～59 件，確定達標」，實際件數留空。要是這張表還拿來算計件獎金，薪資那邊仍得等明細。</p>
+<h3 id="把四個數字貼進試算表"><a href="#把四個數字貼進試算表" class="headerlink" title="把四個數字貼進試算表"></a>把四個數字貼進試算表</h3><p>照時間先後，將四筆累積件數橫著填在 A2 到 D2，E2 填最低目標 50。A、B 夾住起點，C、D 夾住終點。若正好有整點讀值，就把同一筆填在該端的兩格。</p>
+<ul>
+<li>最少件數：<code>=C2-B2</code>，取內側兩筆相減。</li>
+<li>最多件數：<code>=D2-A2</code>，取外側兩筆相減。</li>
+</ul>
+<p>先確認四格都是非負整數，從左到右沒有變小。通過文末的設備與時間檢查後，F2 填最少件數公式，G2 填最多件數公式，H2 就能用 <code>=IF(F2&gt;=E2,&quot;確定達標&quot;,IF(G2&lt;E2,&quot;確定未達&quot;,&quot;待查&quot;))</code>。不合格的列要先攔下來，別讓空格當成零參與計算。每列都是獨立的測試資料，目標都含第 50 件。</p>
+<table>
+<thead>
+<tr>
+<th align="right">A</th>
+<th align="right">B</th>
+<th align="right">C</th>
+<th align="right">D</th>
+<th>件數範圍</th>
+<th>判定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">100</td>
+<td align="right">104</td>
+<td align="right">154</td>
+<td align="right">159</td>
+<td>50～59</td>
+<td>確定達標</td>
+</tr>
+<tr>
+<td align="right">100</td>
+<td align="right">104</td>
+<td align="right">149</td>
+<td align="right">159</td>
+<td>45～59</td>
+<td>待查</td>
+</tr>
+<tr>
+<td align="right">100</td>
+<td align="right">104</td>
+<td align="right">145</td>
+<td align="right">149</td>
+<td>41～49</td>
+<td>確定未達</td>
+</tr>
+<tr>
+<td align="right">100</td>
+<td align="right">104</td>
+<td align="right">145</td>
+<td align="right">150</td>
+<td>41～50</td>
+<td>待查</td>
+</tr>
+<tr>
+<td align="right">100</td>
+<td align="right">104</td>
+<td align="right">99</td>
+<td align="right">105</td>
+<td>不計算</td>
+<td>讀值倒退</td>
+</tr>
+<tr>
+<td align="right">100</td>
+<td align="right">100</td>
+<td align="right">150</td>
+<td align="right">150</td>
+<td>50～50</td>
+<td>確定達標</td>
+</tr>
+</tbody></table>
+<p>我會特別看第四列。最多剛好 50 件，代表還有可能過關。把「最多件數小於目標」寫成「小於等於」，這一班就被判錯了。</p>
+<p>第二列可以請兩個人各排一次生產時間。把兩頭增加的件數都排在這一小時外，班內只有 45 件；全排在裡面，班內就有 59 件。兩份紀錄都對得上那四次抄表。這時候再精算每分鐘平均做幾件，也沒辦法替班長決定該勾哪一格。</p>
+<h3 id="有一種歸零，試算表看不出來"><a href="#有一種歸零，試算表看不出來" class="headerlink" title="有一種歸零，試算表看不出來"></a>有一種歸零，試算表看不出來</h3><p>假如 08:20 換過計數器，新表又從零累加到 154，第一列的四個數字照樣一路往上。這時連「最多 59 件」都站不住腳。</p>
+<p>所以套公式前，我會先查設備更換和歸零紀錄，確認四次讀的是同一個連續累加的值，時間也是設備實際讀表的時間。只有資料傳到伺服器的時間、讀值會事後修正，或找不到能夾住整點的紀錄，我就不套這兩條公式。</p>
+<p>交班只問達標與否，我會先查標成「待查」和讀值異常的班次。若要結算件數，再把範圍還沒縮成一個數字的班次一起撈出來。兩張待辦清單差的，正是班長一開始沒問的那件事。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/%E8%A3%BD%E9%80%A0%E6%A5%AD/" rel="tag"># 製造業</a>
+              <a href="/tags/%E8%B3%87%E6%96%99%E5%93%81%E8%B3%AA/" rel="tag"># 資料品質</a>
+              <a href="/tags/%E5%A0%B1%E8%A1%A8%E8%A8%AD%E8%A8%88/" rel="tag"># 報表設計</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026122401/" rel="prev" title="只做了一次 git stash，日報怎麼多了兩筆 commit？">
+      <i class="fa fa-chevron-left"></i> 只做了一次 git stash，日報怎麼多了兩筆 commit？
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026122801/" rel="next" title="叫 AI 刪一個檔案，真的是它刪的嗎？用五分鐘實驗看懂 AI Agent 和 Harness">
+      叫 AI 刪一個檔案，真的是它刪的嗎？用五分鐘實驗看懂 AI Agent 和 Harness <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%88%E6%8A%8A%E6%9C%80%E5%90%83%E8%99%A7%E7%9A%84%E6%83%85%E6%B3%81%E7%AE%97%E4%B8%80%E6%AC%A1"><span class="nav-number">1.</span> <span class="nav-text">先把最吃虧的情況算一次</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%8A%8A%E5%9B%9B%E5%80%8B%E6%95%B8%E5%AD%97%E8%B2%BC%E9%80%B2%E8%A9%A6%E7%AE%97%E8%A1%A8"><span class="nav-number">2.</span> <span class="nav-text">把四個數字貼進試算表</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9C%89%E4%B8%80%E7%A8%AE%E6%AD%B8%E9%9B%B6%EF%BC%8C%E8%A9%A6%E7%AE%97%E8%A1%A8%E7%9C%8B%E4%B8%8D%E5%87%BA%E4%BE%86"><span class="nav-number">3.</span> <span class="nav-text">有一種歸零，試算表看不出來</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">222</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">379</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>

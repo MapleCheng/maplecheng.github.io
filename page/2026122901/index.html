@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"maplecheng.com","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z57P265FLB');
+</script>
+  <meta name="description" content="AI 配音避開多音字改用同音字，加上語音辨識常見簡體與數字寫法差異，拿原稿直接做字元比對會一路漏錨點。附可直接執行的 Python 拼音對齊工具、四組實測與上片前驗收表。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AI 配音改了同音字，字幕時間軸怎麼對回原稿？用拼音比對與三個反例驗收">
+<meta property="og:url" content="https://maplecheng.com/page/2026122901/index.html">
+<meta property="og:site_name" content="MapleCheng">
+<meta property="og:description" content="AI 配音避開多音字改用同音字，加上語音辨識常見簡體與數字寫法差異，拿原稿直接做字元比對會一路漏錨點。附可直接執行的 Python 拼音對齊工具、四組實測與上片前驗收表。">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-12-28T23:12:00.000Z">
+<meta property="article:modified_time" content="2026-12-30T23:37:07.684Z">
+<meta property="article:author" content="MapleCheng">
+<meta property="article:tag" content="Python">
+<meta property="article:tag" content="字幕對齊">
+<meta property="article:tag" content="自動化">
+<meta property="article:tag" content="語音辨識">
+<meta property="article:tag" content="驗收測試">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://maplecheng.com/page/2026122901/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-TW'
+  };
+</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+<!-- noindex for thin content posts -->
+
+
+  <title>AI 配音改了同音字，字幕時間軸怎麼對回原稿？用拼音比對與三個反例驗收 | MapleCheng</title>
+  
+
+<!-- Google adsense -->
+<meta name="google-adsense-account" content="ca-pub-2976738677816797">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2976738677816797" crossorigin="anonymous"></script>
+
+
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({
+    google_ad_client: 'ca-pub-2976738677816797',
+    enable_page_level_ads: true
+  });
+</script>
+
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z57P265FLB"></script>
+    <script>
+      if (CONFIG.hostname === location.hostname) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z57P265FLB');
+      }
+    </script>
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="MapleCheng" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切換導航欄">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">MapleCheng</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">在浩瀚的網路世界中無限潛水欸少年郎！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首頁</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>關於</a>
+
+  </li>
+        <li class="menu-item menu-item-personal">
+
+    <a href="/categories/personal/" rel="section"><i class="fa fa-blog fa-fw"></i>就是個版</a>
+
+  </li>
+        <li class="menu-item menu-item-develop">
+
+    <a href="/categories/develop/" rel="section"><i class="fa fa-code fa-fw"></i>程式開發</a>
+
+  </li>
+        <li class="menu-item menu-item-ai">
+
+    <a href="/categories/ai/" rel="section"><i class="fa fa-brain fa-fw"></i>人工智慧</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>歸檔</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜尋
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜尋..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-TW">
+    <link itemprop="mainEntityOfPage" href="https://maplecheng.com/page/2026122901/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="MapleCheng">
+      <meta itemprop="description" content="MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="MapleCheng">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          AI 配音改了同音字，字幕時間軸怎麼對回原稿？用拼音比對與三個反例驗收
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">發表於</span>
+
+              <time title="創建時間：2026-12-29 07:12:00" itemprop="dateCreated datePublished" datetime="2026-12-29T07:12:00+08:00">2026-12-29</time>
+            </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分類於</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/develop/" itemprop="url" rel="index"><span itemprop="name">
+                      程式開發
+                  </span></a>
+                </span>
+            </span>
+
+          
+            <div class="post-description">AI 配音避開多音字改用同音字，加上語音辨識常見簡體與數字寫法差異，拿原稿直接做字元比對會一路漏錨點。附可直接執行的 Python 拼音對齊工具、四組實測與上片前驗收表。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <p>用 AI 配音做中文影片，很快會遇到一個很煩人的日常：多音字唸錯了。像「一行指令」被唸成「一ㄒㄧㄥˊ」、「難的問題」破音，最快的解法是把送去配音的稿子改成同音字（「一航指令」、「南的問題」），但畫面上給觀眾看的字幕必須維持原字。</p>
+<p>接著拿語音辨識（ASR）抓每個字的時間戳記，準備把時間軸貼回原稿時，問題就來了——配音稿跟原稿本來就不一樣，ASR 又常吐出簡體字、同音錯字，或把 <code>2026</code> 寫成「二零二六」。如果直接做字元比對，對不上的字全會漏掉時間錨點。下面用一支可以直接跑的 Python 腳本，加上正常例和三個反例，把拼音對齊能解的事跟不能解的邊界一次測清楚。</p>
+<span id="more"></span>
+
+<h3 id="為什麼字元比對會一路漏錨點"><a href="#為什麼字元比對會一路漏錨點" class="headerlink" title="為什麼字元比對會一路漏錨點"></a>為什麼字元比對會一路漏錨點</h3><p>拿「字幕原稿」對「ASR 逐字時間表」，實務上同時會混進三種差異：</p>
+<ul>
+<li><strong>配音主動改寫</strong>：為了避開 AI 語音多音字或唸糊，送配音的句子改成同音字（「難」改「南」、「一行」改「一航」），原稿維持不動。</li>
+<li><strong>語音辨識簡繁與同音錯字</strong>：模型常把繁體吐成簡體（「檔案」變「档案」），或把同音字寫錯（「再檢視」變「在检视」）。</li>
+<li><strong>數字格式不同</strong>：原稿寫阿拉伯數字 <code>2026</code>，辨識結果常是國字「二零二六」。</li>
+</ul>
+<p>對字幕對齊來說，這三種情況發音幾乎都一樣，時間戳記其實完全可用；但只要直接拿字元序列丟進 <code>difflib.SequenceMatcher</code>，這整排字都會被判成不相等，被迫退回插值，連帶讓差異清單塞滿假警報，真正漏辨的段落反而被淹沒。</p>
+<h3 id="先把雙邊都轉成「無聲調拼音-單字數字」"><a href="#先把雙邊都轉成「無聲調拼音-單字數字」" class="headerlink" title="先把雙邊都轉成「無聲調拼音 + 單字數字」"></a>先把雙邊都轉成「無聲調拼音 + 單字數字」</h3><p>解法不複雜：比對前先把標點去掉，把 <code>0</code> 到 <code>9</code> 逐字換成國字 <code>零</code> 到 <code>九</code>，再逐字用 <code>pypinyin</code> 的 <code>lazy_pinyin</code> 轉成不帶聲調的拼音序列。</p>
+<p>這裡有個實作細節不能省：<strong>要逐字呼叫 <code>lazy_pinyin</code>，不要把整串字串直接丟進去</strong>。實測 <code>lazy_pinyin(&#39;2026&#39;)</code> 會回傳長度為 1 的 <code>[&#39;2026&#39;]</code>，跟原本 4 個字的索引對不起來；先逐字對應成「二零二六」再轉拼音，就能維持嚴格的一對一長度，方便直接把 ASR 的字詞時間填回原稿陣列。</p>
+<p>下面這支獨立腳本在 Python 3.14.2 與 <code>pypinyin 0.55.0</code> 實測通過（先執行 <code>pip install pypinyin</code>），存成 <code>align_check.py</code> 就能直接跑完全部四組測試：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br><span class="line">146</span><br><span class="line">147</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> difflib</span><br><span class="line"><span class="keyword">import</span> re</span><br><span class="line"><span class="keyword">from</span> pypinyin <span class="keyword">import</span> lazy_pinyin</span><br><span class="line"></span><br><span class="line">PUNCT = <span class="string">r&#x27;[，。？！：；、「」『』（）,.?!:;\s]&#x27;</span></span><br><span class="line">NUM_MAP = &#123;<span class="string">&#x27;0&#x27;</span>: <span class="string">&#x27;零&#x27;</span>, <span class="string">&#x27;1&#x27;</span>: <span class="string">&#x27;一&#x27;</span>, <span class="string">&#x27;2&#x27;</span>: <span class="string">&#x27;二&#x27;</span>, <span class="string">&#x27;3&#x27;</span>: <span class="string">&#x27;三&#x27;</span>, <span class="string">&#x27;4&#x27;</span>: <span class="string">&#x27;四&#x27;</span>,</span><br><span class="line">           <span class="string">&#x27;5&#x27;</span>: <span class="string">&#x27;五&#x27;</span>, <span class="string">&#x27;6&#x27;</span>: <span class="string">&#x27;六&#x27;</span>, <span class="string">&#x27;7&#x27;</span>: <span class="string">&#x27;七&#x27;</span>, <span class="string">&#x27;8&#x27;</span>: <span class="string">&#x27;八&#x27;</span>, <span class="string">&#x27;9&#x27;</span>: <span class="string">&#x27;九&#x27;</span>&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">strip_punct</span>(<span class="params">text</span>):</span><br><span class="line">    <span class="keyword">return</span> re.sub(PUNCT, <span class="string">&#x27;&#x27;</span>, text)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">to_pinyin_seq</span>(<span class="params">text</span>):</span><br><span class="line">    <span class="keyword">return</span> [(lazy_pinyin(NUM_MAP.get(ch, ch)) <span class="keyword">or</span> [ch])[<span class="number">0</span>].lower() <span class="keyword">for</span> ch <span class="keyword">in</span> text]</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">align_script</span>(<span class="params">script_text, asr_chars, duration, use_pinyin=<span class="literal">True</span>, autojunk=<span class="literal">False</span></span>):</span><br><span class="line">    clean = strip_punct(script_text)</span><br><span class="line">    n = <span class="built_in">len</span>(clean)</span><br><span class="line">    times = [<span class="literal">None</span>] * n</span><br><span class="line"></span><br><span class="line">    a = to_pinyin_seq(clean) <span class="keyword">if</span> use_pinyin <span class="keyword">else</span> <span class="built_in">list</span>(clean)</span><br><span class="line">    asr_str = <span class="string">&#x27;&#x27;</span>.join(ch <span class="keyword">for</span> ch, _ <span class="keyword">in</span> asr_chars)</span><br><span class="line">    b = to_pinyin_seq(asr_str) <span class="keyword">if</span> use_pinyin <span class="keyword">else</span> [ch <span class="keyword">for</span> ch, _ <span class="keyword">in</span> asr_chars]</span><br><span class="line"></span><br><span class="line">    matcher = difflib.SequenceMatcher(<span class="literal">None</span>, a, b, autojunk=autojunk)</span><br><span class="line">    <span class="keyword">for</span> x, y, size <span class="keyword">in</span> matcher.get_matching_blocks():</span><br><span class="line">        <span class="keyword">for</span> k <span class="keyword">in</span> <span class="built_in">range</span>(size):</span><br><span class="line">            times[x + k] = asr_chars[y + k][<span class="number">1</span>]</span><br><span class="line"></span><br><span class="line">    diffs = [</span><br><span class="line">        (op, clean[x1:x2], asr_str[y1:y2])</span><br><span class="line">        <span class="keyword">for</span> op, x1, x2, y1, y2 <span class="keyword">in</span> matcher.get_opcodes()</span><br><span class="line">        <span class="keyword">if</span> op != <span class="string">&#x27;equal&#x27;</span></span><br><span class="line">    ]</span><br><span class="line"></span><br><span class="line">    <span class="comment"># 線性內插補齊未匹配字的時間，同時記錄最長未命中區間</span></span><br><span class="line">    pts = (</span><br><span class="line">        [(-<span class="number">1</span>, <span class="number">0.0</span>)]</span><br><span class="line">        + [(i, v) <span class="keyword">for</span> i, v <span class="keyword">in</span> <span class="built_in">enumerate</span>(times) <span class="keyword">if</span> v <span class="keyword">is</span> <span class="keyword">not</span> <span class="literal">None</span>]</span><br><span class="line">        + [(n, <span class="built_in">max</span>(<span class="number">0.0</span>, duration - <span class="number">0.1</span>))]</span><br><span class="line">    )</span><br><span class="line">    max_gap_chars = <span class="number">0</span></span><br><span class="line">    max_gap_sec = <span class="number">0.0</span></span><br><span class="line">    <span class="keyword">for</span> idx <span class="keyword">in</span> <span class="built_in">range</span>(<span class="built_in">len</span>(pts) - <span class="number">1</span>):</span><br><span class="line">        i0, t0 = pts[idx]</span><br><span class="line">        i1, t1 = pts[idx + <span class="number">1</span>]</span><br><span class="line">        gap_chars = i1 - i0 - <span class="number">1</span></span><br><span class="line">        <span class="keyword">if</span> gap_chars &gt; <span class="number">0</span>:</span><br><span class="line">            max_gap_chars = <span class="built_in">max</span>(max_gap_chars, gap_chars)</span><br><span class="line">            max_gap_sec = <span class="built_in">max</span>(max_gap_sec, <span class="built_in">round</span>(t1 - t0, <span class="number">2</span>))</span><br><span class="line"></span><br><span class="line">    filled = []</span><br><span class="line">    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(n):</span><br><span class="line">        lo = <span class="built_in">max</span>(p <span class="keyword">for</span> p <span class="keyword">in</span> pts <span class="keyword">if</span> p[<span class="number">0</span>] &lt;= i)</span><br><span class="line">        hi = <span class="built_in">min</span>(p <span class="keyword">for</span> p <span class="keyword">in</span> pts <span class="keyword">if</span> p[<span class="number">0</span>] &gt;= i)</span><br><span class="line">        <span class="keyword">if</span> lo[<span class="number">0</span>] == hi[<span class="number">0</span>]:</span><br><span class="line">            filled.append(lo[<span class="number">1</span>])</span><br><span class="line">        <span class="keyword">else</span>:</span><br><span class="line">            filled.append(lo[<span class="number">1</span>] + (hi[<span class="number">1</span>] - lo[<span class="number">1</span>]) * (i - lo[<span class="number">0</span>]) / (hi[<span class="number">0</span>] - lo[<span class="number">0</span>]))</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&#x27;clean&#x27;</span>: clean,</span><br><span class="line">        <span class="string">&#x27;matched&#x27;</span>: <span class="built_in">sum</span>(v <span class="keyword">is</span> <span class="keyword">not</span> <span class="literal">None</span> <span class="keyword">for</span> v <span class="keyword">in</span> times),</span><br><span class="line">        <span class="string">&#x27;total&#x27;</span>: n,</span><br><span class="line">        <span class="string">&#x27;raw_times&#x27;</span>: times,</span><br><span class="line">        <span class="string">&#x27;filled_times&#x27;</span>: [<span class="built_in">round</span>(v, <span class="number">2</span>) <span class="keyword">for</span> v <span class="keyword">in</span> filled],</span><br><span class="line">        <span class="string">&#x27;diffs&#x27;</span>: diffs,</span><br><span class="line">        <span class="string">&#x27;max_gap_chars&#x27;</span>: max_gap_chars,</span><br><span class="line">        <span class="string">&#x27;max_gap_sec&#x27;</span>: max_gap_sec,</span><br><span class="line">        <span class="string">&#x27;bpopular&#x27;</span>: <span class="built_in">sorted</span>(matcher.bpopular),</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">split_subtitles</span>(<span class="params">text, max_width=<span class="number">21</span></span>):</span><br><span class="line">    <span class="comment"># 短引號先遮蔽內部標點，避免把「……」從中間切斷</span></span><br><span class="line">    masked = re.sub(</span><br><span class="line">        <span class="string">r&#x27;「[^」]*」&#x27;</span>,</span><br><span class="line">        <span class="keyword">lambda</span> m: m.group(<span class="number">0</span>).translate(&#123;</span><br><span class="line">            <span class="built_in">ord</span>(<span class="string">&#x27;，&#x27;</span>): <span class="string">&#x27;\ue000&#x27;</span>, <span class="built_in">ord</span>(<span class="string">&#x27;。&#x27;</span>): <span class="string">&#x27;\ue001&#x27;</span>,</span><br><span class="line">            <span class="built_in">ord</span>(<span class="string">&#x27;：&#x27;</span>): <span class="string">&#x27;\ue002&#x27;</span>, <span class="built_in">ord</span>(<span class="string">&#x27;？&#x27;</span>): <span class="string">&#x27;\ue003&#x27;</span>,</span><br><span class="line">        &#125;) <span class="keyword">if</span> <span class="built_in">len</span>(m.group(<span class="number">0</span>)) &lt; max_width + <span class="number">1</span> <span class="keyword">else</span> m.group(<span class="number">0</span>),</span><br><span class="line">        text,</span><br><span class="line">    )</span><br><span class="line">    parts = [</span><br><span class="line">        p.translate(&#123;<span class="number">0xe000</span>: <span class="string">&#x27;，&#x27;</span>, <span class="number">0xe001</span>: <span class="string">&#x27;。&#x27;</span>, <span class="number">0xe002</span>: <span class="string">&#x27;：&#x27;</span>, <span class="number">0xe003</span>: <span class="string">&#x27;？&#x27;</span>&#125;)</span><br><span class="line">        <span class="keyword">for</span> p <span class="keyword">in</span> re.findall(<span class="string">r&#x27;[^，。？！：；]+[，。？！：；]?[」』]?&#x27;</span>, masked)</span><br><span class="line">        <span class="keyword">if</span> strip_punct(p)</span><br><span class="line">    ]</span><br><span class="line">    rows, cur = [], <span class="string">&#x27;&#x27;</span></span><br><span class="line">    vis_len = <span class="keyword">lambda</span> s: <span class="built_in">sum</span>(<span class="number">0.5</span> <span class="keyword">if</span> <span class="built_in">ord</span>(c) &lt; <span class="number">128</span> <span class="keyword">else</span> <span class="number">1.0</span> <span class="keyword">for</span> c <span class="keyword">in</span> s)</span><br><span class="line">    <span class="keyword">for</span> part <span class="keyword">in</span> parts:</span><br><span class="line">        <span class="keyword">if</span> cur <span class="keyword">and</span> (vis_len(cur + part) &gt; max_width <span class="keyword">or</span> cur.rstrip(<span class="string">&#x27;」』&#x27;</span>)[-<span class="number">1</span>:] <span class="keyword">in</span> <span class="string">&#x27;。？！&#x27;</span>):</span><br><span class="line">            rows.append(cur.strip().rstrip(<span class="string">&#x27;，。：；&#x27;</span>))</span><br><span class="line">            cur = part</span><br><span class="line">        <span class="keyword">else</span>:</span><br><span class="line">            cur += part</span><br><span class="line">    <span class="keyword">if</span> cur:</span><br><span class="line">        rows.append(cur.strip().rstrip(<span class="string">&#x27;，。：；&#x27;</span>))</span><br><span class="line">    <span class="keyword">return</span> rows</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> __name__ == <span class="string">&#x27;__main__&#x27;</span>:</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&#x27;=== 測試 1：同音字替換 + 簡體 + 年份數字 ===&#x27;</span>)</span><br><span class="line">    script1 = <span class="string">&#x27;2026年，我們碰到一個難的問題：只寫一行指令，再檢視檔案。&#x27;</span></span><br><span class="line">    asr1_str = <span class="string">&#x27;二零二六年我们碰到一个南的问题只写一航指令在检视档案&#x27;</span></span><br><span class="line">    asr1 = [(ch, <span class="built_in">round</span>(<span class="number">0.10</span> + i * <span class="number">0.20</span>, <span class="number">2</span>)) <span class="keyword">for</span> i, ch <span class="keyword">in</span> <span class="built_in">enumerate</span>(asr1_str)]</span><br><span class="line">    <span class="keyword">for</span> use_py <span class="keyword">in</span> (<span class="literal">False</span>, <span class="literal">True</span>):</span><br><span class="line">        r = align_script(script1, asr1, <span class="number">5.6</span>, use_pinyin=use_py, autojunk=<span class="literal">False</span>)</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">f&quot;use_pinyin=<span class="subst">&#123;<span class="built_in">str</span>(use_py):5s&#125;</span> -&gt; matched=<span class="subst">&#123;r[<span class="string">&#x27;matched&#x27;</span>]&#125;</span>/<span class="subst">&#123;r[<span class="string">&#x27;total&#x27;</span>]&#125;</span>, &quot;</span></span><br><span class="line">              <span class="string">f&quot;max_gap=<span class="subst">&#123;r[<span class="string">&#x27;max_gap_chars&#x27;</span>]&#125;</span>字/<span class="subst">&#123;r[<span class="string">&#x27;max_gap_sec&#x27;</span>]&#125;</span>s, diffs=<span class="subst">&#123;r[<span class="string">&#x27;diffs&#x27;</span>]&#125;</span>&quot;</span>)</span><br><span class="line"></span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&#x27;\n=== 測試 2：213 字長稿開關 autojunk ===&#x27;</span>)</span><br><span class="line">    script2 = (</span><br><span class="line">        <span class="string">&#x27;我們每天都會在系統裡檢視這份設定檔，因為這個設定檔的規則如果沒有先確認，&#x27;</span></span><br><span class="line">        <span class="string">&#x27;後面在執行階段就會出現我們不想看到的錯誤。很多人以為只要把檔案存好就可以了，&#x27;</span></span><br><span class="line">        <span class="string">&#x27;其實真正的關鍵是在每次修改之後，都要用同一組正常的案例和反例再驗證一次。&#x27;</span></span><br><span class="line">        <span class="string">&#x27;如果只測正常的路徑，當輸入資料裡出現缺漏的欄位、重複的編號或是不同格式的日期，&#x27;</span></span><br><span class="line">        <span class="string">&#x27;程式往往還是會照常跑完，卻在最後交出一份看起來很完整、實際上已經悄悄偏移的報表。&#x27;</span></span><br><span class="line">        <span class="string">&#x27;這也是為什麼我們寧願先花五分鐘把邊界案例寫進腳本，也不願等上線後才回頭找錯。&#x27;</span></span><br><span class="line">    )</span><br><span class="line">    asr2_str = strip_punct(script2).replace(<span class="string">&#x27;關鍵是在每次&#x27;</span>, <span class="string">&#x27;關節是在某次&#x27;</span>)</span><br><span class="line">    asr2 = [(ch, <span class="built_in">round</span>(<span class="number">0.10</span> + i * <span class="number">0.18</span>, <span class="number">2</span>)) <span class="keyword">for</span> i, ch <span class="keyword">in</span> <span class="built_in">enumerate</span>(asr2_str)]</span><br><span class="line">    <span class="keyword">for</span> aj <span class="keyword">in</span> (<span class="literal">True</span>, <span class="literal">False</span>):</span><br><span class="line">        r = align_script(script2, asr2, <span class="built_in">len</span>(asr2) * <span class="number">0.18</span> + <span class="number">0.3</span>, use_pinyin=<span class="literal">True</span>, autojunk=aj)</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">f&quot;autojunk=<span class="subst">&#123;<span class="built_in">str</span>(aj):5s&#125;</span> -&gt; matched=<span class="subst">&#123;r[<span class="string">&#x27;matched&#x27;</span>]&#125;</span>/<span class="subst">&#123;r[<span class="string">&#x27;total&#x27;</span>]&#125;</span>, &quot;</span></span><br><span class="line">              <span class="string">f&quot;bpopular=<span class="subst">&#123;<span class="built_in">len</span>(r[<span class="string">&#x27;bpopular&#x27;</span>])&#125;</span>個, diffs=<span class="subst">&#123;r[<span class="string">&#x27;diffs&#x27;</span>]&#125;</span>&quot;</span>)</span><br><span class="line"></span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&#x27;\n=== 測試 3：反例——漏辨英文縮寫 + 停頓導致內插漂移 ===&#x27;</span>)</span><br><span class="line">    script3 = <span class="string">&#x27;先呼叫MCP工具，確認回應正常再存檔。&#x27;</span></span><br><span class="line">    asr3 = [</span><br><span class="line">        (<span class="string">&#x27;先&#x27;</span>, <span class="number">0.10</span>), (<span class="string">&#x27;呼&#x27;</span>, <span class="number">0.30</span>), (<span class="string">&#x27;叫&#x27;</span>, <span class="number">0.50</span>),</span><br><span class="line">        (<span class="string">&#x27;工&#x27;</span>, <span class="number">2.80</span>), (<span class="string">&#x27;具&#x27;</span>, <span class="number">3.00</span>),</span><br><span class="line">        (<span class="string">&#x27;確&#x27;</span>, <span class="number">3.40</span>), (<span class="string">&#x27;認&#x27;</span>, <span class="number">3.60</span>), (<span class="string">&#x27;回&#x27;</span>, <span class="number">3.80</span>), (<span class="string">&#x27;應&#x27;</span>, <span class="number">4.00</span>),</span><br><span class="line">        (<span class="string">&#x27;正&#x27;</span>, <span class="number">4.20</span>), (<span class="string">&#x27;常&#x27;</span>, <span class="number">4.40</span>), (<span class="string">&#x27;再&#x27;</span>, <span class="number">4.60</span>), (<span class="string">&#x27;存&#x27;</span>, <span class="number">4.80</span>), (<span class="string">&#x27;檔&#x27;</span>, <span class="number">5.00</span>),</span><br><span class="line">    ]</span><br><span class="line">    r3 = align_script(script3, asr3, <span class="number">5.4</span>, use_pinyin=<span class="literal">True</span>, autojunk=<span class="literal">False</span>)</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">f&quot;matched=<span class="subst">&#123;r3[<span class="string">&#x27;matched&#x27;</span>]&#125;</span>/<span class="subst">&#123;r3[<span class="string">&#x27;total&#x27;</span>]&#125;</span>, &quot;</span></span><br><span class="line">          <span class="string">f&quot;max_gap=<span class="subst">&#123;r3[<span class="string">&#x27;max_gap_chars&#x27;</span>]&#125;</span>字/<span class="subst">&#123;r3[<span class="string">&#x27;max_gap_sec&#x27;</span>]&#125;</span>s, diffs=<span class="subst">&#123;r3[<span class="string">&#x27;diffs&#x27;</span>]&#125;</span>&quot;</span>)</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&#x27;前 7 字時間：&#x27;</span>, <span class="built_in">list</span>(<span class="built_in">zip</span>(r3[<span class="string">&#x27;clean&#x27;</span>][:<span class="number">7</span>], r3[<span class="string">&#x27;raw_times&#x27;</span>][:<span class="number">7</span>], r3[<span class="string">&#x27;filled_times&#x27;</span>][:<span class="number">7</span>])))</span><br><span class="line"></span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&#x27;\n=== 測試 4：字幕斷行保護短引號 ===&#x27;</span>)</span><br><span class="line">    quote_line = <span class="string">&#x27;這時候他會先回你一句「列出檔案：春酒」，再等你貼結果。&#x27;</span></span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&#x27;保護短引號：&#x27;</span>, split_subtitles(quote_line, max_width=<span class="number">21</span>))</span><br><span class="line">    naive_parts = [p <span class="keyword">for</span> p <span class="keyword">in</span> re.findall(<span class="string">r&#x27;[^，。？！：；]+[，。？！：；]?[」』]?&#x27;</span>, quote_line) <span class="keyword">if</span> strip_punct(p)]</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&#x27;直接依標點切：&#x27;</span>, naive_parts)</span><br></pre></td></tr></table></figure>
+
+<h3 id="正常例與第一個邊界：拼音能合掉多少雜訊？"><a href="#正常例與第一個邊界：拼音能合掉多少雜訊？" class="headerlink" title="正常例與第一個邊界：拼音能合掉多少雜訊？"></a>正常例與第一個邊界：拼音能合掉多少雜訊？</h3><p>先看測試 1。原稿 26 個字裡同時塞進了年份數字、簡繁差異、同音錯字和兩處多音字改寫：</p>
+<table>
+<thead>
+<tr>
+<th>比對方式</th>
+<th align="right">命中錨點</th>
+<th>最長未命中區間</th>
+<th>差異清單</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>直接字元比對（<code>use_pinyin=False</code>）</td>
+<td align="right">11 &#x2F; 26</td>
+<td>4 字 &#x2F; 1.0s</td>
+<td><code>2026↔二零二六</code>、<code>們↔们</code>、<code>個難↔个南</code>、<code>問題↔问题</code>、<code>寫↔写</code>、<code>行↔航</code>、<code>再檢視檔↔在检视档</code>（共 7 處）</td>
+</tr>
+<tr>
+<td>拼音比對（<code>use_pinyin=True</code>）</td>
+<td align="right">25 &#x2F; 26</td>
+<td>1 字 &#x2F; 0.4s</td>
+<td>只剩 <code>行↔航</code>（1 處）</td>
+</tr>
+</tbody></table>
+<p>「難↔南」、「再檢視檔↔在检视档」、「2026↔二零二六」一次全部對回原位。但請特別看剩下那 1 處 <code>行↔航</code>——這剛好是拼音對齊的第一個邊界。</p>
+<p><code>lazy_pinyin</code> 單字查詢「行」的預設讀音是 <code>xing</code>，而替換字「航」是 <code>hang</code>，兩邊拼音本來就不同。同樣的情況也會出現在十進位口語數字上：實測原稿寫「這次60個人參加」、ASR 吐出「这次六十个人参加」，<code>6</code> 對得上 <code>六</code>，但 <code>0</code>（<code>ling</code>）對不到 <code>十</code>（<code>shi</code>），差異清單會精準報出 <code>(&#39;replace&#39;, &#39;0&#39;, &#39;十&#39;)</code>。</p>
+<p>這種單字不匹配其實不用過度硬修成複雜規則：因為左右鄰字（「一」和「指」、「6」和「個」）都有精準錨點，單一缺口靠線性內插只會差不到零點幾秒，同時又清楚列在 <code>diffs</code> 裡讓人一眼確認。</p>
+<h3 id="反例二：超過-200-字沒關-autojunk，好好的字會被吃掉"><a href="#反例二：超過-200-字沒關-autojunk，好好的字會被吃掉" class="headerlink" title="反例二：超過 200 字沒關 autojunk，好好的字會被吃掉"></a>反例二：超過 200 字沒關 <code>autojunk</code>，好好的字會被吃掉</h3><p>如果你曾經直接抄範例寫 <code>difflib.SequenceMatcher(None, a, b)</code> 而沒傳第四個參數 <code>autojunk=False</code>，短句測試全都會過，直到你拿超過 200 字的長段落下去跑才出事。</p>
+<p>Python 官方文件寫得很明確：當第二個序列長度達到 200 以上，<code>SequenceMatcher</code> 預設開啟的啟發式規則會把出現次數超過 <code>1%</code> 的元素歸類成高頻雜訊（<code>bpopular</code>），不再把它當成主要比對錨點。中文口白轉成無聲調拼音後，音節種類比漢字少很多，像 <code>de</code>、<code>shi</code>、<code>zai</code>、<code>yi</code> 幾乎每一篇長稿都會超過門檻。</p>
+<p>測試 2 的 213 字口白，只把其中一句「關鍵是在每次」模擬成 ASR 辨錯頭尾兩字的「關節是在某次」，中間的「是在」完全沒錯，結果如下：</p>
+<ul>
+<li><code>autojunk=True</code>（預設）：有 <strong>12 個</strong>常用拼音被收進 <code>bpopular</code>，命中數掉到 <code>209/213</code>，差異變成一整塊 <code>(&#39;replace&#39;, &#39;鍵是在每&#39;, &#39;節是在某&#39;)</code>——「是在」兩個原本一模一樣的錨點直接消失。</li>
+<li><code>autojunk=False</code>：<code>bpopular</code> 為 <code>0</code> 個，命中數回到 <code>211/213</code>，差異收斂成 <code>(&#39;replace&#39;, &#39;鍵&#39;, &#39;節&#39;)</code> 與 <code>(&#39;replace&#39;, &#39;每&#39;, &#39;某&#39;)</code>，「是在」穩穩釘回原位。</li>
+</ul>
+<p>做中文拼音對齊時，把 <code>autojunk=False</code> 寫死是基本防線，不能省。</p>
+<h3 id="反例三：整段漏辨遇上長停頓，線性內插會把字幕拉歪"><a href="#反例三：整段漏辨遇上長停頓，線性內插會把字幕拉歪" class="headerlink" title="反例三：整段漏辨遇上長停頓，線性內插會把字幕拉歪"></a>反例三：整段漏辨遇上長停頓，線性內插會把字幕拉歪</h3><p>不要只看總命中率超過八成就放行，測試 3 專門用來驗收這件事。</p>
+<p>原稿是「先呼叫MCP工具，確認回應正常再存檔。」假設講者在「呼叫」之後換氣停頓了一秒多才唸「MCP工具」，偏偏 ASR 把英文縮寫 <code>MCP</code> 整個漏辨，直接從 <code>0.50s</code> 的「叫」跳到 <code>2.80s</code> 的「工」。</p>
+<p>跑完測試 3，總命中率看起來還有 <code>14/17</code>，但看 <code>filled_times</code> 就會發現不對勁：</p>
+<ul>
+<li>實測前 7 字時間：<code>先(0.10)</code>、<code>呼(0.30)</code>、<code>叫(0.50)</code>、<code>M(1.07)</code>、<code>C(1.65)</code>、<code>P(2.22)</code>、<code>工(2.80)</code>。</li>
+<li><code>M</code>、<code>C</code>、<code>P</code> 沒有任何錨點，線性內插只能把 <code>0.50s</code> 到 <code>2.80s</code> 這 2.3 秒的空白硬切四等分。如果「MCP」剛好落在新一行字幕的開頭，這行字幕就會在講者還在停頓的時候提早一秒多彈出來。</li>
+</ul>
+<p>這也是為什麼我在腳本裡刻意多算了 <code>max_gap_chars</code>（3 字）和 <code>max_gap_sec</code>（2.3s）。單字缺口跨 0.4 秒幾乎看不出偏移；但只要連續未命中超過 2 個字，或兩端錨點跨距超過 1.2 秒，就值得拉出來人工聽那兩秒音檔，確認內插有沒有撞上停頓。</p>
+<h3 id="順手補一關：斷字幕別把短引號從中間拆開"><a href="#順手補一關：斷字幕別把短引號從中間拆開" class="headerlink" title="順手補一關：斷字幕別把短引號從中間拆開"></a>順手補一關：斷字幕別把短引號從中間拆開</h3><p>時間軸對齊後，下一步通常是按寬度切字幕行（全形算 1、半形算 0.5，一行抓 21 字以內）。實務上常踩的最後一個小坑，是直接拿標點切段時把句子裡的 <code>「……」</code> 劈成兩半。</p>
+<p>看測試 4 的對照：</p>
+<ul>
+<li><strong>直接依標點切</strong>：<code>[&#39;這時候他會先回你一句「列出檔案：&#39;, &#39;春酒」，&#39;, &#39;再等你貼結果。&#39;]</code>——開引號留在上一行，關引號掉到下一行。</li>
+<li><strong>先遮蔽短引號內標點再切</strong>：<code>[&#39;這時候他會先回你一句「列出檔案：春酒」&#39;, &#39;再等你貼結果&#39;]</code>——整組引號完整留在同一行，再照切完每行的非標點字數去查 <code>filled_times</code> 拿起始時間，就不會出現半個引號掛在行尾的畫面。</li>
+</ul>
+<h3 id="上片前的五項字幕對齊驗收表"><a href="#上片前的五項字幕對齊驗收表" class="headerlink" title="上片前的五項字幕對齊驗收表"></a>上片前的五項字幕對齊驗收表</h3><p>把這套腳本接進配音與字幕流程後，我不會把整支長片從頭到尾逐句對表，而是每次產完字幕先過這五關：</p>
+<ol>
+<li><strong>檢查參數</strong>：確認 <code>SequenceMatcher</code> 明確設為 <code>autojunk=False</code>，不要靠預設值跑超過 200 字的稿件。</li>
+<li><strong>掃一遍 <code>diffs</code> 差異清單</strong>：分辨哪些是預期的跨音多音字或十進位數字（例如 <code>行↔航</code>、<code>0↔十</code>），哪些是真的唸漏或改稿沒同步。</li>
+<li><strong>攔截大跨距內插</strong>：把 <code>max_gap_chars &gt;= 3</code> 或 <code>max_gap_sec &gt;= 1.2</code> 的片段全部列出來，只聽這幾段音檔確認字幕進場點有沒有提早撞進空白停頓。</li>
+<li><strong>抽查英文縮寫與專有名詞</strong>：像 <code>MCP</code>、<code>API</code> 這類最容易被中文 ASR 漏聽或亂翻的詞，直接檢查它所在那行字幕的起訖秒數。</li>
+<li><strong>掃一眼成對標點與行寬</strong>：確認所有字幕行寬都在設定上限內，沒有落單的 <code>「</code> 或 <code>」</code> 跨行。</li>
+</ol>
+<p>做到這五點，配音為了發音改同音字、字幕維持原字這件事就不會再變成手工噩夢；你只需要處理腳本幫你挑出來的那幾處真正有風險的缺口，剩下的交給程式穩穩對完就好。</p>
+<p>官方參考資料：</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://docs.python.org/3/library/difflib.html#difflib.SequenceMatcher">Python 官方文件：difflib.SequenceMatcher 與 autojunk 規則</a></li>
+<li><a target="_blank" rel="noopener" href="https://pypinyin.readthedocs.io/zh-cn/master/">pypinyin 官方文件：lazy_pinyin 與多音字處理</a></li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/%E8%87%AA%E5%8B%95%E5%8C%96/" rel="tag"># 自動化</a>
+              <a href="/tags/Python/" rel="tag"># Python</a>
+              <a href="/tags/%E9%A9%97%E6%94%B6%E6%B8%AC%E8%A9%A6/" rel="tag"># 驗收測試</a>
+              <a href="/tags/%E8%AA%9E%E9%9F%B3%E8%BE%A8%E8%AD%98/" rel="tag"># 語音辨識</a>
+              <a href="/tags/%E5%AD%97%E5%B9%95%E5%B0%8D%E9%BD%8A/" rel="tag"># 字幕對齊</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/page/2026122801/" rel="prev" title="叫 AI 刪一個檔案，真的是它刪的嗎？用五分鐘實驗看懂 AI Agent 和 Harness">
+      <i class="fa fa-chevron-left"></i> 叫 AI 刪一個檔案，真的是它刪的嗎？用五分鐘實驗看懂 AI Agent 和 Harness
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/page/2026123101/" rel="next" title="程式算完影片怎麼自動抓閃幀與跳動？用 FFmpeg 幀差掃描與三個反例驗收">
+      程式算完影片怎麼自動抓閃幀與跳動？用 FFmpeg 幀差掃描與三個反例驗收 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <script src="https://utteranc.es/client.js"
+      repo="MapleCheng/maplecheng.github.io"
+      issue-term="pathname"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-inner-content">
+
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc">
+            文章目錄
+          </li>
+          <li class="sidebar-nav-overview">
+            本站概要
+          </li>
+        </ul>
+
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%82%BA%E4%BB%80%E9%BA%BC%E5%AD%97%E5%85%83%E6%AF%94%E5%B0%8D%E6%9C%83%E4%B8%80%E8%B7%AF%E6%BC%8F%E9%8C%A8%E9%BB%9E"><span class="nav-number">1.</span> <span class="nav-text">為什麼字元比對會一路漏錨點</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%88%E6%8A%8A%E9%9B%99%E9%82%8A%E9%83%BD%E8%BD%89%E6%88%90%E3%80%8C%E7%84%A1%E8%81%B2%E8%AA%BF%E6%8B%BC%E9%9F%B3-%E5%96%AE%E5%AD%97%E6%95%B8%E5%AD%97%E3%80%8D"><span class="nav-number">2.</span> <span class="nav-text">先把雙邊都轉成「無聲調拼音 + 單字數字」</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%AD%A3%E5%B8%B8%E4%BE%8B%E8%88%87%E7%AC%AC%E4%B8%80%E5%80%8B%E9%82%8A%E7%95%8C%EF%BC%9A%E6%8B%BC%E9%9F%B3%E8%83%BD%E5%90%88%E6%8E%89%E5%A4%9A%E5%B0%91%E9%9B%9C%E8%A8%8A%EF%BC%9F"><span class="nav-number">3.</span> <span class="nav-text">正常例與第一個邊界：拼音能合掉多少雜訊？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8F%8D%E4%BE%8B%E4%BA%8C%EF%BC%9A%E8%B6%85%E9%81%8E-200-%E5%AD%97%E6%B2%92%E9%97%9C-autojunk%EF%BC%8C%E5%A5%BD%E5%A5%BD%E7%9A%84%E5%AD%97%E6%9C%83%E8%A2%AB%E5%90%83%E6%8E%89"><span class="nav-number">4.</span> <span class="nav-text">反例二：超過 200 字沒關 autojunk，好好的字會被吃掉</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8F%8D%E4%BE%8B%E4%B8%89%EF%BC%9A%E6%95%B4%E6%AE%B5%E6%BC%8F%E8%BE%A8%E9%81%87%E4%B8%8A%E9%95%B7%E5%81%9C%E9%A0%93%EF%BC%8C%E7%B7%9A%E6%80%A7%E5%85%A7%E6%8F%92%E6%9C%83%E6%8A%8A%E5%AD%97%E5%B9%95%E6%8B%89%E6%AD%AA"><span class="nav-number">5.</span> <span class="nav-text">反例三：整段漏辨遇上長停頓，線性內插會把字幕拉歪</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%A0%86%E6%89%8B%E8%A3%9C%E4%B8%80%E9%97%9C%EF%BC%9A%E6%96%B7%E5%AD%97%E5%B9%95%E5%88%A5%E6%8A%8A%E7%9F%AD%E5%BC%95%E8%99%9F%E5%BE%9E%E4%B8%AD%E9%96%93%E6%8B%86%E9%96%8B"><span class="nav-number">6.</span> <span class="nav-text">順手補一關：斷字幕別把短引號從中間拆開</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%8A%E7%89%87%E5%89%8D%E7%9A%84%E4%BA%94%E9%A0%85%E5%AD%97%E5%B9%95%E5%B0%8D%E9%BD%8A%E9%A9%97%E6%94%B6%E8%A1%A8"><span class="nav-number">7.</span> <span class="nav-text">上片前的五項字幕對齊驗收表</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">MapleCheng</p>
+  <div class="site-description" itemprop="description">MapleCheng 的技術部落格 — 分享軟體開發、AI 應用、.NET Core、React 與 ERP 系統客製化的實戰經驗與技術筆記</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">222</span>
+          <span class="site-state-item-name">文章</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">分類</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+        <span class="site-state-item-count">379</span>
+        <span class="site-state-item-name">標籤</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="author" itemprop="copyrightHolder">MapleCheng</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 強力驅動
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : '[object Object]',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+</body>
+</html>
